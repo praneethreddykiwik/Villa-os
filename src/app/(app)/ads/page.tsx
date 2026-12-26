@@ -1,6 +1,7 @@
+import { dayMonthYear } from "@/lib/when";
 import Link from "next/link";
 import { pageContext, qs } from "@/lib/page-context";
-import { adStatsFor, adTotals, previousRange, pctChange } from "@/lib/metrics/aggregate";
+import { adStatsFor, adTotals, previousRange, changeSince } from "@/lib/metrics/aggregate";
 import { creativeFatigue, budgetReallocation, pacing } from "@/lib/ai/signals";
 import { TopBar } from "@/components/shell";
 import { Card, SectionTitle, Stat, Badge, Dot, Bar, fmt } from "@/components/ui";
@@ -17,7 +18,7 @@ export default async function AdsPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const sp = await searchParams;
-  const { db, brand, brandId, range, days } = pageContext(sp);
+  const { db, brand, brandId, range, days } = await pageContext(sp);
   const link = qs(sp);
 
   const rows = adStatsFor(db, brandId, range);
@@ -71,17 +72,17 @@ export default async function AdsPage({
 
       <div className="space-y-6 p-4 sm:p-6 lg:p-7">
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-6">
-          <Stat label="Spend" value={fmt.money(t.spend)} delta={pctChange(t.spend, tPrev.spend)} sub={`${fmt.money(t.spend / days)}/day`} />
-          <Stat label="Revenue" value={fmt.money(t.conversionValue)} delta={pctChange(t.conversionValue, tPrev.conversionValue)} sub={`${Math.round(t.conversions)} conversions`} />
-          <Stat label="ROAS" value={fmt.x(t.roas)} delta={pctChange(t.roas, tPrev.roas)} sub={`break-even at 1.00x`} />
-          <Stat label="CPA" value={fmt.money(t.cpa)} delta={pctChange(t.cpa, tPrev.cpa)} invertDelta sub="cost per conversion" />
-          <Stat label="CTR" value={fmt.pct(t.ctr, 2)} delta={pctChange(t.ctr, tPrev.ctr)} sub={`${fmt.money(t.cpc)} CPC`} />
-          <Stat label="Frequency" value={`${t.frequency.toFixed(2)}x`} delta={pctChange(t.frequency, tPrev.frequency)} invertDelta sub="fatigue risk above 3x" />
+          <Stat label="Spend" value={fmt.money(t.spend)} delta={changeSince(t.spend, tPrev.spend)} sub={`${fmt.money(t.spend / days)}/day`} />
+          <Stat label="Revenue" value={fmt.money(t.conversionValue)} delta={changeSince(t.conversionValue, tPrev.conversionValue)} sub={`${Math.round(t.conversions)} conversions`} />
+          <Stat label="ROAS" value={fmt.x(t.roas)} delta={changeSince(t.roas, tPrev.roas)} sub={`break-even at 1.00x`} />
+          <Stat label="CPA" value={fmt.money(t.cpa)} delta={changeSince(t.cpa, tPrev.cpa)} invertDelta sub="cost per conversion" />
+          <Stat label="CTR" value={fmt.pct(t.ctr, 2)} delta={changeSince(t.ctr, tPrev.ctr)} sub={`${fmt.money(t.cpc)} CPC`} />
+          <Stat label="Frequency" value={`${t.frequency.toFixed(2)}x`} delta={changeSince(t.frequency, tPrev.frequency)} invertDelta sub="fatigue risk above 3x" />
         </div>
 
         <div className="grid gap-5 xl:grid-cols-3">
           <Card className="xl:col-span-2">
-            <SectionTitle title="Spend by platform, revenue and blended ROAS" hint="Both ad platforms normalised onto one daily grain" />
+            <SectionTitle title="Spend by platform, revenue and blended ROAS" hint="Both ad accounts, day by day" />
             <ComboChart
               data={series}
               bars={[
@@ -101,10 +102,10 @@ export default async function AdsPage({
                 <div key={p.platform} className="rounded-lg border border-ink-700 p-3">
                   <div className="mb-2 flex items-center gap-2">
                     <Dot color={p.meta.color} />
-                    <span className="flex-1 text-[12px] font-medium text-mist-100">{p.meta.label}</span>
+                    <span className="flex-1 text-[13px] font-medium text-mist-100">{p.meta.label}</span>
                     <Badge tone={p.roas >= 2 ? "good" : p.roas >= 1 ? "warn" : "bad"}>{fmt.x(p.roas)}</Badge>
                   </div>
-                  <div className="grid grid-cols-3 gap-2 text-[11px]">
+                  <div className="grid grid-cols-3 gap-2 text-[12px]">
                     <div><div className="text-mist-400">Spend</div><div className="tnum font-medium">{fmt.money(p.spend)}</div></div>
                     <div><div className="text-mist-400">CPA</div><div className="tnum font-medium">{fmt.money(p.cpa)}</div></div>
                     <div><div className="text-mist-400">CTR</div><div className="tnum font-medium">{fmt.pct(p.ctr, 2)}</div></div>
@@ -137,20 +138,20 @@ export default async function AdsPage({
                   <div className="flex flex-wrap items-center gap-3 border-b border-ink-800 p-4">
                     <Dot color={meta.color} />
                     <div className="min-w-0 flex-1">
-                      <div className="truncate text-[13px] font-medium text-mist-100">{c.name}</div>
+                      <div className="truncate text-[14px] font-medium text-mist-100">{c.name}</div>
                       {/* endDate is optional — an evergreen campaign has none, and
                           `new Date("")` would print the literal "Invalid Date". */}
-                      <div className="text-[11px] text-mist-400">
+                      <div className="text-[12px] text-mist-400">
                         {meta.label} · {c.objective} · {c.adSets.length} ad sets ·{" "}
-                        {c.endDate ? `ends ${new Date(c.endDate).toLocaleDateString()}` : "no end date"}
+                        {c.endDate ? `ends ${dayMonthYear(c.endDate)}` : "no end date"}
                       </div>
                     </div>
                     <Badge tone={c.status === "active" ? "good" : "neutral"}>{c.status}</Badge>
-                    <div className="tnum grid grid-cols-4 gap-5 text-right text-[12px]">
-                      <div><div className="text-[10px] uppercase text-mist-400">Spend</div><div className="font-medium">{fmt.money(ct.spend)}</div></div>
-                      <div><div className="text-[10px] uppercase text-mist-400">Revenue</div><div className="font-medium">{fmt.money(ct.conversionValue)}</div></div>
-                      <div><div className="text-[10px] uppercase text-mist-400">ROAS</div><div className={`font-medium ${ct.roas >= 2 ? "text-good-400" : ct.roas < 1 ? "text-bad-400" : ""}`}>{fmt.x(ct.roas)}</div></div>
-                      <div><div className="text-[10px] uppercase text-mist-400">CPA</div><div className="font-medium">{fmt.money(ct.cpa)}</div></div>
+                    <div className="tnum grid grid-cols-4 gap-5 text-right text-[13px]">
+                      <div><div className="text-[12px] text-mist-400">Spend</div><div className="font-medium">{fmt.money(ct.spend)}</div></div>
+                      <div><div className="text-[12px] text-mist-400">Revenue</div><div className="font-medium">{fmt.money(ct.conversionValue)}</div></div>
+                      <div><div className="text-[12px] text-mist-400">ROAS</div><div className={`font-medium ${ct.roas >= 2 ? "text-good-400" : ct.roas < 1 ? "text-bad-400" : ""}`}>{fmt.x(ct.roas)}</div></div>
+                      <div><div className="text-[12px] text-mist-400">CPA</div><div className="font-medium">{fmt.money(ct.cpa)}</div></div>
                     </div>
                   </div>
 
@@ -159,9 +160,9 @@ export default async function AdsPage({
                   </div>
 
                   <div className="overflow-x-auto">
-                  <table className="w-full text-[12px] min-w-[600px]">
+                  <table className="w-full text-[13px] min-w-[600px]">
                     <thead>
-                      <tr className="border-b border-ink-800 text-left text-[10px] uppercase tracking-wider text-mist-400">
+                      <tr className="border-b border-ink-800 text-left text-[12px]  text-mist-400">
                         <th className="px-4 py-2 font-medium">Ad set / creative</th>
                         <th className="px-3 py-2 font-medium">Audience</th>
                         <th className="px-3 py-2 text-right font-medium">Spend</th>
@@ -201,9 +202,9 @@ export default async function AdsPage({
           </div>
         </div>
 
-        <p className="text-[11px] text-mist-400">
-          Budget and status changes made here write straight to the platform through the Marketing API.{" "}
-          <Link href={`/connections${link}`} className="text-brand-400 hover:underline">Check connections</Link> if a write fails.
+        <p className="text-[12px] text-mist-400">
+          Budget and status changes made here go straight to the ad account.{" "}
+          <Link href={`/connections${link}`} className="text-brand-400 underline underline-offset-2">Check connections</Link> if a write fails.
         </p>
       </div>
     </>

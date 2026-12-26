@@ -60,7 +60,7 @@ export default function DateRangePicker() {
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="listbox"
         aria-expanded={open}
-        className="flex items-center gap-2 rounded-xl border border-[var(--color-line)] bg-[var(--color-surface)] px-3 py-2 text-[13px] font-medium text-[var(--color-ink)] transition hover:border-[var(--color-line-strong)] hover:bg-[var(--color-raised)]"
+        className="flex items-center gap-2 rounded-xl border border-[var(--color-line)] bg-[var(--color-surface)] px-3 py-2 text-[14px] font-medium text-[var(--color-ink)] transition hover:border-[var(--color-line-strong)] hover:bg-[var(--color-raised)]"
       >
         <CalendarRange size={14} strokeWidth={1.75} aria-hidden className="text-[var(--color-gold-500)]" />
         <span className="hidden sm:inline">{preset.label}</span>
@@ -88,7 +88,7 @@ export default function DateRangePicker() {
                 role="option"
                 aria-selected={selected}
                 onClick={() => select(p.key)}
-                className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-[13px] transition ${
+                className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-[14px] transition ${
                   selected
                     ? "bg-[var(--color-gold-soft)] text-[var(--color-gold-100)]"
                     : "text-[var(--color-muted)] hover:bg-[var(--color-raised)] hover:text-[var(--color-ink)]"

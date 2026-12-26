@@ -57,7 +57,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
       <div className="grid gap-4 xl:grid-cols-3">
         <Card
           title="Organisation"
-          hint="One record, one row. Saving for the first time creates it."
+          hint="Your company details, used across the dashboard."
           className="xl:col-span-2"
         >
           <form action="/api/osf/settings" method="POST" className="space-y-4">
@@ -65,7 +65,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
             <input type="hidden" name="next" value="/inbox/whatsapp/settings" />
 
             <div className="grid gap-4 sm:grid-cols-2">
-              <Labelled label="Organisation name" hint="Shown as the sender in every studio mockup.">
+              <Labelled label="Organisation name" hint="Shown on post previews.">
                 <input
                   name="orgName"
                   required
@@ -110,7 +110,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
-              <Labelled label="Website" hint="Becomes the display URL in the Google and Meta ad previews.">
+              <Labelled label="Website" hint="Shown as the link in ad previews.">
                 <input
                   name="website"
                   type="url"
@@ -122,7 +122,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
 
               <Labelled
                 label="Logo"
-                hint="A path like /logo.png draws in the studio mockups; a remote https URL is stored but not drawn — see below."
+                hint="The address of your logo picture on this site."
               >
                 <input
                   name="logoUrl"
@@ -131,8 +131,8 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
                   placeholder="/logo.png"
                 />
                 {tenant?.logo_url && !logoIsSameOrigin(tenant.logo_url) && (
-                  <span className="mt-1.5 block text-[11px] leading-relaxed text-[var(--color-warm)]">
-                    Stored, but not rendered in this console — it is on another origin.
+                  <span className="mt-1.5 block text-[12px] leading-relaxed text-[var(--color-warm)]">
+                    Saved, but it will not show because it is on another website.
                   </span>
                 )}
               </Labelled>
@@ -149,7 +149,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
             </Labelled>
 
             <div className="grid gap-4 sm:grid-cols-2">
-              <Labelled label="Currency" hint="Three-letter code. Display metadata only — see the note.">
+              <Labelled label="Currency" hint="Three letters, such as INR.">
                 <input
                   name="currency"
                   maxLength={3}
@@ -182,40 +182,14 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         </Card>
 
         <div className="space-y-4">
-          <Card title="Where these values surface">
-            <ul className="space-y-2.5 text-sm leading-relaxed text-[var(--color-muted)]">
-              <li>
-                <span className="text-[var(--color-ink)]">Name</span> renders as the account handle in every
-                device mockup in the content studio, and its first letter is the fallback avatar.
-              </li>
-              <li>
-                <span className="text-[var(--color-ink)]">Logo</span> draws as that avatar only when it is
-                served from this app. The console&apos;s Content-Security-Policy allows images from{" "}
-                <code className="rounded bg-[var(--color-raised)] px-1 py-0.5 text-[11px]">&apos;self&apos;</code> only, so a
-                logo on another domain would be blocked by the browser and show as a broken image. Put the
-                file in <code className="rounded bg-[var(--color-raised)] px-1 py-0.5 text-[11px]">public/</code> and
-                enter its path.
-              </li>
-              <li>
-                <span className="text-[var(--color-ink)]">Website</span> becomes the display URL on the Google
-                SERP preview and the Meta ad&apos;s link bar. Left blank, those frames say so rather than
-                showing a placeholder domain.
-              </li>
-              <li>
-                <span className="text-[var(--color-ink)]">Legal entity and address</span> are stored for
-                agreements and are not yet printed on anything this console generates.
-              </li>
-            </ul>
-          </Card>
-
-          <Card gold title="About the currency field">
-            <p className="text-sm leading-relaxed text-[var(--color-muted)]">
-              Every money value in this console is stored as an integer number of rupees and rendered in
-              ₹ / lakh / crore by shared formatters. Changing this code records a preference; it does not
-              convert a single figure or change how any number is displayed. Multi-currency would mean an
-              exchange-rate source and a per-row currency column, neither of which exists.
-            </p>
-          </Card>
+          <Card title="Where these are used">
+              <ul className="space-y-2 text-sm leading-relaxed text-[var(--color-muted)]">
+                <li>The name and logo appear on post previews.</li>
+                <li>The website appears in ad previews.</li>
+                <li>The legal name and address are kept for agreements.</li>
+                <li>All prices are shown in rupees, whatever the currency says here.</li>
+              </ul>
+            </Card>
 
           <Card title="More settings">
             <div className="space-y-2">
@@ -235,9 +209,9 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
               >
                 <Plug size={15} strokeWidth={1.75} aria-hidden className="text-[var(--color-gold-500)]" />
                 <span>
-                  <span className="block text-sm font-medium text-[var(--color-ink)]">Integrations</span>
+                  <span className="block text-sm font-medium text-[var(--color-ink)]">Connected accounts</span>
                   <span className="block text-xs text-[var(--color-muted)]">
-                    What is actually connected, read from the environment
+                    See what is set up and what is not
                   </span>
                 </span>
               </Link>
@@ -261,7 +235,7 @@ function Labelled({
   return (
     <label className="block">
       <span className="label">{label}</span>
-      {hint && <span className="mt-0.5 block text-[11px] leading-tight text-[var(--color-faint)]">{hint}</span>}
+      {hint && <span className="mt-0.5 block text-[12px] leading-tight text-[var(--color-faint)]">{hint}</span>}
       <span className="mt-1.5 block">{children}</span>
     </label>
   );

@@ -1,5 +1,7 @@
 "use client";
 
+import { clock } from "@/lib/when";
+import { plainError } from "@/lib/plain-error";
 import { useCallback, useEffect, useState } from "react";
 import { Loader2, Phone, PhoneOff, PlayCircle, Clock, X, Users } from "lucide-react";
 
@@ -38,8 +40,8 @@ interface Summary {
 const STATUS_STYLE: Record<Status, string> = {
   queued: "border-ink-700 bg-ink-850 text-mist-300",
   calling: "border-brand-500/40 bg-brand-500/15 text-brand-300",
-  done: "border-emerald-500/30 bg-emerald-500/10 text-emerald-300",
-  failed: "border-amber-500/30 bg-amber-500/10 text-amber-300",
+  done: "border-emerald-500/30 bg-emerald-500/10 text-good-400",
+  failed: "border-amber-500/30 bg-amber-500/10 text-warn-400",
   cancelled: "border-ink-700 bg-ink-850 text-mist-500",
 };
 
@@ -52,7 +54,7 @@ const STATUS_LABEL: Record<Status, string> = {
 };
 
 function whenLocal(iso: string): string {
-  return new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  return clock(iso);
 }
 
 export function CallQueue({ brandId, onChange }: { brandId: string; onChange?: () => void }) {
@@ -173,7 +175,7 @@ export function CallQueue({ brandId, onChange }: { brandId: string; onChange?: (
   return (
     <div className="space-y-4">
       <form onSubmit={add} className="space-y-2">
-        <label htmlFor="queue-numbers" className="block text-[11px] font-semibold uppercase tracking-wider text-mist-400">
+        <label htmlFor="queue-numbers" className="block text-[12px] font-semibold  text-mist-400">
           Numbers to call
         </label>
         <textarea
@@ -182,16 +184,16 @@ export function CallQueue({ brandId, onChange }: { brandId: string; onChange?: (
           value={numbers}
           onChange={(e) => setNumbers(e.target.value)}
           placeholder={"+919876543210\n+919812345678"}
-          className="w-full rounded-xl border border-ink-700 bg-ink-900 px-3 py-2 font-mono text-[12.5px] text-mist-100 placeholder:text-mist-600 focus:border-brand-500 focus:outline-none"
+          className="w-full rounded-xl border border-ink-700 bg-ink-900 px-3 py-2 font-mono text-[14px] text-mist-100 placeholder:text-mist-600 focus:border-brand-500 focus:outline-none"
         />
-        <p className="text-[11px] text-mist-500">
+        <p className="text-[12px] text-mist-500">
           One per line, or separated by commas. Country code required — the agent never guesses one.
         </p>
         <div className="flex items-center gap-2">
           <button
             type="submit"
             disabled={busy || !numbers.trim()}
-            className="flex items-center gap-1.5 rounded-full bg-brand-500 px-3 py-1.5 text-[12px] font-medium text-[var(--a-on)] hover:bg-brand-600 disabled:opacity-50"
+            className="flex items-center gap-1.5 rounded-lg bg-brand-500 px-3 py-1.5 text-[13px] font-medium text-[var(--a-on)] hover:bg-brand-600 disabled:opacity-50"
           >
             {busy ? <Loader2 size={13} className="animate-spin" /> : <PlayCircle size={13} />}
             Queue and start calling
@@ -199,12 +201,12 @@ export function CallQueue({ brandId, onChange }: { brandId: string; onChange?: (
           <button
             type="button"
             onClick={() => void loadLeads()}
-            className="flex items-center gap-1.5 rounded-full border border-ink-700 bg-ink-850 px-3 py-1.5 text-[12px] text-mist-200 hover:border-ink-600"
+            className="flex items-center gap-1.5 rounded-lg border border-ink-700 bg-ink-850 px-3 py-1.5 text-[13px] text-mist-200 hover:border-ink-600"
           >
             <Users size={13} /> Add from leads
           </button>
           {pending > 0 && (
-            <span className="text-[11.5px] text-mist-400">
+            <span className="text-[13px] text-mist-400">
               {pending} waiting{data?.callingNow ? " · one on a call now" : ""}
             </span>
           )}
@@ -214,26 +216,26 @@ export function CallQueue({ brandId, onChange }: { brandId: string; onChange?: (
       {showLeads && (
         <div className="rounded-xl border border-ink-800 p-3">
           <div className="mb-2 flex items-center justify-between">
-            <span className="text-[12px] font-medium text-mist-200">Leads with a phone number</span>
+            <span className="text-[13px] font-medium text-mist-200">Leads with a phone number</span>
             <button type="button" onClick={() => setShowLeads(false)} className="text-mist-500 hover:text-mist-200">
               <X size={13} />
             </button>
           </div>
-          {leadsNote && <p className="text-[12px] text-mist-400">{leadsNote}</p>}
+          {leadsNote && <p className="text-[13px] text-mist-400">{leadsNote}</p>}
           {leads.length > 0 && (
             <ul className="max-h-48 space-y-1 overflow-y-auto">
               {leads.map((l) => (
-                <li key={l.id} className="flex items-center gap-2 text-[12.5px]">
+                <li key={l.id} className="flex items-center gap-2 text-[14px]">
                   <button
                     type="button"
                     onClick={() => addLead(l.phone)}
-                    className="rounded-full border border-ink-700 px-2 py-0.5 text-[11px] text-mist-300 hover:border-brand-500/50 hover:text-brand-300"
+                    className="rounded-lg border border-ink-700 px-2 py-0.5 text-[12px] text-mist-300 hover:border-brand-500/50 hover:text-brand-300"
                   >
                     Add
                   </button>
                   <span className="font-mono text-mist-100">{l.phone}</span>
                   <span className="truncate text-mist-400">{l.name ?? "Unnamed"}</span>
-                  {l.source && <span className="ml-auto text-[11px] text-mist-500">{l.source}</span>}
+                  {l.source && <span className="ml-auto text-[12px] text-mist-500">{l.source}</span>}
                 </li>
               ))}
             </ul>
@@ -241,15 +243,15 @@ export function CallQueue({ brandId, onChange }: { brandId: string; onChange?: (
         </div>
       )}
 
-      {error && <p className="text-[12px] text-amber-300">{error}</p>}
-      {notice && <p className="text-[12px] text-mist-300">{notice}</p>}
+      {error && <p className="text-[13px] text-warn-400">{error}</p>}
+      {notice && <p className="text-[13px] text-mist-300">{notice}</p>}
       {data?.note && (
-        <p className="flex items-start gap-1.5 rounded-xl border border-ink-700 bg-ink-850 px-3 py-2 text-[12px] text-mist-300">
+        <p className="flex items-start gap-1.5 rounded-xl border border-ink-700 bg-ink-850 px-3 py-2 text-[13px] text-mist-300">
           <Clock size={13} className="mt-0.5 shrink-0" /> {data.note}
         </p>
       )}
       {data && data.configured === false && (
-        <p className="text-[12px] text-amber-300">
+        <p className="text-[13px] text-warn-400">
           The voice agent is not connected, so nothing will be dialled until an administrator configures it.
         </p>
       )}
@@ -258,15 +260,15 @@ export function CallQueue({ brandId, onChange }: { brandId: string; onChange?: (
         <ul className="divide-y divide-ink-800 rounded-xl border border-ink-800">
           {data.entries.map((e) => (
             <li key={e.id} className="flex items-center gap-3 px-3 py-2">
-              <span className={`rounded-full border px-2 py-0.5 text-[10.5px] font-medium ${STATUS_STYLE[e.status]}`}>
+              <span className={`rounded-lg border px-2 py-0.5 text-[12px] font-medium ${STATUS_STYLE[e.status]}`}>
                 {STATUS_LABEL[e.status]}
               </span>
-              <span className="font-mono text-[12.5px] text-mist-100">{e.phone}</span>
-              {e.name && <span className="truncate text-[12px] text-mist-400">{e.name}</span>}
-              <span className="ml-auto flex items-center gap-3 text-[11px] text-mist-500">
+              <span className="font-mono text-[14px] text-mist-100">{e.phone}</span>
+              {e.name && <span className="truncate text-[13px] text-mist-400">{e.name}</span>}
+              <span className="ml-auto flex items-center gap-3 text-[12px] text-mist-500">
                 {e.attempts > 1 && <span>attempt {e.attempts}</span>}
                 {e.notBefore && e.status === "queued" && <span>retry after {whenLocal(e.notBefore)}</span>}
-                {e.lastError && <span className="max-w-[18rem] truncate text-amber-400/80">{e.lastError}</span>}
+                {e.lastError && <span className="max-w-[18rem] truncate text-warn-400/80">{plainError(e.lastError, "The phone service", "call")}</span>}
                 {e.status === "queued" && (
                   <button
                     type="button"
@@ -284,13 +286,13 @@ export function CallQueue({ brandId, onChange }: { brandId: string; onChange?: (
       )}
 
       {data && data.entries.length === 0 && (
-        <p className="flex items-center gap-2 py-6 text-center text-[12.5px] text-mist-400">
+        <p className="flex items-center gap-2 py-6 text-center text-[14px] text-mist-400">
           <PhoneOff size={14} /> Nothing queued. Paste numbers above and the agent will work through them.
         </p>
       )}
 
       {counts && (counts.done > 0 || counts.failed > 0) && (
-        <p className="flex items-center gap-1.5 text-[11.5px] text-mist-500">
+        <p className="flex items-center gap-1.5 text-[13px] text-mist-500">
           <Phone size={12} /> {counts.done} called · {counts.failed} not reached
         </p>
       )}

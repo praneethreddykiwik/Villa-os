@@ -408,7 +408,7 @@ export async function gatherContext(): Promise<CopilotContext> {
 // The model call
 // -----------------------------------------------------------------------------
 
-const SYSTEM_PROMPT = `You are the analyst inside VillaOS, the business console of a luxury villa developer in India. You answer questions about THIS business using ONLY the DATA CONTEXT supplied with each question.
+const SYSTEM_PROMPT = `You are the analyst inside PROPREAL 360, the business console of a luxury villa developer in India. You answer questions about THIS business using ONLY the DATA CONTEXT supplied with each question.
 
 Absolute rules:
 1. Every number you state must appear in the DATA CONTEXT. Never estimate, project, forecast, extrapolate, annualise, or compute a figure the context does not contain — except for a simple, clearly-labelled ratio between two numbers that are both in the context.

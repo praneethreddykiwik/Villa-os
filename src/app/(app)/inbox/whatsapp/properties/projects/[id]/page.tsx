@@ -143,7 +143,7 @@ export default async function ProjectDossierPage({
           part of it the database could not answer for. */}
       {schemaError && <SetupNotice missing={[]} detail={schemaError} />}
 
-      <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <Stat
           label="Starting price"
           value={project.starting_price_inr ? formatInr(project.starting_price_inr) : "On request"}
@@ -167,11 +167,11 @@ export default async function ProjectDossierPage({
         />
       </div>
 
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <div className="space-y-5">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <div className="min-w-0 space-y-5">
           <Card
             title="Villa types & live inventory"
-            hint="Counts come straight from villa_units. A type with nothing loaded is one the agent will not quote availability for."
+            hint="Available units by villa type. If none are loaded, the assistant will not quote availability."
           >
             {villaTypes.length === 0 ? (
               <Empty>
@@ -179,7 +179,7 @@ export default async function ProjectDossierPage({
                 describe.
               </Empty>
             ) : (
-              <div className="-mx-5 overflow-x-auto">
+              <div tabIndex={0} className="-mx-5 overflow-x-auto">
                 <table className="w-full min-w-[820px]">
                   <thead className="border-b border-[var(--color-line)]">
                     <tr>
@@ -209,7 +209,7 @@ export default async function ProjectDossierPage({
               <div className="mt-4 border-t border-[var(--color-line)] pt-4">
                 <div className="mb-2 flex flex-wrap items-center gap-x-4 gap-y-1.5">
                   {UNIT_STATUSES.map((status) => (
-                    <span key={status} className="flex items-center gap-1.5 text-[11px] text-[var(--color-muted)]">
+                    <span key={status} className="flex items-center gap-1.5 text-[12px] text-[var(--color-muted)]">
                       <span className={`h-2 w-2 rounded-sm ${UNIT_STATUS_DOT[status]}`} aria-hidden />
                       {UNIT_STATUS_LABELS[status]}
                       <span className="tabular-nums text-[var(--color-faint)]">{counts[status]}</span>
@@ -258,7 +258,7 @@ export default async function ProjectDossierPage({
           )}
 
           {assets.length > 0 && (
-            <Card title="Collateral" hint="Files the console holds for this project.">
+            <Card title="Collateral" hint="Files for this project.">
               <ul className="grid gap-2 sm:grid-cols-2">
                 {assets.map((asset) => (
                   <AssetCard key={asset.id} asset={asset} />
@@ -373,7 +373,7 @@ export default async function ProjectDossierPage({
                         aria-label={image.caption ?? "Project image"}
                       />
                       {image.caption && (
-                        <span className="mt-1 block truncate text-[11px] text-[var(--color-muted)]">
+                        <span className="mt-1 block truncate text-[12px] text-[var(--color-muted)]">
                           {image.caption}
                         </span>
                       )}
@@ -402,7 +402,7 @@ function Approval({
     <div>
       <dt className="label">{label}</dt>
       <dd
-        className={`mt-1 text-sm ${mono ? "font-mono text-[13px]" : ""} ${
+        className={`mt-1 text-sm ${mono ? "font-mono text-[14px]" : ""} ${
           value ? "text-[var(--color-ink)]" : "text-[var(--color-faint)]"
         }`}
       >
@@ -423,7 +423,7 @@ function TypeRow({ type, stock }: { type: VillaTypeRow; stock?: TypeInventory })
     <tr className="row-hover">
       <td className="td">
         <span className="font-medium">{type.name}</span>
-        <span className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[11px] text-[var(--color-muted)]">
+        <span className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[12px] text-[var(--color-muted)]">
           {type.facing && <span>{type.facing} facing</span>}
           {type.private_pool && <span className="text-[var(--color-gold-300)]">Private pool</span>}
           {type.has_home_theatre && <span>Home theatre</span>}
@@ -472,11 +472,11 @@ function AssetCard({ asset }: { asset: AssetRow }) {
         >
           {asset.title}
         </a>
-        <span className="pill bg-[var(--color-raised)] text-[10px] text-[var(--color-muted)]">
+        <span className="pill bg-[var(--color-raised)] text-[12px] text-[var(--color-muted)]">
           {isImageAsset(asset) ? "IMG" : assetExtension(asset)}
         </span>
       </div>
-      <p className="mt-1 flex flex-wrap items-center gap-x-2 text-[11px] text-[var(--color-faint)]">
+      <p className="mt-1 flex flex-wrap items-center gap-x-2 text-[12px] text-[var(--color-faint)]">
         <span className="capitalize">{asset.kind.replace(/_/g, " ")}</span>
         {asset.is_ai_generated && (
           <span className="text-[var(--color-warm)]">Artist&rsquo;s impression</span>

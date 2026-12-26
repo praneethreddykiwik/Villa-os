@@ -67,7 +67,7 @@ export default async function FloorPlansPage({
     <>
       <PageHeader
         title="Floor plans"
-        sub="Every drawing the console holds, grouped by project and villa type. Anything produced by an image model carries an artist's-impression badge — a render must never leave here looking like a photograph."
+        sub="Every drawing, by project and villa type. Computer-made pictures are marked as an artist's impression."
       />
 
       {schemaError ? (
@@ -88,7 +88,7 @@ export default async function FloorPlansPage({
         </Card>
       ) : (
         <>
-          <div className="mb-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mb-5 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
             <Stat label="Drawings" value={formatNumber(total)} sub={`Across ${groups.length} project${groups.length === 1 ? "" : "s"}`} />
             <Stat label="Documents" value={formatNumber(drawings)} sub="PDFs and other non-image files" />
             <Stat label="Images" value={formatNumber(all.length - drawings)} />
@@ -145,7 +145,7 @@ export default async function FloorPlansPage({
                   <div className="space-y-5">
                     {group.sections.map((section) => (
                       <section key={section.key}>
-                        <h3 className="mb-2.5 flex items-center gap-2 border-b border-[var(--color-line)] pb-2 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--color-gold-300)]">
+                        <h3 className="mb-2.5 flex items-center gap-2 border-b border-[var(--color-line)] pb-2 text-xs font-semibold  text-[var(--color-gold-300)]">
                           <Ruler size={12} strokeWidth={2} aria-hidden />
                           {section.label}
                           <span className="ml-auto font-normal normal-case tracking-normal text-[var(--color-faint)]">
@@ -233,12 +233,12 @@ function PlanCard({ asset }: { asset: AssetRow }) {
           {!image && (
             <div className="flex flex-col items-center gap-1.5 text-[var(--color-muted)]">
               <FileText size={26} strokeWidth={1.4} aria-hidden />
-              <span className="text-[11px] font-semibold tracking-wide">{assetExtension(asset)}</span>
+              <span className="text-[12px] font-semibold tracking-wide">{assetExtension(asset)}</span>
             </div>
           )}
 
           {asset.is_ai_generated && (
-            <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-[color-mix(in_oklab,var(--color-void)_85%,transparent)] px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--color-warm)] ring-1 ring-[color-mix(in_oklab,var(--c-warn)_45%,transparent)]">
+            <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-lg bg-[color-mix(in_oklab,var(--color-void)_85%,transparent)] px-2 py-1 text-[12px] font-semibold  text-[var(--color-warm)] ring-1 ring-[color-mix(in_oklab,var(--c-warn)_45%,transparent)]">
               <Wand2 size={10} strokeWidth={2.2} aria-hidden />
               Artist&rsquo;s impression
             </span>
@@ -268,7 +268,7 @@ function PlanCard({ asset }: { asset: AssetRow }) {
       </a>
 
       {asset.is_ai_generated && (
-        <p className="border-t border-[color-mix(in_oklab,var(--c-warn)_25%,transparent)] bg-[color-mix(in_oklab,var(--c-warn)_6%,transparent)] px-3.5 py-2 text-[11px] leading-relaxed text-[var(--color-warm)]">
+        <p className="border-t border-[color-mix(in_oklab,var(--c-warn)_25%,transparent)] bg-[color-mix(in_oklab,var(--c-warn)_6%,transparent)] px-3.5 py-2 text-[12px] leading-relaxed text-[var(--color-warm)]">
           Computer-generated. It depicts an intended design, not a built villa, and must be described
           that way to a buyer.
         </p>

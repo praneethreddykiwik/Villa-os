@@ -1,3 +1,4 @@
+import { dayMonth } from "@/lib/when";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { channelMeta, isUsableConnection } from "@/lib/platforms/registry";
@@ -50,32 +51,32 @@ export function SocialOverview({
       <SectionTitle
         title="Social overview"
         hint={cards.length ? "Every connected channel, what each one can report" : "No social channel is connected yet"}
-        action={<span className="tnum text-[11px] text-mist-400">Updated {updatedAgo(lastSyncedAt)}</span>}
+        action={<span className="tnum text-[12px] text-mist-400">Updated {updatedAgo(lastSyncedAt)}</span>}
       />
       {cards.length === 0 ? (
-        <p className="py-6 text-center text-[12.5px] text-mist-400">
+        <p className="py-6 text-center text-[14px] text-mist-400">
           Connect a channel to see it here. <Link href={`/connections${link}`} className="text-mist-200 underline">Connections</Link>
         </p>
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {cards.map((c) => (
             <div key={c.channel} className="rounded-xl border border-ink-800 bg-ink-900/40 p-3.5">
-              <div className="mb-2 flex items-center gap-1.5 text-[12px] font-medium text-mist-100">
+              <div className="mb-2 flex items-center gap-1.5 text-[13px] font-medium text-mist-100">
                 <Dot color={c.meta.color} />
                 {c.meta.label}
               </div>
-              <p className="truncate text-[10.5px] text-mist-500">{c.handles}</p>
+              <p className="truncate text-[12px] text-mist-500">{c.handles}</p>
               {c.channel === "youtube" ? (
-                <div className="mt-2 space-y-1 text-[11.5px]">
+                <div className="mt-2 space-y-1 text-[13px]">
                   <Row label="Subscribers" value={fmt.n(c.followers)} delta={yt.subscriberDelta} />
                   <Row label="Views" value={fmt.n(yt.views)} />
                   <Row label="Engagements" value={fmt.n(yt.engagements)} />
                   <Row label="Uploads" value={String(yt.uploads)} />
                 </div>
               ) : (
-                <div className="mt-2 space-y-1 text-[11.5px]">
+                <div className="mt-2 space-y-1 text-[13px]">
                   <Row label="Followers" value={c.followers ? fmt.n(c.followers) : "—"} />
-                  <Row label="Last post" value={c.lastPostAt ? new Date(c.lastPostAt).toLocaleDateString("en", { day: "numeric", month: "short" }) : "none yet"} />
+                  <Row label="Last post" value={c.lastPostAt ? dayMonth(c.lastPostAt) : "none yet"} />
                   {c.rollup && (c.rollup.impressions > 0 || c.rollup.reach > 0 || c.rollup.engagements > 0 || c.rollup.videoViews > 0 || c.rollup.posts > 0) ? (
                     <>
                       <Row label="Reach" value={fmt.n(c.rollup.reach)} />
@@ -86,8 +87,8 @@ export function SocialOverview({
                   ) : c.native && c.rollup ? (
                     <Row label="Impressions" value={fmt.n(c.rollup.impressions)} />
                   ) : (
-                    <p className="pt-1 text-[10.5px] leading-snug text-mist-400">
-                      Active via publishing connector.{" "}
+                    <p className="pt-1 text-[12px] leading-snug text-mist-400">
+                      Connected.{" "}
                       <Link href={`/connections${link}`} className="inline-flex items-center gap-0.5 text-mist-200 hover:underline">
                         Manage <ArrowUpRight size={10} />
                       </Link>
@@ -110,7 +111,7 @@ function Row({ label, value, delta }: { label: string; value: string; delta?: nu
       <span className="tnum text-mist-100">
         {value}
         {delta !== undefined && delta !== 0 && (
-          <span className={`ml-1 text-[10px] ${delta > 0 ? "text-good-400" : "text-bad-400"}`}>
+          <span className={`ml-1 text-[12px] ${delta > 0 ? "text-good-400" : "text-bad-400"}`}>
             {delta > 0 ? "+" : ""}{fmt.n(delta)}
           </span>
         )}

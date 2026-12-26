@@ -19,7 +19,7 @@ export default async function ConnectionsPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const sp = await searchParams;
-  const { db, brand, brandId } = pageContext(sp);
+  const { db, brand, brandId } = await pageContext(sp);
   const connections = db.connections.filter((c) => c.brandId === brandId);
   // Connector-backed rows carry a vendor-prefixed id; only admins see the raw value.
   const isAdmin = hasPermission(await getSession(), "users.manage");
@@ -31,7 +31,7 @@ export default async function ConnectionsPage({
         brandId={brandId}
         title="Channels &amp; Connections"
         subtitle={`${connections.length} accounts on ${brand.name}`}
-        right={<Badge tone={DRIVER === "live" ? "good" : "warn"}>driver: {DRIVER}</Badge>}
+        right={<Badge tone={DRIVER === "live" ? "good" : "warn"}>{DRIVER === "live" ? "Publishing on" : "Publishing off"}</Badge>}
       />
 
       <div className="space-y-6 p-4 sm:p-6 lg:p-7">
@@ -50,6 +50,7 @@ export default async function ConnectionsPage({
               scopes: spec.scopes,
               unlocks: spec.unlocks,
               notes: spec.notes,
+              ready: spec.envVars.every((v) => Boolean(process.env[v]?.trim())),
               // Plain-language on a client install, raw names for the vendor.
               // Deduped because two variables can mean the same thing to a reader.
               envVars: showOperatorDetail()
@@ -85,11 +86,11 @@ export default async function ConnectionsPage({
 
         <Card>
           <SectionTitle title="How publishing works" />
-          <ul className="space-y-1.5 text-[12px] leading-relaxed text-mist-300">
-            <li>· A post fans out to one <em>target</em> per account. Targets succeed and fail independently — Instagram going out does not depend on TikTok.</li>
-            <li>· Before publishing, the worker asks each platform how much of the daily quota is left and defers rather than burning an API error.</li>
-            <li>· Retryable failures (429, 5xx, media still transcoding) back off 2 → 10 → 45 minutes. Permanent failures (caption too long, wrong aspect ratio) stop immediately and surface in the calendar.</li>
-            <li>· Set <code className="rounded bg-ink-800 px-1">PLATFORM_DRIVER=live</code> plus the tokens in <code className="rounded bg-ink-800 px-1">.env</code> to publish for real.</li>
+          <ul className="space-y-1.5 text-[13px] leading-relaxed text-mist-300">
+            <li>· Each account gets its own copy of a post. If one account fails, the others still go out.</li>
+            <li>· Before publishing, each network is asked how many posts are still allowed today. If the limit is reached, the post waits.</li>
+            <li>· If a network is busy, the post is tried again after 2, 10 and 45 minutes. If the network refuses it, for example because the text is too long, the calendar shows why.</li>
+            <li>· A post is never sent twice. If sending is interrupted, it waits for you to check the account and press Try again.</li>
           </ul>
         </Card>
       </div>

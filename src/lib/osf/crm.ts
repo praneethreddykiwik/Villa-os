@@ -1,3 +1,4 @@
+import { fromInput, stamp } from "../when";
 import type { BadgeTone } from "@/components/osf/ui";
 import { logActivity } from "./activities";
 import { db } from "./supabase";
@@ -348,14 +349,7 @@ export function dueLabel(iso: string | null | undefined, now = Date.now()): stri
 
 export function formatDateTime(iso: string | null | undefined): string {
   if (!iso) return "—";
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "—";
-  return date.toLocaleString("en-IN", {
-    day: "numeric",
-    month: "short",
-    hour: "numeric",
-    minute: "2-digit",
-  });
+  return stamp(iso) || "—";
 }
 
 export function daysSince(iso: string | null | undefined, now = Date.now()): number | null {
@@ -389,7 +383,9 @@ export function statedBudget(lead: Pick<CrmLeadRow, "budget_max_inr" | "budget_m
 
 export function humanise(value: string | null | undefined): string {
   if (!value) return "—";
-  return value.replace(/_/g, " ");
+  // "3_6_months" is a range, not two numbers in a row.
+  const words = value.replace(/^(\d+)_(\d+)_/, "$1 to $2 ").replace(/_/g, " ");
+  return (words.charAt(0).toUpperCase() + words.slice(1)).replace(/^Whatsapp/, "WhatsApp");
 }
 
 // -----------------------------------------------------------------------------
@@ -870,7 +866,7 @@ export type WriteResult = { ok: true } | { ok: false; error: string };
 /** Empty → null, unparseable → the literal "invalid" so callers can 400 it. */
 function toIso(value: string | null | undefined): string | null | "invalid" {
   if (!value) return null;
-  const date = new Date(value);
+  const date = fromInput(value) ?? new Date(NaN);
   if (Number.isNaN(date.getTime())) return "invalid";
   return date.toISOString();
 }

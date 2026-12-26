@@ -153,6 +153,17 @@ export function factsBlock(entries: KbEntry[]): string {
     .join("\n");
 }
 
+/**
+ * What staff wrote themselves, newest first, for the WhatsApp assistant.
+ * Seeded rows are left out (the property records already cover them), and a
+ * price is left out unless someone ticked "may be quoted to customers".
+ */
+export function teamAnswers(): KbEntry[] {
+  return read()
+    .kbEntries.filter((e) => e.source === "admin" && (e.topic !== "pricing" || e.public))
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+}
+
 /* -------------------------------------------------------------------------- */
 /* Gaps                                                                        */
 /* -------------------------------------------------------------------------- */

@@ -305,13 +305,13 @@ describe("the whole matrix, so a change to any rule is visible", () => {
     assert.deepEqual(counts, {
       // 66 rather than 65: the villa-profile paths were folded into Settings
       // and a catch-all redirect left behind so old links still land.
-      admin: 66,
-      audit: 51,
+      admin: 67,
+      audit: 52,
       construction: 1,
       front_desk: 10,
       loan: 26,
-      marketing: 26,
-      sales: 42,
+      marketing: 27,
+      sales: 43,
     });
     // Ordering invariants that must hold however the numbers move.
     assert.ok(counts.admin! > counts.audit!, "admin must see more than audit");

@@ -1,4 +1,4 @@
-import { Check, AlertCircle, LockKeyhole, Minus, Plus, AlertTriangle } from "lucide-react";
+import { Check, AlertCircle, Minus, Plus, AlertTriangle } from "lucide-react";
 import {
   Badge,
   Card,
@@ -41,7 +41,7 @@ function GrantCell({ grant }: { grant: Grant }) {
   }
   if (grant === "own") {
     return (
-      <span className="mx-auto block w-fit rounded-md bg-[color-mix(in_oklab,var(--color-viz-2)_14%,transparent)] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--color-info)]">
+      <span className="mx-auto block w-fit rounded-md bg-[color-mix(in_oklab,var(--color-viz-2)_14%,transparent)] px-1.5 py-0.5 text-[12px] font-semibold  text-[var(--color-info)]">
         Own
       </span>
     );
@@ -93,53 +93,18 @@ export default async function TeamSettingsPage({ searchParams }: { searchParams:
       <div className="mb-5 rounded-2xl border border-[var(--color-gold-line)] bg-[var(--color-gold-soft)] p-5">
         <h2 className="flex items-center gap-2 text-sm font-semibold text-[var(--color-gold-300)]">
           <AlertTriangle size={15} strokeWidth={2} aria-hidden />
-          These roles are labels, not access control
+          This page describes who does what
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-[var(--color-ink)]">
-          This console is gated by <span className="font-semibold">Villa-os&apos;s session</span> and its
-          page-access rules, not by anything on this page. Whoever Villa-os lets in can open every page
-          here and submit every form, whatever the grid below says. Nothing on this page changes that —
-          access is managed in Villa-os settings.
+          It does not decide who can open a page. An administrator controls that under Admin.
         </p>
-        <div className="mt-4 rounded-xl border border-[var(--color-line)] bg-[var(--color-void)]/50 p-4">
-          <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--color-faint)]">
-            <LockKeyhole size={12} strokeWidth={2} aria-hidden />
-            What real RBAC would take
-          </p>
-          <ul className="mt-2.5 space-y-2 text-sm leading-relaxed text-[var(--color-muted)]">
-            <li>
-              <span className="text-[var(--color-ink)]">Per-user identity.</span> An authentication or SSO
-              provider issuing a session tied to a person, replacing the one shared password.
-            </li>
-            <li>
-              <span className="text-[var(--color-ink)]">A role on the session.</span> The middleware would have
-              to resolve a user id to a{" "}
-              <code className="rounded bg-[var(--color-raised)] px-1 py-0.5 text-[11px]">villa_team_members</code> row,
-              and every route handler and page load would check the capability it needs before acting —
-              hiding a nav link is not a permission.
-            </li>
-            <li>
-              <span className="text-[var(--color-ink)]">Database policies.</span> Customer tables have RLS
-              enabled with no policy today, and the app reads them with the service-role key, which
-              bypasses RLS entirely. Real enforcement means policies keyed on{" "}
-              <code className="rounded bg-[var(--color-raised)] px-1 py-0.5 text-[11px]">auth.uid()</code> and dropping
-              the service-role key from request paths that serve a user.
-            </li>
-            <li>
-              <span className="text-[var(--color-ink)]">An audit trail.</span>{" "}
-              <code className="rounded bg-[var(--color-raised)] px-1 py-0.5 text-[11px]">villa_activities.actor</code> is
-              free text a caller supplies. With identities it would become a foreign key, and &ldquo;who
-              reassigned this lead&rdquo; would become answerable.
-            </li>
-          </ul>
-        </div>
       </div>
 
       <Card
         title="Permission matrix"
-        hint="The intended division of labour: full access, access limited to a person's own records, or none. Use it to decide who should do what, and to scope the work if this ever needs enforcing."
+        hint="The intended division of labour: full access, access limited to a person's own records, or none. Use it to decide who should do what."
       >
-        <div className="-mx-5 overflow-x-auto">
+        <div tabIndex={0} className="-mx-5 overflow-x-auto">
           <table className="w-full min-w-[900px]">
             <thead>
               <tr className="border-b border-[var(--color-line)]">
@@ -186,13 +151,13 @@ export default async function TeamSettingsPage({ searchParams }: { searchParams:
 
       <Card
         title="Roster"
-        hint="Who is on the team, what they are called, and the leads they carry. Assignment and the leaderboard read from these rows, so they do have a real effect."
+        hint="Who is on the team, what they are called, and the leads they carry. Leads are shared out using this list."
         className="mt-5"
       >
         {roster.length === 0 ? (
           <Empty>Nobody on the roster yet. Add the first person below.</Empty>
         ) : (
-          <div className="-mx-5 overflow-x-auto">
+          <div tabIndex={0} className="-mx-5 overflow-x-auto">
             <table className="w-full min-w-[900px]">
               <thead className="border-b border-[var(--color-line)]">
                 <tr>
@@ -224,7 +189,7 @@ export default async function TeamSettingsPage({ searchParams }: { searchParams:
               <Labelled label="Name">
                 <input name="name" required maxLength={120} className="field" />
               </Labelled>
-              <Labelled label="Email" hint="Must be unique — it is the roster's natural key.">
+              <Labelled label="Email" hint="Each person needs a different email.">
                 <input name="email" type="email" className="field" />
               </Labelled>
             </div>
@@ -274,7 +239,7 @@ export default async function TeamSettingsPage({ searchParams }: { searchParams:
           <dl className="space-y-3">
             {USER_ROLES.map((role) => (
               <div key={role}>
-                <dt className="text-[13px] font-semibold text-[var(--color-ink)]">{USER_ROLE_LABELS[role]}</dt>
+                <dt className="text-[14px] font-semibold text-[var(--color-ink)]">{USER_ROLE_LABELS[role]}</dt>
                 <dd className="mt-0.5 text-xs leading-relaxed text-[var(--color-muted)]">
                   {USER_ROLE_BLURBS[role]}
                 </dd>
@@ -297,7 +262,7 @@ function RosterRow({ member }: { member: TeamRosterMember }) {
         </span>
         {!member.is_active && (
           <Badge tone="neutral">
-            <span className="uppercase tracking-wide">Inactive</span>
+            <span className="">Inactive</span>
           </Badge>
         )}
       </td>
@@ -306,7 +271,7 @@ function RosterRow({ member }: { member: TeamRosterMember }) {
           <input type="hidden" name="action" value="set-role" />
           <input type="hidden" name="id" value={member.id} />
           <input type="hidden" name="next" value="/inbox/whatsapp/settings/team" />
-          <select name="role" defaultValue={member.role} className="field !w-auto !py-1.5 text-xs">
+          <select name="role" aria-label="Role" defaultValue={member.role} className="field !w-auto !py-1.5 text-xs">
             {USER_ROLES.map((role) => (
               <option key={role} value={role}>
                 {USER_ROLE_LABELS[role]}
@@ -351,7 +316,7 @@ function Labelled({
   return (
     <label className="block">
       <span className="label">{label}</span>
-      {hint && <span className="mt-0.5 block text-[11px] leading-tight text-[var(--color-faint)]">{hint}</span>}
+      {hint && <span className="mt-0.5 block text-[12px] leading-tight text-[var(--color-faint)]">{hint}</span>}
       <span className="mt-1.5 block">{children}</span>
     </label>
   );

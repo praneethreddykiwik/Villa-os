@@ -1,12 +1,15 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { Suspense } from "react";
 import { getSession, hasPermission } from "@/lib/auth/session";
 import { requiredPermissionFor } from "@/lib/auth/page-access";
 import { Sidebar } from "@/components/shell";
 import { NoAccess } from "@/components/ops/no-access";
 import { QuickSettings } from "@/components/quick-settings";
 import { readThemeChoice, THEME_COOKIE } from "@/lib/theme";
+import { keepAlive } from "@/lib/background";
+import { hydrate } from "@/lib/durable";
+import { hasDuePosts, runTick } from "@/lib/engine/publisher";
+import { DRIVER } from "@/lib/platforms/types";
 
 /**
  * App shell and the single page-level authorization gate.
@@ -31,6 +34,12 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   if (required === null) allowed = false;
   else if (required !== "allow") allowed = hasPermission(session, required);
 
+  // A second clock. If the scheduled job is late or missing, anyone using the
+  // dashboard sets off whatever is due, after their page has been sent.
+  if (DRIVER === "live") {
+    keepAlive(hydrate().then(async () => { if (hasDuePosts()) await runTick(); }));
+  }
+
   // The navigation only offers what this person can actually open, so nobody is
   // invited into a door that is locked.
   const permissions = [...session.permissions];
@@ -42,13 +51,14 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <div className="app-ambient flex min-h-screen">
       <div className="app-ambient-glow" aria-hidden="true" />
-      <Suspense fallback={<div className="hidden w-[240px] shrink-0 border-r border-ink-800 lg:block" />}>
-        <Sidebar
-          counts={{}}
-          permissions={permissions}
-          sessionInfo={{ name: session.fullName, email: session.email, role: session.roles[0] }}
-        />
-      </Suspense>
+      {/* No Suspense boundary: this layout is always rendered per request, so
+          one buys nothing, and an extra boundary beside <main> made the browser
+          occasionally throw the page away and draw it again. */}
+      <Sidebar
+        counts={{}}
+        permissions={permissions}
+        sessionInfo={{ name: session.fullName, email: session.email, role: session.roles[0] }}
+      />
       {/* pt-16 below lg clears the fixed drawer opener, which would otherwise
           sit on top of the first heading on every page. */}
       <main className="min-w-0 flex-1 pb-24 pt-16 lg:pt-0">

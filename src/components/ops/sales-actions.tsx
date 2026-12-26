@@ -81,13 +81,13 @@ export function SalesActions({
         onChange={(e) => setNote(e.target.value)}
         rows={2}
         placeholder="Call notes — what was discussed, what was agreed…"
-        className="w-full resize-y rounded-lg border border-ink-700 bg-ink-850 px-3 py-2 text-[12.5px] leading-relaxed outline-none focus:border-brand-500"
+        className="w-full resize-y rounded-lg border border-ink-700 bg-ink-850 px-3 py-2 text-[14px] leading-relaxed outline-none focus:border-brand-500"
       />
       <input
         value={requirements}
         onChange={(e) => setRequirements(e.target.value)}
         placeholder="Customer requirements, comma separated — these go onto the profile"
-        className="w-full rounded-lg border border-ink-700 bg-ink-850 px-3 py-2 text-[12px] outline-none focus:border-brand-500"
+        className="w-full rounded-lg border border-ink-700 bg-ink-850 px-3 py-2 text-[13px] outline-none focus:border-brand-500"
       />
 
       <div className="flex flex-wrap items-center gap-2">
@@ -104,7 +104,7 @@ export function SalesActions({
               "Call logged and the open task closed.",
             )
           }
-          className="flex items-center gap-1.5 rounded-lg bg-brand-500 px-3 py-1.5 text-[12px] font-medium text-[var(--a-on)] hover:bg-brand-600 disabled:opacity-40"
+          className="flex items-center gap-1.5 rounded-lg bg-brand-500 px-3 py-1.5 text-[13px] font-medium text-[var(--a-on)] hover:bg-brand-600 disabled:opacity-40"
         >
           {busy === "call" ? <Loader2 size={12} className="animate-spin" /> : <Phone size={12} />} Log call
         </button>
@@ -112,7 +112,7 @@ export function SalesActions({
         <button
           disabled={busy !== null}
           onClick={() => act({ action: "markQualified", note: note.trim() }, "qual", "Marked qualified.")}
-          className="flex items-center gap-1.5 rounded-lg border border-ink-700 px-3 py-1.5 text-[12px] text-mist-200 hover:border-good-500/50 hover:text-good-400 disabled:opacity-40"
+          className="flex items-center gap-1.5 rounded-lg border border-ink-700 px-3 py-1.5 text-[13px] text-mist-200 hover:border-good-500/50 hover:text-good-400 disabled:opacity-40"
         >
           <CheckCircle2 size={12} /> Qualified
         </button>
@@ -120,12 +120,12 @@ export function SalesActions({
         <button
           disabled={busy !== null}
           onClick={() => act({ action: "markNotInterested", note: note.trim() }, "lost", "Marked not interested; automation stops.")}
-          className="flex items-center gap-1.5 rounded-lg border border-ink-700 px-3 py-1.5 text-[12px] text-mist-200 hover:border-bad-500/50 hover:text-bad-400 disabled:opacity-40"
+          className="flex items-center gap-1.5 rounded-lg border border-ink-700 px-3 py-1.5 text-[13px] text-mist-200 hover:border-bad-500/50 hover:text-bad-400 disabled:opacity-40"
         >
           <ThumbsDown size={12} /> Not interested
         </button>
 
-        <label className="ml-auto text-[11px] text-mist-400">
+        <label className="ml-auto text-[12px] text-mist-400">
           Owner
           <select
             value={owner}
@@ -133,7 +133,7 @@ export function SalesActions({
               setOwner(e.target.value);
               void act({ action: "reassign", assigneeId: e.target.value, note: "Manual reassignment" }, "owner", "Reassigned.");
             }}
-            className="ml-2 rounded-lg border border-ink-700 bg-ink-850 px-2 py-1.5 text-[12px] text-mist-100 outline-none"
+            className="ml-2 rounded-lg border border-ink-700 bg-ink-850 px-2 py-1.5 text-[13px] text-mist-100 outline-none"
           >
             <option value="">Unassigned</option>
             {managers.map((m) => (
@@ -144,9 +144,9 @@ export function SalesActions({
       </div>
 
       <div className="rounded-xl border border-ink-700 p-3">
-        <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-mist-400">Financing</div>
+        <div className="mb-2 text-[12px] font-semibold  text-mist-400">Financing</div>
         {hasLoanCase ? (
-          <p className="text-[12px] text-mist-300">
+          <p className="text-[13px] text-mist-300">
             A loan case is already open for this customer.{" "}
             {loanCaseId && (
               <a href={`/ops/loans/${loanCaseId}`} className="text-brand-400 hover:underline">
@@ -156,21 +156,21 @@ export function SalesActions({
           </p>
         ) : (
           <div className="flex flex-wrap items-end gap-2">
-            <label className="text-[11px] text-mist-400">
+            <label className="text-[12px] text-mist-400">
               Loan type
               <input
                 value={loanType}
                 onChange={(e) => setLoanType(e.target.value)}
-                className="mt-1 block w-36 rounded-lg border border-ink-700 bg-ink-850 px-2.5 py-1.5 text-[12px] text-mist-100 outline-none"
+                className="mt-1 block w-36 rounded-lg border border-ink-700 bg-ink-850 px-2.5 py-1.5 text-[13px] text-mist-100 outline-none"
               />
             </label>
-            <label className="text-[11px] text-mist-400">
+            <label className="text-[12px] text-mist-400">
               Requested amount
               <input
                 value={amount}
                 onChange={(e) => setAmount(e.target.value.replace(/[^\d]/g, ""))}
                 placeholder="optional"
-                className="mt-1 block w-40 rounded-lg border border-ink-700 bg-ink-850 px-2.5 py-1.5 text-[12px] text-mist-100 outline-none"
+                className="mt-1 block w-40 rounded-lg border border-ink-700 bg-ink-850 px-2.5 py-1.5 text-[13px] text-mist-100 outline-none"
               />
             </label>
             <button
@@ -186,19 +186,19 @@ export function SalesActions({
                   "Loan case opened and routed to the loan queue.",
                 )
               }
-              className="flex items-center gap-1.5 rounded-lg bg-brand-500 px-3 py-1.5 text-[12px] font-medium text-[var(--a-on)] hover:bg-brand-600 disabled:opacity-40"
+              className="flex items-center gap-1.5 rounded-lg bg-brand-500 px-3 py-1.5 text-[13px] font-medium text-[var(--a-on)] hover:bg-brand-600 disabled:opacity-40"
             >
               {busy === "loan" ? <Loader2 size={12} className="animate-spin" /> : <Wallet size={12} />} Mark financing required
             </button>
-            <span className="text-[11px] text-mist-400">
+            <span className="text-[12px] text-mist-400">
               Opens the case, assigns an officer and moves the customer to the loan stage.
             </span>
           </div>
         )}
       </div>
 
-      {error && <p className="text-[11.5px] text-bad-400">{error}</p>}
-      {message && <p className="text-[11.5px] text-good-400">{message}</p>}
+      {error && <p className="text-[13px] text-bad-400">{error}</p>}
+      {message && <p className="text-[13px] text-good-400">{message}</p>}
     </Card>
   );
 }

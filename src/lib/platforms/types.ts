@@ -1,4 +1,4 @@
-import type { ChannelId, PostFormat, StorySticker } from "../types";
+import type { ChannelId, PostFormat, PostOptions, StorySticker } from "../types";
 
 /**
  * Every network is reached through this one interface. The publisher, the metric
@@ -16,6 +16,9 @@ export interface PublishRequest {
   mediaUrls: string[];
   stickers?: StorySticker[];
   firstComment?: string;
+  options?: PostOptions;
+  /** What is known about each file, in the same order. Zero means unknown. */
+  media?: Array<{ kind: "video" | "image"; width: number; height: number; durationSec?: number }>;
   /** ISO. When set and the platform supports it, hand scheduling to the platform. */
   scheduledAt?: string;
 }
@@ -85,6 +88,13 @@ export function graphVersion(): string {
   return process.env.META_GRAPH_VERSION ?? "v23.0";
 }
 
+export const VIDEO_URL = /\.(mp4|mov|m4v|webm)(\?|$)/i;
+
+/** Caption plus hashtags as one string, the way every network receives it. */
+export function fullText(req: Pick<PublishRequest, "caption" | "hashtags">): string {
+  return [req.caption, req.hashtags.map((h) => `#${h.replace(/^#/, "")}`).join(" ")].filter(Boolean).join("\n\n");
+}
+
 /** Shared validation used by every adapter before its own extra rules. */
 export function baseValidate(
   req: Omit<PublishRequest, "connection">,
@@ -94,7 +104,8 @@ export function baseValidate(
   const errors: string[] = [];
   const full = [req.caption, ...req.hashtags.map((h) => (h.startsWith("#") ? h : `#${h}`))].join(" ").trim();
   if (!caps.formats.includes(req.format)) {
-    errors.push(`${label} does not support ${req.format} posts.`);
+    // Nothing else is worth saying until they pick a kind this network takes.
+    return [`${label} does not take this kind of post. Pick another kind, or untick ${label}.`];
   }
   if (full.length > caps.captionLimit) {
     errors.push(`${label} caption is ${full.length} chars, limit is ${caps.captionLimit}.`);
@@ -106,7 +117,16 @@ export function baseValidate(
     errors.push(`${label} accepts ${caps.maxMedia} media items, you attached ${req.mediaUrls.length}.`);
   }
   if (req.format !== "text" && req.mediaUrls.length === 0) {
-    errors.push(`${label} ${req.format} posts need at least one media file.`);
+    errors.push(`${label} needs a photo or video.`);
+  }
+  const isVideo = (i: number) => (req.media?.[i] ? req.media[i].kind === "video" : VIDEO_URL.test(req.mediaUrls[i]));
+  if ((req.format === "reel" || req.format === "short") && req.mediaUrls.length > 0 && !isVideo(0)) {
+    errors.push(`${label} needs a video for this kind of post.`);
+  }
+  const limit = caps.videoMaxSec[req.format];
+  const longest = Math.max(0, ...(req.media ?? []).map((m) => (m.kind === "video" ? m.durationSec ?? 0 : 0)));
+  if (limit && longest > limit) {
+    errors.push(`${label} allows videos up to ${limit} seconds here, this one is ${Math.round(longest)}.`);
   }
   if (req.stickers?.length && !caps.supportsStickers) {
     errors.push(`${label} does not support interactive stickers.`);

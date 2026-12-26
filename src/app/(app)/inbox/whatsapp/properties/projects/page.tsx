@@ -81,7 +81,7 @@ export default async function ProjectsPage({
     <>
       <PageHeader
         title="Projects"
-        sub="The developments in the knowledge base. Approvals, land area and pricing here are what the AI agent is permitted to quote — nothing is inferred."
+        sub="Your projects. The assistant only quotes the approvals, land area and prices written here."
       />
 
       {error && (
@@ -107,7 +107,7 @@ export default async function ProjectsPage({
         </Empty>
       ) : (
         <div className="space-y-6">
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
             <Stat label="Active projects" value={projects.length} />
             <Stat label="Units planned" value={totalUnits > 0 ? formatNumber(totalUnits) : "—"} />
             <Stat
@@ -184,16 +184,16 @@ function ProjectCard({ project, stats }: { project: ProjectCardRow; stats?: Proj
         <div className="rounded-xl border border-[var(--color-line)] bg-[var(--color-void)]/40 px-3.5 py-3">
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
             <p className="label">RERA</p>
-            <p className="font-mono text-[11px] text-[var(--color-ink)]">{project.rera_number ?? "Not issued"}</p>
+            <p className="font-mono text-[12px] text-[var(--color-ink)]">{project.rera_number ?? "Not issued"}</p>
           </div>
           <div className="mt-1.5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
             <p className="label">HMDA permit</p>
-            <p className="font-mono text-[11px] text-[var(--color-ink)]">
+            <p className="font-mono text-[12px] text-[var(--color-ink)]">
               {project.hmda_permit_no ?? "Not recorded"}
             </p>
           </div>
           {project.rera_status && (
-            <p className="mt-2 text-[11px] text-[var(--color-muted)]">RERA status: {project.rera_status}</p>
+            <p className="mt-2 text-[12px] text-[var(--color-muted)]">RERA status: {project.rera_status}</p>
           )}
         </div>
 

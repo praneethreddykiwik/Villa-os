@@ -1,3 +1,4 @@
+import { dayKey } from "../when";
 import type { AdStat, ChannelId, DailyStat, Database, Post } from "../types";
 
 /** Inclusive date-range filter helpers shared by every page. */
@@ -7,10 +8,8 @@ export interface Range {
 }
 
 export function lastNDays(n: number, today = new Date()): Range {
-  const to = new Date(today);
-  const from = new Date(today);
-  from.setDate(from.getDate() - (n - 1));
-  return { from: from.toISOString().slice(0, 10), to: to.toISOString().slice(0, 10) };
+  // Counted in Hyderabad days: before 5:30 am the UTC date is still yesterday.
+  return { from: dayKey(today.getTime() - (n - 1) * 86_400_000), to: dayKey(today) };
 }
 
 /** The equally-long window immediately before `range`, for period-over-period deltas. */
@@ -19,9 +18,9 @@ export function previousRange(range: Range): Range {
   const to = new Date(range.to);
   const days = Math.round((to.getTime() - from.getTime()) / 86400000) + 1;
   const prevTo = new Date(from);
-  prevTo.setDate(prevTo.getDate() - 1);
+  prevTo.setUTCDate(prevTo.getUTCDate() - 1);
   const prevFrom = new Date(prevTo);
-  prevFrom.setDate(prevFrom.getDate() - (days - 1));
+  prevFrom.setUTCDate(prevFrom.getUTCDate() - (days - 1));
   return { from: prevFrom.toISOString().slice(0, 10), to: prevTo.toISOString().slice(0, 10) };
 }
 
@@ -221,6 +220,12 @@ export function postsFor(db: Database, brandId: string): Post[] {
 export function pctChange(current: number, previous: number): number {
   if (!previous) return current ? 100 : 0;
   return ((current - previous) / previous) * 100;
+}
+
+/** Change for display. Undefined when there is no earlier figure to compare
+ *  with: "up 100%" from nothing is arithmetic, not information. */
+export function changeSince(current: number, previous: number): number | undefined {
+  return previous ? ((current - previous) / previous) * 100 : undefined;
 }
 
 /** Engagement rate by follower base — the number clients actually recognise. */

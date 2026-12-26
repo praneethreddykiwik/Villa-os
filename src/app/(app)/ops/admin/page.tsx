@@ -34,7 +34,7 @@ export default async function ControlCentrePage({
   if (!hasPermission(session, "analytics.view")) redirect("/ops");
 
   const sp = await searchParams;
-  const { db, brand, brandId } = pageContext(sp);
+  const { db, brand, brandId } = await pageContext(sp);
   const canEdit = hasPermission(session, "users.manage");
 
   return (
@@ -60,7 +60,7 @@ async function AccountsSection({ canEdit }: { canEdit: boolean }) {
     return (
       <Card>
         <SectionTitle title="Accounts" hint="Nobody is set up yet" />
-        <p className="text-[12px] text-mist-400">
+        <p className="text-[13px] text-mist-400">
           No sign-in accounts were found. Until one exists, nobody can open anything.
         </p>
       </Card>
@@ -74,9 +74,9 @@ async function AccountsSection({ canEdit }: { canEdit: boolean }) {
         hint={`${accounts.length} ${accounts.length === 1 ? "person" : "people"} · each one's role decides what they can open`}
       />
       <div className="overflow-x-auto">
-        <table className="w-full text-left text-[12.5px]">
+        <table className="w-full text-left text-[14px]">
           <thead>
-            <tr className="border-b border-ink-700 text-[10.5px] uppercase tracking-wider text-[var(--color-faint)]">
+            <tr className="border-b border-ink-700 text-[12px]  text-[var(--color-faint)]">
               <th className="py-2 pr-4 font-medium">Person</th>
               <th className="py-2 pr-4 font-medium">Role</th>
               <th className="py-2 font-medium">Status</th>
@@ -87,10 +87,10 @@ async function AccountsSection({ canEdit }: { canEdit: boolean }) {
               <tr key={a.id} className="border-b border-ink-800 last:border-0">
                 <td className="py-2.5 pr-4">
                   <div className="font-medium text-mist-100">{a.fullName}</div>
-                  <div className="text-[11px] text-mist-400">{a.email}</div>
+                  <div className="text-[12px] text-mist-400">{a.email}</div>
                 </td>
                 <td className="py-2.5 pr-4 capitalize text-mist-200">
-                  {a.role ? a.role.replace(/_/g, " ") : <span className="text-amber-400">No role</span>}
+                  {a.role ? a.role.replace(/_/g, " ") : <span className="text-warn-400">No role</span>}
                 </td>
                 <td className="py-2.5">
                   {/* An account with no role resolves to an empty permission
@@ -106,7 +106,7 @@ async function AccountsSection({ canEdit }: { canEdit: boolean }) {
         </table>
       </div>
       {!canEdit && (
-        <p className="mt-3 text-[11.5px] text-mist-400">
+        <p className="mt-3 text-[13px] text-mist-400">
           Changing roles or adding people needs an administrator.
         </p>
       )}
@@ -122,7 +122,7 @@ async function AccessSection({ canEdit }: { canEdit: boolean }) {
     return (
       <Card>
         <SectionTitle title="Access control" hint="Who can open what" />
-        <p className="text-[12px] text-amber-400">
+        <p className="text-[13px] text-warn-400">
           The roles could not be read just now. Access is still enforced on every request — this screen simply
           cannot show it until the connection recovers.
         </p>

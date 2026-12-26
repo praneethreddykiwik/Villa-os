@@ -1,5 +1,6 @@
 "use client";
 
+import { dayMonthYear } from "@/lib/when";
 import { useState } from "react";
 import { Check, Loader2, Send, Sparkles, Star } from "lucide-react";
 import clsx from "clsx";
@@ -98,7 +99,7 @@ export function ReviewsPanel({ reviews, brandId }: { reviews: Review[]; brandId:
         title="Review management"
         hint="AI drafts, a human approves. Nothing is published automatically unless you turn it on."
         action={
-          <label className="flex cursor-pointer items-center gap-2 text-[11.5px] text-mist-300">
+          <label className="flex cursor-pointer items-center gap-2 text-[13px] text-mist-300">
             <span>Auto-reply to 4–5★</span>
             <button
               onClick={() => setAutoReply((v) => !v)}
@@ -119,7 +120,7 @@ export function ReviewsPanel({ reviews, brandId }: { reviews: Review[]; brandId:
           <button
             key={f}
             onClick={() => setFilter(f)}
-            className={clsx("rounded-lg border px-2.5 py-1 text-[11.5px] capitalize", filter === f ? "border-brand-500 bg-brand-500/12 text-mist-100" : "border-ink-700 text-mist-300 hover:border-ink-600")}
+            className={clsx("rounded-lg border px-2.5 py-1 text-[13px] capitalize", filter === f ? "border-brand-500 bg-brand-500/12 text-mist-100" : "border-ink-700 text-mist-300 hover:border-ink-600")}
           >
             {f} ({f === "all" ? list.length : f === "unanswered" ? list.filter((r) => !r.replied).length : list.filter((r) => r.rating <= 3).length})
           </button>
@@ -127,14 +128,14 @@ export function ReviewsPanel({ reviews, brandId }: { reviews: Review[]; brandId:
         <button
           onClick={bulkDraft}
           disabled={bulkBusy}
-          className="ml-auto flex items-center gap-1.5 rounded-lg border border-ink-700 px-2.5 py-1 text-[11.5px] text-mist-200 hover:border-ink-600 disabled:opacity-50"
+          className="ml-auto flex items-center gap-1.5 rounded-lg border border-ink-700 px-2.5 py-1 text-[13px] text-mist-200 hover:border-ink-600 disabled:opacity-50"
         >
           {bulkBusy ? <Loader2 size={12} className="animate-spin" /> : <Sparkles size={12} />} Draft all positives
         </button>
       </div>
 
       {error && (
-        <p className="mb-3 rounded-lg border border-bad-500/40 bg-bad-500/[0.06] px-3 py-2 text-[11.5px] text-bad-400">
+        <p className="mb-3 rounded-lg border border-bad-500/40 bg-bad-500/[0.06] px-3 py-2 text-[13px] text-bad-400">
           {error}
         </p>
       )}
@@ -143,10 +144,10 @@ export function ReviewsPanel({ reviews, brandId }: { reviews: Review[]; brandId:
         {shown.map((r) => (
           <div key={r.id} className="rounded-xl border border-ink-700 p-3.5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="grid h-6 w-6 place-items-center rounded-md text-[10px] font-bold text-white" style={{ background: SOURCE_COLOR[r.source] }}>
+              <span className="grid h-6 w-6 place-items-center rounded-md text-[12px] font-bold text-white" style={{ background: SOURCE_COLOR[r.source] }}>
                 {r.source[0].toUpperCase()}
               </span>
-              <span className="text-[12.5px] font-medium text-mist-100">{r.author}</span>
+              <span className="text-[14px] font-medium text-mist-100">{r.author}</span>
               <span className="flex gap-0.5">
                 {Array.from({ length: 5 }).map((_, i) => (
                   <Star key={i} size={11} className={i < r.rating ? "fill-warn-400 text-warn-400" : "text-ink-600"} />
@@ -156,40 +157,40 @@ export function ReviewsPanel({ reviews, brandId }: { reviews: Review[]; brandId:
               {r.topics.map((t) => (
                 <Badge key={t} tone="neutral">{t}</Badge>
               ))}
-              <span className="tnum ml-auto text-[10.5px] text-mist-400">{new Date(r.createdAt).toLocaleDateString()}</span>
+              <span className="tnum ml-auto text-[12px] text-mist-400">{dayMonthYear(r.createdAt)}</span>
             </div>
 
-            <p className="mt-2 text-[12.5px] leading-relaxed text-mist-300">{r.text}</p>
+            <p className="mt-2 text-[14px] leading-relaxed text-mist-300">{r.text}</p>
 
             {r.replied ? (
               <div className="mt-2.5 rounded-lg border-l-2 border-good-500 bg-ink-850 px-3 py-2">
-                <div className="mb-0.5 flex items-center gap-1.5 text-[10.5px] font-medium text-good-400">
-                  <Check size={10} /> Replied {r.repliedAt ? new Date(r.repliedAt).toLocaleDateString() : ""}
+                <div className="mb-0.5 flex items-center gap-1.5 text-[12px] font-medium text-good-400">
+                  <Check size={10} /> Replied {r.repliedAt ? dayMonthYear(r.repliedAt) : ""}
                 </div>
-                <p className="text-[12px] text-mist-300">{r.reply}</p>
+                <p className="text-[13px] text-mist-300">{r.reply}</p>
               </div>
             ) : (
               <div className="mt-2.5">
                 {r.draftReply ? (
                   <div className="rounded-lg border border-brand-500/40 bg-brand-500/[0.05] p-2.5">
-                    <div className="mb-1 flex items-center gap-1.5 text-[10.5px] font-medium text-brand-400">
+                    <div className="mb-1 flex items-center gap-1.5 text-[12px] font-medium text-brand-400">
                       <Sparkles size={10} /> AI draft — edit before sending
                     </div>
                     <textarea
                       value={r.draftReply}
                       onChange={(e) => setList((l) => l.map((x) => (x.id === r.id ? { ...x, draftReply: e.target.value } : x)))}
                       rows={3}
-                      className="w-full resize-y rounded-lg border border-ink-700 bg-ink-850 px-2.5 py-2 text-[12px] leading-relaxed outline-none focus:border-brand-500"
+                      className="w-full resize-y rounded-lg border border-ink-700 bg-ink-850 px-2.5 py-2 text-[13px] leading-relaxed outline-none focus:border-brand-500"
                     />
                     <div className="mt-2 flex gap-2">
                       <button
                         onClick={() => publish(r.id, r.draftReply!)}
                         disabled={busy === r.id}
-                        className="flex items-center gap-1.5 rounded-lg bg-brand-500 px-2.5 py-1.5 text-[11.5px] font-medium text-[var(--a-on)] hover:bg-brand-600 disabled:opacity-40"
+                        className="flex items-center gap-1.5 rounded-lg bg-brand-500 px-2.5 py-1.5 text-[13px] font-medium text-[var(--a-on)] hover:bg-brand-600 disabled:opacity-40"
                       >
                         {busy === r.id ? <Loader2 size={11} className="animate-spin" /> : <Send size={11} />} Publish reply
                       </button>
-                      <button onClick={() => draft(r.id)} disabled={busy === r.id} className="rounded-lg border border-ink-700 px-2.5 py-1.5 text-[11.5px] text-mist-300 hover:border-ink-600">
+                      <button onClick={() => draft(r.id)} disabled={busy === r.id} className="rounded-lg border border-ink-700 px-2.5 py-1.5 text-[13px] text-mist-300 hover:border-ink-600">
                         Rewrite
                       </button>
                     </div>
@@ -198,7 +199,7 @@ export function ReviewsPanel({ reviews, brandId }: { reviews: Review[]; brandId:
                   <button
                     onClick={() => draft(r.id)}
                     disabled={busy === r.id}
-                    className="flex items-center gap-1.5 rounded-lg border border-ink-700 px-2.5 py-1.5 text-[11.5px] text-mist-200 hover:border-brand-500 disabled:opacity-50"
+                    className="flex items-center gap-1.5 rounded-lg border border-ink-700 px-2.5 py-1.5 text-[13px] text-mist-200 hover:border-brand-500 disabled:opacity-50"
                   >
                     {busy === r.id ? <Loader2 size={12} className="animate-spin" /> : <Sparkles size={12} />} Draft a reply
                   </button>
@@ -207,7 +208,7 @@ export function ReviewsPanel({ reviews, brandId }: { reviews: Review[]; brandId:
             )}
           </div>
         ))}
-        {!shown.length && <p className="py-6 text-center text-[12px] text-mist-400">Nothing here — all clear.</p>}
+        {!shown.length && <p className="py-6 text-center text-[13px] text-mist-400">Nothing here — all clear.</p>}
       </div>
     </Card>
   );

@@ -1,3 +1,5 @@
+import { plainError } from "@/lib/plain-error";
+import { channelMeta } from "@/lib/platforms/registry";
 import { NextRequest, NextResponse } from "next/server";
 import { guard } from "@/lib/auth/guard";
 import { read } from "@/lib/db";
@@ -45,7 +47,7 @@ export async function GET(
     status: c.status,
     followers: c.followers ?? 0,
     lastSyncedAt: c.lastSyncedAt ?? null,
-    lastError: c.lastError ?? null,
+    lastError: c.lastError ? plainError(c.lastError, channelMeta(c.channel).label, "account") : null,
   }));
 
   // Also pull the most recent daily stat for this channel/brand

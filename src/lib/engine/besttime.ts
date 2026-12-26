@@ -31,6 +31,58 @@ export interface HeatCell {
 
 const PRIOR_STRENGTH = 4; // posts needed before a cell is trusted over the mean
 
+/** Building a formatter costs far more than using one, and a page asks hundreds of times. */
+const clocks = new Map<string, Intl.DateTimeFormat>();
+function clockFor(zone: string): Intl.DateTimeFormat {
+  let f = clocks.get(zone);
+  if (!f) {
+    f = new Intl.DateTimeFormat("en-US", { timeZone: zone, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" });
+    clocks.set(zone, f);
+  }
+  return f;
+}
+
+/** Day and hour on the brand's own clock. The live server runs on UTC. */
+function localClock(ms: number, timezone: string | undefined): Date {
+  // A Date whose UTC fields read as local time in that zone.
+  try {
+    const p = Object.fromEntries(
+      clockFor(timezone || "Asia/Kolkata")
+        .formatToParts(new Date(ms)).map((x) => [x.type, Number(x.value)]),
+    );
+    return new Date(Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second));
+  } catch {
+    return new Date(ms);
+  }
+}
+const zoneOf = (db: Database, brandId: string) => db.brands.find((b) => b.id === brandId)?.timezone;
+
+export const DEFAULT_POSTING_TIMES = ["11:00", "18:00"];
+
+/**
+ * The next free posting time. Unlike the advice below this needs no history:
+ * it is the brand's own fixed times, skipping any that already hold a post.
+ */
+export function nextOpenSlot(db: Database, brandId: string, from = new Date()): string {
+  const brand = db.brands.find((b) => b.id === brandId);
+  const times = brand?.postingTimes?.length ? brand.postingTimes : DEFAULT_POSTING_TIMES;
+  const taken = db.posts
+    .filter((p) => p.brandId === brandId && p.scheduledAt && ["scheduled", "approved", "needs_approval"].includes(p.status))
+    .map((p) => Date.parse(p.scheduledAt!));
+  const clock = localClock(from.getTime(), brand?.timezone);
+  const shift = clock.getTime() - Math.floor(from.getTime() / 1000) * 1000;
+  for (let day = 0; day < 180; day++) {
+    for (const t of [...times].sort()) {
+      const [h, m] = t.split(":").map(Number);
+      const at = Date.UTC(clock.getUTCFullYear(), clock.getUTCMonth(), clock.getUTCDate() + day, h, m) - shift;
+      // Ten minutes' notice, so a slot is never already gone when it is chosen.
+      if (at < from.getTime() + 600_000 || taken.some((x) => Math.abs(x - at) < 1_800_000)) continue;
+      return new Date(at).toISOString();
+    }
+  }
+  return new Date(from.getTime() + 86_400_000).toISOString();
+}
+
 export function buildHeatmap(db: Database, brandId: string, channel?: ChannelId): HeatCell[] {
   const posts = db.posts.filter(
     (p) =>
@@ -48,10 +100,11 @@ export function buildHeatmap(db: Database, brandId: string, channel?: ChannelId)
   // avoid. Callers treat an empty result as "no signal yet".
   if (!posts.length) return [];
 
+  const zone = zoneOf(db, brandId);
   const buckets = new Map<string, number[]>();
   for (const p of posts) {
-    const d = new Date(p.publishedAt!);
-    const key = `${d.getDay()}-${d.getHours()}`;
+    const d = localClock(Date.parse(p.publishedAt!), zone);
+    const key = `${d.getUTCDay()}-${d.getUTCHours()}`;
     buckets.set(key, [...(buckets.get(key) ?? []), p.metrics!.engagementRate]);
   }
   const globalMean = mean(posts.map((p) => p.metrics!.engagementRate));
@@ -115,6 +168,7 @@ export function suggestSlots(
   // we do not have; return nothing and let the UI say so.
   if (!heat.length) return [];
 
+  const zone = zoneOf(db, brandId);
   const best = new Map<string, HeatCell>();
   for (const c of heat) best.set(`${c.day}-${c.hour}`, c);
 
@@ -128,12 +182,13 @@ export function suggestSlots(
   // Walk forward hour by hour for 21 days and score every candidate slot.
   const candidates: Array<{ t: Date; cell: HeatCell }> = [];
   for (let h = 1; h <= 24 * 21; h++) {
-    const t = new Date(from.getTime() + h * 3600_000);
-    // Land on the hour: a recommendation of "13:33:47" reads as a bug, not a slot.
-    t.setMinutes(0, 0, 0);
-    const hour = t.getHours();
+    // Land on the hour where the brand is: "13:33:47" reads as a bug, not a slot.
+    const raw = from.getTime() + h * 3600_000;
+    const local = localClock(raw, zone);
+    const t = new Date(raw - raw % 1000 - (local.getUTCMinutes() * 60 + local.getUTCSeconds()) * 1000);
+    const hour = local.getUTCHours();
     if (quietStart > quietEnd ? hour >= quietStart || hour < quietEnd : hour >= quietStart && hour < quietEnd) continue;
-    const cell = best.get(`${t.getDay()}-${hour}`);
+    const cell = best.get(`${local.getUTCDay()}-${hour}`);
     if (!cell) continue;
     candidates.push({ t, cell });
   }
@@ -152,8 +207,8 @@ export function suggestSlots(
     usedDays.add(dayKey);
     out.push({
       isoTime: t.toISOString(),
-      day: t.getDay(),
-      hour: t.getHours(),
+      day: cell.day,
+      hour: cell.hour,
       score: cell.score,
       confidence: cell.confidence,
       reason:

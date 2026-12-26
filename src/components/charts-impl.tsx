@@ -24,9 +24,9 @@ function ChartTooltip({ active, payload, label, prefix = "" }: any) {
   if (!active || !payload?.length) return null;
   return (
     <div className="rounded-lg border border-ink-600 bg-ink-850/95 px-3 py-2 shadow-xl backdrop-blur">
-      <div className="mb-1 text-[11px] font-medium text-mist-300">{label}</div>
+      <div className="mb-1 text-[12px] font-medium text-mist-300">{label}</div>
       {payload.map((p: any) => (
-        <div key={p.dataKey} className="flex items-center gap-2 text-[11px]">
+        <div key={p.dataKey} className="flex items-center gap-2 text-[12px]">
           <span className="h-2 w-2 rounded-full" style={{ background: p.color ?? p.fill }} />
           <span className="text-mist-400">{p.name}</span>
           <span className="tnum ml-auto font-semibold text-mist-100">
@@ -200,7 +200,7 @@ export function RatingGauge({ value, height = 170 }: { value: number; height?: n
       </ResponsiveContainer>
       <div className="pointer-events-none absolute inset-x-0 bottom-3 text-center">
         <div className="tnum text-3xl font-semibold" style={{ color }}>{value.toFixed(1)}</div>
-        <div className="text-[10px] uppercase tracking-wider text-mist-400">avg rating</div>
+        <div className="text-[12px]  text-mist-400">avg rating</div>
       </div>
     </div>
   );

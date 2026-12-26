@@ -1,3 +1,5 @@
+import { canDo, readNumbers } from "../platforms/post-actions";
+import { freshConnection } from "../platforms/refresh";
 import { isUsableConnection } from "../platforms/registry";
 import { mutate, read } from "../db";
 import { uid } from "../ids";
@@ -7,7 +9,7 @@ import { DRIVER } from "../platforms/types";
 import { isUploadPostConnection } from "../uploadpost/connections";
 import { syncYouTubeStats, type YouTubeSnapshotFetcher } from "./youtube-sync";
 import { isSocialChannel, syncSocialStats, type SocialAnalyticsFetcher } from "./uploadpost-sync";
-import type { ChannelId, Connection, Conversation, Review } from "../types";
+import type { ChannelId, Connection, Conversation, Post, Review } from "../types";
 
 /**
  * RETRIEVAL
@@ -98,7 +100,7 @@ export const RETRIEVAL_ENDPOINTS: Record<string, string[]> = {
     "GET /{page-id}/conversations — Messenger threads",
     "GET /{page-id}/ratings — page recommendations",
   ],
-  whatsapp: ["Webhook POST /api/webhooks/whatsapp (messages arrive push, not pull)"],
+  whatsapp: ["Webhook POST /api/osf/whatsapp (messages arrive push, not pull)"],
   google_business: [
     "GET /v4/accounts/{acct}/locations/{loc}/reviews",
     "GET /v1/locations/{loc}:fetchMultiDailyMetricsTimeSeries",
@@ -137,6 +139,70 @@ async function fetchInstagramComments(igUserId: string, token: string): Promise<
       postId: m.id,
     })),
   );
+}
+
+async function fetchFacebookComments(pageId: string, token: string): Promise<Partial<Conversation>[]> {
+  const url = new URL(`https://graph.facebook.com/${graphVersion()}/${pageId}/published_posts`);
+  url.search = new URLSearchParams({ access_token: token, fields: "id,comments.limit(25){id,message,from,created_time}", limit: "25" }).toString();
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Facebook comments ${res.status}`);
+  const json = (await res.json()) as {
+    data?: Array<{ id: string; comments?: { data?: Array<{ id: string; message?: string; from?: { id: string; name: string }; created_time: string }> } }>;
+  };
+  return (json.data ?? []).flatMap((p) =>
+    (p.comments?.data ?? [])
+      // The Page's own answers are not messages to answer.
+      .filter((c) => c.from?.id !== pageId)
+      .map((c) => ({ id: c.id, channel: "facebook" as ChannelId, kind: "comment" as const, author: c.from?.name ?? "Facebook user", text: c.message ?? "", createdAt: c.created_time, postId: p.id })),
+  );
+}
+
+async function fetchYouTubeComments(channelId: string, token: string): Promise<Partial<Conversation>[]> {
+  const params = new URLSearchParams({ part: "snippet", allThreadsRelatedToChannelId: channelId, maxResults: "50", textFormat: "plainText" });
+  const res = await fetch(`https://www.googleapis.com/youtube/v3/commentThreads?${params}`, { headers: { Authorization: `Bearer ${token}` } });
+  if (!res.ok) throw new Error(`YouTube comments ${res.status}`);
+  type Snippet = { textDisplay: string; authorDisplayName: string; authorChannelId?: { value: string }; publishedAt: string };
+  const json = (await res.json()) as { items?: Array<{ snippet: { videoId?: string; topLevelComment: { id: string; snippet: Snippet } } }> };
+  return (json.items ?? [])
+    .filter((t) => t.snippet.topLevelComment.snippet.authorChannelId?.value !== channelId)
+    .map((t) => {
+      const c = t.snippet.topLevelComment;
+      return { id: c.id, channel: "youtube" as ChannelId, kind: "comment" as const, author: c.snippet.authorDisplayName, text: c.snippet.textDisplay, createdAt: c.snippet.publishedAt, postId: t.snippet.videoId };
+    });
+}
+
+/** Likes, comments and views for the brand's newest posts, straight from each network. */
+async function refreshPostNumbers(brandId: string): Promise<void> {
+  const posts = read().posts
+    .filter((p) => p.brandId === brandId && p.targets.some((t) => t.externalId))
+    .sort((a, b) => (b.publishedAt ?? b.updatedAt).localeCompare(a.publishedAt ?? a.updatedAt))
+    .slice(0, 20);
+  for (const p of posts) {
+    for (const t of p.targets) {
+      if (!t.externalId) continue;
+      const conn = await freshConnection(t.connectionId);
+      if (!canDo("numbers", t.channel, conn)) continue;
+      const numbers = await readNumbers(t.channel, conn!, t.externalId).catch(() => null);
+      if (!numbers) continue;
+      mutate((d) => {
+        const row = d.posts.find((x) => x.id === p.id)?.targets.find((x) => x.connectionId === t.connectionId);
+        if (row) row.metrics = numbers;
+      });
+    }
+    // The posting-time advice reads one rate per post, so add its accounts up.
+    // No views reported means no rate; none is invented.
+    mutate((d) => {
+      const row = d.posts.find((x) => x.id === p.id);
+      const sum = (f: "views" | "likes" | "comments" | "shares") => row!.targets.reduce((n, t) => n + (t.metrics?.[f] ?? 0), 0);
+      if (!row || !sum("views")) return;
+      const [views, likes, comments, shares] = [sum("views"), sum("likes"), sum("comments"), sum("shares")];
+      row.metrics = {
+        ...(row.metrics ?? { reach: 0, saves: 0, clicks: 0 }),
+        impressions: views, likes, comments, shares,
+        engagementRate: ((likes + comments + shares) / views) * 100,
+      } as Post["metrics"];
+    });
+  }
 }
 
 async function fetchGoogleReviews(account: string, location: string, token: string): Promise<Partial<Review>[]> {
@@ -181,7 +247,9 @@ export async function retrieveAll(brandId: string, opts: SyncOptions = {}): Prom
   const inboundReviews: Partial<Review>[] = [];
   const base = (conn: Connection) => ({ channel: conn.channel, connectionId: conn.id, handle: conn.handle, fetched: 0, created: 0 });
 
-  for (const conn of connections) {
+  for (const stored of connections) {
+    // Google and others hand out sign-ins that last an hour; renew before use.
+    const conn = isUploadPostConnection(stored) ? stored : (await freshConnection(stored.id)) ?? stored;
     if (conn.channel === "meta_ads" || conn.channel === "google_ads") continue;
 
     // YouTube's numbers are public, so it gets a stats row whether the row is
@@ -189,6 +257,9 @@ export async function retrieveAll(brandId: string, opts: SyncOptions = {}): Prom
     // than pretend the inbox is quiet.
     if (conn.channel === "youtube") {
       const out = await syncYouTubeStats(conn, opts.youtube);
+      if (DRIVER === "live" && conn.accessToken && !isUploadPostConnection(conn)) {
+        await fetchYouTubeComments(conn.externalId, conn.accessToken).then((c) => inbound.push(...c)).catch(() => {});
+      }
       sources.push(
         out.ok
           ? { ...base(conn), status: "synced", stats: out.stats, detail: `Public stats refreshed for today: ${out.stats!.posts} videos, ${out.stats!.impressions} views, ${out.stats!.followers} subscribers. Comments need the native YouTube connection (OAuth).` }
@@ -226,6 +297,8 @@ export async function retrieveAll(brandId: string, opts: SyncOptions = {}): Prom
       if (DRIVER === "live") {
         if (conn.channel === "instagram") {
           fetched = await fetchInstagramComments(conn.externalId, conn.accessToken);
+        } else if (conn.channel === "facebook") {
+          fetched = await fetchFacebookComments(conn.externalId, conn.accessToken);
         } else if (conn.channel === "google_business") {
           const reviews = await fetchGoogleReviews(
             process.env.GBP_ACCOUNT_ID ?? "",
@@ -260,6 +333,8 @@ export async function retrieveAll(brandId: string, opts: SyncOptions = {}): Prom
       sources.push({ ...base(conn), status: "error", error: (e as Error).message });
     }
   }
+
+  if (DRIVER === "live") await refreshPostNumbers(brandId).catch(() => {});
 
   // A silent run that fetched nothing and synced nothing has no rows to write
   // and no stamp to set; skip the full-file rewrite of the store.

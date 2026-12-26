@@ -2,6 +2,8 @@ import { cache } from "react";
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
 import { adminClient, hasServiceRole, isSupabaseConfigured } from "../supabase/client";
+import { withinDeadline } from "./outage";
+import { hydrate } from "../durable";
 import {
   cacheKeyFromCookies,
   extractAccessToken,
@@ -9,6 +11,7 @@ import {
   hasRefreshToken,
   isObviouslyExpired,
   setCachedSession,
+  subjectOf,
 } from "./session-cache";
 
 export { clearSessionCache, clearAllSessions, cacheKeyFromCookies } from "./session-cache";
@@ -68,6 +71,8 @@ export type SessionResult =
   | { status: "anonymous" }
   | { status: "unprovisioned"; email: string }
   | { status: "disabled"; email: string }
+  /** The records could not be read just now. Says nothing about the account. */
+  | { status: "unavailable" }
   | { status: "active"; session: Session };
 
 export class AuthError extends Error {
@@ -141,6 +146,7 @@ export const resolveSession = cache(async (): Promise<SessionResult> => {
   // ./session-cache for the (deliberately narrow) staleness window this opens.
   const authCookies = (await cookies()).getAll().map((c) => ({ name: c.name, value: c.value }));
   const key = cacheKeyFromCookies(authCookies);
+  let claimed: string | null = null;
   if (key) {
     // An expired JWT *with no refresh token* can be recognised without asking
     // anybody. When a refresh token is present the cookie is still good —
@@ -158,6 +164,7 @@ export const resolveSession = cache(async (): Promise<SessionResult> => {
     if (!expired) {
       const cached = getCachedSession(key);
       if (cached) return cached;
+      claimed = token ? subjectOf(token) : null;
     }
   }
 
@@ -166,20 +173,36 @@ export const resolveSession = cache(async (): Promise<SessionResult> => {
     return result;
   };
 
+  // Independent lookups, both keyed on the same id, so they run concurrently
+  // rather than one after the other.
+  const lookUp = (id: string) =>
+    Promise.all([
+      sb.from("profiles").select("id, org_id, full_name, email, active").eq("id", id).single(),
+      sb.from("user_roles").select("roles(key, role_permissions(permission_key))").eq("profile_id", id),
+    ]);
+  // Started beside the check below on the id the token claims. The database
+  // verifies the same token itself, and the rows are used only if getUser()
+  // confirms that exact id, so a forged token gains nothing by it.
+  const early = claimed ? lookUp(claimed) : null;
+  early?.catch(() => {});
+
   // getUser() re-validates the JWT against Supabase. getSession() would trust
   // whatever is in the cookie, which is forgeable.
-  const { data, error } = await sb.auth.getUser();
+  const answer = await withinDeadline(sb.auth.getUser());
+  if (answer === "timeout") return { status: "anonymous" };
+  const { data, error } = answer;
   if (error || !data.user) return { status: "anonymous" };
 
   const email = data.user.email ?? "";
   const mustChangePassword = readMustChangePassword(data.user);
 
-  // Independent lookups, both keyed on the same id, so they run concurrently
-  // rather than one after the other. Saves a full round trip on every render.
-  const [profileRes, grantRes] = await Promise.all([
-    sb.from("profiles").select("id, org_id, full_name, email, active").eq("id", data.user.id).single(),
-    sb.from("user_roles").select("roles(key, role_permissions(permission_key))").eq("profile_id", data.user.id),
-  ]);
+  const [profileRes, grantRes] = await (early && claimed === data.user.id ? early : lookUp(data.user.id));
+
+  // PGRST116 is "no such row", which is an answer. Any other error means the
+  // question was never answered: telling someone they have no role because the
+  // database was down sends them to an administrator who cannot help. Not
+  // remembered, so the next request asks again.
+  if ((profileRes.error && profileRes.error.code !== "PGRST116") || grantRes.error) return { status: "unavailable" };
 
   const profile = profileRes.data;
   if (!profile) return remember({ status: "unprovisioned", email });
@@ -251,7 +274,9 @@ export async function requirePermission(...required: Permission[]): Promise<Sess
   if (!isSupabaseConfigured()) {
     throw new AuthError("Authentication is not configured on this deployment.", 503);
   }
-  const session = await getSession();
+  const result = await resolveSession();
+  if (result.status === "unavailable") throw new AuthError("This is not available right now. Please try again in a minute.", 503);
+  const session = result.status === "active" ? result.session : null;
   if (!session) throw new AuthError("Sign in to continue.", 401);
   // A session still carrying an administrator-issued temporary password may not
   // act. This used to be enforced by the app layout alone, and a layout only
@@ -271,6 +296,8 @@ export async function requirePermission(...required: Permission[]): Promise<Sess
       throw new AuthError(`Your role does not include ${p}.`, 403);
     }
   }
+  // Every guarded route reads the store next, so bring it up to date here once.
+  await hydrate();
   return session;
 }
 

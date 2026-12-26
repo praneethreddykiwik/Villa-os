@@ -1,3 +1,4 @@
+import { dayMonth, stamp } from "../when";
 /**
  * Indian currency and number formatting.
  *
@@ -44,12 +45,12 @@ export function relativeDay(iso?: string): string {
 
 export function shortDate(iso?: string): string {
   if (!iso) return "—";
-  return new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+  return dayMonth(iso);
 }
 
 export function dateTime(iso?: string): string {
   if (!iso) return "—";
-  return new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  return stamp(iso);
 }
 
 export function initials(name: string): string {

@@ -1,5 +1,7 @@
 "use client";
 
+import { clock, dayMonth, fullStamp } from "@/lib/when";
+import { plainError } from "@/lib/plain-error";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ChevronDown, ChevronRight, ExternalLink, Eye, Info, Loader2,
@@ -46,7 +48,7 @@ function relative(iso: string): string {
   if (s < 60) return "just now";
   if (s < 3600) return `${Math.floor(s / 60)}m ago`;
   if (s < 86400) return `${Math.floor(s / 3600)}h ago`;
-  return new Date(t).toLocaleDateString("en", { month: "short", day: "numeric" });
+  return dayMonth(t);
 }
 
 export function FacebookPosts({ brandId }: { brandId: string }) {
@@ -109,12 +111,12 @@ export function FacebookPosts({ brandId }: { brandId: string }) {
           hint={page ? `${page.name} · Managed by ${page.manager}` : "Live from Meta via the publishing connector"}
           action={
             <div className="flex items-center gap-3">
-              <span className="inline-flex items-center gap-1.5 text-[10.5px] text-good-400">
+              <span className="inline-flex items-center gap-1.5 text-[12px] text-good-400">
                 <span className="beacon-dot bg-good-400" />
                 Live
                 {lastUpdated && (
                   <span className="text-mist-500">
-                    · synced {lastUpdated.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
+                    · synced {clock(lastUpdated, true)}
                   </span>
                 )}
                 <button
@@ -132,7 +134,7 @@ export function FacebookPosts({ brandId }: { brandId: string }) {
                   href={page.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-[11.5px] font-medium text-brand-400 hover:text-brand-300"
+                  className="inline-flex items-center gap-1 text-[13px] font-medium text-brand-400 hover:text-brand-300"
                 >
                   Open Facebook Page <ExternalLink size={11} />
                 </a>
@@ -146,33 +148,33 @@ export function FacebookPosts({ brandId }: { brandId: string }) {
           <div className="rounded-xl border border-ink-800 bg-ink-900/40 p-3.5">
             <div className="flex items-center gap-2">
               <span className="h-2 w-2 rounded-full bg-[#1877F2]" />
-              <span className="text-[11px] font-medium uppercase tracking-wider text-mist-500">Target Page</span>
+              <span className="text-[12px] font-medium  text-mist-500">Target Page</span>
             </div>
-            <p className="mt-1 text-[15px] font-bold text-mist-100">{page?.name ?? "Kiwik.One"}</p>
-            <p className="text-[11px] text-mist-400">Page ID: {page?.id ?? "61594222312601"}</p>
+            <p className="mt-1 text-[16px] font-bold text-mist-100">{page?.name ?? "Kiwik.One"}</p>
+            <p className="text-[12px] text-mist-400">Page ID: {page?.id ?? "61594222312601"}</p>
           </div>
 
           <div className="rounded-xl border border-ink-800 bg-ink-900/40 p-3.5">
             <div className="flex items-center gap-2">
               <Globe2 size={12} className="text-good-400" />
-              <span className="text-[11px] font-medium uppercase tracking-wider text-mist-500">Connector State</span>
+              <span className="text-[12px] font-medium  text-mist-500">Connector State</span>
             </div>
-            <p className="mt-1 text-[15px] font-bold text-good-400">Live & Connected</p>
-            <p className="text-[11px] text-mist-400">Via publishing connector{page?.manager ? ` (${page.manager})` : ""}</p>
+            <p className="mt-1 text-[16px] font-bold text-good-400">Live & Connected</p>
+            <p className="text-[12px] text-mist-400">Via publishing connector{page?.manager ? ` (${page.manager})` : ""}</p>
           </div>
 
           <div className="rounded-xl border border-ink-800 bg-ink-900/40 p-3.5">
             <div className="flex items-center gap-2">
-              <Tv2 size={12} className="text-purple-400" />
-              <span className="text-[11px] font-medium uppercase tracking-wider text-mist-500">Reels & Videos</span>
+              <Tv2 size={12} className="text-brand-400" />
+              <span className="text-[12px] font-medium  text-mist-500">Reels & Videos</span>
             </div>
-            <p className="mt-1 text-[15px] font-bold text-mist-100">{completedPosts.length}</p>
-            <p className="text-[11px] text-mist-400">Published to Reels</p>
+            <p className="mt-1 text-[16px] font-bold text-mist-100">{completedPosts.length}</p>
+            <p className="text-[12px] text-mist-400">Published to Reels</p>
           </div>
         </div>
 
         {/* Informational Guidance Note */}
-        <div className="mt-4 flex items-start gap-2.5 rounded-lg border border-ink-800 bg-ink-900/50 p-3 text-[12px] leading-relaxed text-mist-400">
+        <div className="mt-4 flex items-start gap-2.5 rounded-lg border border-ink-800 bg-ink-900/50 p-3 text-[13px] leading-relaxed text-mist-400">
           <Info size={14} className="mt-0.5 shrink-0 text-brand-400" />
           <span>
             <strong className="text-mist-200">Where Facebook posts appear: </strong>
@@ -193,20 +195,20 @@ export function FacebookPosts({ brandId }: { brandId: string }) {
         />
 
         {loading ? (
-          <p className="flex items-center justify-center gap-2 py-8 text-[12.5px] text-mist-400">
+          <p className="flex items-center justify-center gap-2 py-8 text-[14px] text-mist-400">
             <Loader2 size={14} className="animate-spin" /> Loading Facebook posts…
           </p>
         ) : error ? (
-          <p className="rounded-lg bg-bad-500/10 px-3 py-2 text-[12px] text-bad-400">{error}</p>
+          <p className="rounded-lg bg-bad-500/10 px-3 py-2 text-[13px] text-bad-400">{error}</p>
         ) : posts.length === 0 ? (
-          <p className="py-8 text-center text-[12.5px] text-mist-400">
+          <p className="py-8 text-center text-[14px] text-mist-400">
             No videos published to Facebook yet. Submit a video from the Publish tab to start.
           </p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[640px] text-[11.5px]">
+            <table className="w-full min-w-[640px] text-[13px]">
               <thead>
-                <tr className="border-b border-ink-800 text-left text-[10px] uppercase tracking-wider text-mist-400">
+                <tr className="border-b border-ink-800 text-left text-[12px]  text-mist-400">
                   <th className="py-2.5 font-medium">Video / Reel</th>
                   <th className="py-2.5 font-medium">Platform</th>
                   <th className="py-2.5 font-medium">Published</th>
@@ -267,12 +269,12 @@ function FacebookRow({
           </div>
         </td>
         <td className="py-3 text-mist-300">
-          <span className="inline-flex items-center gap-1 rounded bg-[#1877F2]/10 px-2 py-0.5 text-[10.5px] font-medium text-[#1877F2]">
+          <span className="inline-flex items-center gap-1 rounded bg-[#1877F2]/10 px-2 py-0.5 text-[12px] font-medium text-[#0f5ec7] dark:text-[#6aa9ff]">
             Facebook Reel
           </span>
         </td>
         <td className="py-3 text-mist-400">
-          <span title={new Date(post.uploadedAt).toLocaleString()}>
+          <span title={fullStamp(post.uploadedAt)}>
             {relative(post.uploadedAt)}
           </span>
         </td>
@@ -295,7 +297,7 @@ function FacebookRow({
               href={post.postUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 rounded-lg border border-ink-700 bg-ink-800 px-2.5 py-1 text-[11px] font-medium text-mist-200 transition-colors hover:border-ink-600 hover:bg-ink-700 hover:text-mist-100"
+              className="inline-flex items-center gap-1 rounded-lg border border-ink-700 bg-ink-800 px-2.5 py-1 text-[12px] font-medium text-mist-200 transition-colors hover:border-ink-600 hover:bg-ink-700 hover:text-mist-100"
             >
               Open Reel <ExternalLink size={11} />
             </a>
@@ -308,19 +310,19 @@ function FacebookRow({
       {expanded && (
         <tr className="border-b border-ink-800/40">
           <td colSpan={5} className="bg-ink-900/30 px-5 py-4">
-            <div className="space-y-3 text-[12px]">
+            <div className="space-y-3 text-[13px]">
               <div className="grid gap-3 sm:grid-cols-3">
                 <div className="rounded-lg border border-ink-800 bg-ink-900/50 p-2.5">
-                  <span className="text-[10px] uppercase tracking-wider text-mist-500">Platform Post ID</span>
-                  <p className="font-mono text-[11.5px] font-semibold text-mist-200">{post.platformPostId ?? "Pending"}</p>
+                  <span className="text-[12px]  text-mist-500">Platform Post ID</span>
+                  <p className="font-mono text-[13px] font-semibold text-mist-200">{post.platformPostId ?? "Pending"}</p>
                 </div>
                 <div className="rounded-lg border border-ink-800 bg-ink-900/50 p-2.5">
-                  <span className="text-[10px] uppercase tracking-wider text-mist-500">Facebook Page</span>
-                  <p className="text-[11.5px] font-semibold text-mist-200">{post.pageName} ({post.pageId})</p>
+                  <span className="text-[12px]  text-mist-500">Facebook Page</span>
+                  <p className="text-[13px] font-semibold text-mist-200">{post.pageName} ({post.pageId})</p>
                 </div>
                 <div className="rounded-lg border border-ink-800 bg-ink-900/50 p-2.5">
-                  <span className="text-[10px] uppercase tracking-wider text-mist-500">Destination URL</span>
-                  <p className="truncate text-[11.5px] font-semibold text-brand-400">
+                  <span className="text-[12px]  text-mist-500">Destination URL</span>
+                  <p className="truncate text-[13px] font-semibold text-brand-400">
                     <a href={post.postUrl || "#"} target="_blank" rel="noreferrer" className="hover:underline">
                       {post.postUrl ?? "Not generated"}
                     </a>
@@ -330,8 +332,8 @@ function FacebookRow({
 
               {post.changes && post.changes.length > 0 && (
                 <div className="rounded-lg border border-ink-800 bg-ink-900/40 p-2.5">
-                  <span className="text-[10px] uppercase tracking-wider text-mist-500">Reel Transcode Optimization</span>
-                  <ul className="mt-1 list-inside list-disc space-y-0.5 text-[11px] text-mist-300">
+                  <span className="text-[12px]  text-mist-500">Reel Transcode Optimization</span>
+                  <ul className="mt-1 list-inside list-disc space-y-0.5 text-[12px] text-mist-300">
                     {post.changes.map((c, i) => (
                       <li key={i}>{c}</li>
                     ))}
@@ -340,8 +342,8 @@ function FacebookRow({
               )}
 
               {post.error && (
-                <p className="rounded-lg bg-bad-500/10 p-2.5 text-[11px] text-bad-400">
-                  <strong>Error details: </strong> {post.error}
+                <p className="rounded-lg bg-bad-500/10 p-2.5 text-[12px] text-bad-400">
+                  {plainError(post.error, "Facebook")}
                 </p>
               )}
             </div>

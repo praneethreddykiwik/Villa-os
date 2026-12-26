@@ -132,7 +132,7 @@ export default async function WhatsAppPage({
         <section className="card overflow-hidden p-0">
           <header className="flex items-baseline justify-between border-b border-[var(--color-line)] px-4 py-3">
             <h2 className="text-sm font-semibold text-[var(--color-ink)]">WhatsApp threads</h2>
-            <span className="text-[11px] tabular-nums text-[var(--color-faint)]">
+            <span className="text-[12px] tabular-nums text-[var(--color-faint)]">
               {formatNumber(conversations.length)} shown
             </span>
           </header>

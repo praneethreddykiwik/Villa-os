@@ -1,3 +1,4 @@
+import { readBody } from "@/lib/api-body";
 import { NextResponse } from "next/server";
 import { read } from "@/lib/db";
 import { assertCustomerAccess, authorize } from "@/lib/ops/auth";
@@ -123,7 +124,7 @@ export async function POST(req: Request) {
 export async function PATCH(req: Request) {
   try {
     const session = await authorize(req, "document:review");
-    const body = (await req.json()) as { documentId: string; decision: "ACCEPTED" | "REJECTED"; rejectionReason?: string };
+    const body = ((await readBody(req)) as unknown) as { documentId: string; decision: "ACCEPTED" | "REJECTED"; rejectionReason?: string };
 
     const doc = read().documents.find((d) => d.id === body.documentId);
     if (!doc || doc.orgId !== session.orgId) return fail("Not found", 404);

@@ -1,6 +1,7 @@
 import type { ChannelId } from "../types";
 import { facebook, instagram } from "./meta";
 import { googleBusiness, linkedin, tiktok, x, youtube } from "./others";
+import { bluesky, discord, pinterest, telegram, threads } from "./direct";
 import { whatsapp } from "./whatsapp";
 import type { PlatformAdapter } from "./types";
 
@@ -12,6 +13,11 @@ const adapters: Record<string, PlatformAdapter> = {
   linkedin,
   x,
   google_business: googleBusiness,
+  threads,
+  pinterest,
+  telegram,
+  bluesky,
+  discord,
   whatsapp,
 };
 
@@ -43,6 +49,11 @@ export const CHANNEL_ORDER: ChannelId[] = [
   "linkedin",
   "x",
   "google_business",
+  "threads",
+  "pinterest",
+  "telegram",
+  "bluesky",
+  "discord",
   "whatsapp",
   "meta_ads",
   "google_ads",

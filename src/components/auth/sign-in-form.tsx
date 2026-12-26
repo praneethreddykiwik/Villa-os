@@ -110,7 +110,7 @@ export function SignInForm({
                   setMode(t.id);
                   setDismissedInitial(true);
                 }}
-                className={`relative z-10 flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-[12.5px] font-medium transition-colors ${
+                className={`relative z-10 flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-[14px] font-medium transition-colors ${
                   on ? "text-mist-100" : "text-mist-400 hover:text-mist-200"
                 }`}
               >
@@ -198,7 +198,7 @@ export function SignInForm({
                     placeholder="you@company.com"
                     className="auth-field"
                   />
-                  <p className="mt-1.5 text-[11.5px] leading-relaxed text-mist-500">
+                  <p className="mt-1.5 text-[13px] leading-relaxed text-mist-500">
                     We email a one-time link instead of asking for a password. It works only for
                     accounts that already exist — a link request never creates one.
                   </p>
@@ -214,7 +214,7 @@ export function SignInForm({
           <>
             <div className="my-5 flex items-center gap-3">
               <span className="h-px flex-1 bg-ink-700" />
-              <span className="text-[10.5px] font-medium uppercase tracking-[0.14em] text-mist-500">or</span>
+              <span className="text-[12px] font-medium  text-mist-500">or</span>
               <span className="h-px flex-1 bg-ink-700" />
             </div>
             <form action={googleSubmit}>
@@ -222,7 +222,7 @@ export function SignInForm({
               <button
                 type="submit"
                 disabled={googlePending}
-                className="flex w-full items-center justify-center gap-2.5 rounded-xl border border-ink-700 bg-ink-850 px-3 py-2.5 text-[13px] font-medium text-mist-100 transition-colors hover:border-ink-600 hover:bg-ink-800 disabled:opacity-50"
+                className="flex w-full items-center justify-center gap-2.5 rounded-xl border border-ink-700 bg-ink-850 px-3 py-2.5 text-[14px] font-medium text-mist-100 transition-colors hover:border-ink-600 hover:bg-ink-800 disabled:opacity-50"
               >
                 {googlePending ? <Loader2 size={15} className="animate-spin" /> : <GoogleGlyph />}
                 Continue with Google
@@ -261,7 +261,7 @@ export function RotatePasswordForm({ nextPath }: { nextPath?: string }) {
             className="auth-field"
             aria-describedby="pw-hint"
           />
-          <p id="pw-hint" className="mt-1.5 text-[11.5px] leading-relaxed text-mist-500">
+          <p id="pw-hint" className="mt-1.5 text-[13px] leading-relaxed text-mist-500">
             At least 12 characters. A short phrase you will actually remember beats a short jumble
             you will write on a sticky note.
           </p>
@@ -282,7 +282,7 @@ function Header({ title, subtitle }: { title: string; subtitle: string }) {
   return (
     <div>
       <h1 className="text-[22px] font-semibold leading-tight tracking-tight text-mist-100">{title}</h1>
-      <p className="mt-1.5 text-[13px] leading-relaxed text-mist-400">{subtitle}</p>
+      <p className="mt-1.5 text-[14px] leading-relaxed text-mist-400">{subtitle}</p>
     </div>
   );
 }
@@ -298,9 +298,9 @@ function Field({
 }) {
   return (
     <label className="block">
-      <span className="mb-1.5 flex items-center justify-between gap-2 text-[11px] font-medium uppercase tracking-[0.1em] text-mist-400">
+      <span className="mb-1.5 flex items-center justify-between gap-2 text-[12px] font-medium  text-mist-400">
         {label}
-        {hint && <span className="text-[10.5px] normal-case tracking-normal">{hint}</span>}
+        {hint && <span className="text-[12px] normal-case tracking-normal">{hint}</span>}
       </span>
       {children}
     </label>
@@ -312,7 +312,7 @@ function Submit({ busy, icon, label }: { busy: boolean; icon: React.ReactNode; l
     <button
       type="submit"
       disabled={busy}
-      className="auth-submit flex w-full items-center justify-center gap-2 px-3 py-3 text-[13.5px]"
+      className="auth-submit flex w-full items-center justify-center gap-2 px-3 py-3 text-[14px]"
     >
       <span className="relative z-10 flex items-center gap-2">
         {busy ? <Loader2 size={15} className="animate-spin" /> : icon}
@@ -331,8 +331,8 @@ function Message({ error, notice }: { error?: string | null; notice?: string | n
       role={error ? "alert" : "status"}
       className={
         error
-          ? "flex items-start gap-2 rounded-xl border border-bad-500/25 bg-bad-500/10 px-3 py-2.5 text-[12.5px] leading-relaxed text-bad-400"
-          : "flex items-start gap-2 rounded-xl border border-good-500/25 bg-good-500/10 px-3 py-2.5 text-[12.5px] leading-relaxed text-good-400"
+          ? "flex items-start gap-2 rounded-xl border border-bad-500/25 bg-bad-500/10 px-3 py-2.5 text-[14px] leading-relaxed text-bad-400"
+          : "flex items-start gap-2 rounded-xl border border-good-500/25 bg-good-500/10 px-3 py-2.5 text-[14px] leading-relaxed text-good-400"
       }
     >
       {error ? (

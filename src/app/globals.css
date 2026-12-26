@@ -87,38 +87,39 @@
   --color-viz-5: #f472b6;
   --color-viz-6: #a78bfa;
 
-  --font-sans: ui-sans-serif, -apple-system, "Segoe UI", Inter, system-ui, sans-serif;
+  --font-sans: var(--font-app), ui-sans-serif, -apple-system, "Segoe UI", system-ui, sans-serif;
 }
 
 /* Dark is the default so a no-JS first paint lands on the intended look.
-   The ramp is true neutral — no blue cast — and the accent is monochrome. */
+   Dusk slate with one sand accent, the same palette as the front page; light
+   mode swaps the accent to dusk blue, because sand on white cannot be read. */
 :root {
-  --s-bg: #08080a;
-  --s-surface: #0e0e11;
-  --s-input: #141417;
-  --s-raised: #1a1a1e;
-  --s-border: #26262b;
-  --s-border-strong: #37373e;
-  --s-faint: #52525b;
-  --t-fainter: #52525b;
-  --t-faint: #62626d;
-  --t-muted: #82828d; /* was #7b7b86 — 4.15:1 on --s-raised, so every muted
+  --s-bg: #0c1418;
+  --s-surface: #131d22;
+  --s-input: #0f181c;
+  --s-raised: #1c292f;
+  --s-border: #26343a;
+  --s-border-strong: #3a4d55;
+  --s-faint: #5f737b;
+  --t-fainter: #788d95;
+  --t-faint: #82959d;
+  --t-muted: #98aab2; /* was #7b7b86 — 4.15:1 on --s-raised, so every muted
                           label inside a chip or badge failed AA in dark mode.
                           #82828d clears 4.5 on raised, card and page alike. */
-  --t-secondary: #a1a1ab;
-  --t-strong: #d0d0d6;
-  --t-primary: #f4f4f6;
+  --t-secondary: #b5c3c9;
+  --t-strong: #d5dfe3;
+  --t-primary: #f1f5f6;
 
   /* A black accent on a black background is an invisible button, so in dark
      mode the monochrome accent inverts to near-white and --a-on carries the
      label colour with it. Same token, both themes, always legible. */
-  --a-300: #e2e2e8;
-  --a-200: #f0f0f3;
-  --a-100: #f9f9fb;
-  --a-400: #d4d4d9;
-  --a-500: #ededf0;
-  --a-600: #ffffff;
-  --a-on: #08080a;
+  --a-300: #eed6ad;
+  --a-200: #f3e2c5;
+  --a-100: #f8eedd;
+  --a-400: #dcbd8c;
+  --a-500: #e8c998;
+  --a-600: #f3dbb3;
+  --a-on: #10252f;
 
   --c-good-soft: #6ee7b7;
   --c-warn-soft: #fcd34d;
@@ -126,32 +127,33 @@
   --c-good: #34d399;
   --c-good-strong: #10b981;
   --c-warn: #fbbf24;
+  --c-info: #6cc4e4;
   --c-warn-strong: #f59e0b;
   --c-bad: #fb7185;
   --c-bad-strong: #f43f5e;
 
-  --card-bg: #0e0e11;
-  --card-bg-hover: #16161a;
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --card-bg: #131d22;
+  --card-bg-hover: #18242a;
+  --shadow-card: none;
   --scrim: rgba(0, 0, 0, 0.6);
 
   /* Glassmorphic tokens */
-  --glass-card: rgba(14, 14, 17, 0.72);
-  --glass-card-hover: rgba(22, 22, 28, 0.88);
-  --glass-border: rgba(255, 255, 255, 0.08);
-  --glass-border-hover: rgba(255, 255, 255, 0.18);
-  --glass-highlight: rgba(255, 255, 255, 0.06);
-  --glow-accent: rgba(139, 122, 255, 0.15);
+  --glass-card: #131d22;
+  --glass-card-hover: #18242a;
+  --glass-border: #223037;
+  --glass-border-hover: #3a4d55;
+  --glass-highlight: transparent;
+  --glow-accent: transparent;
 
   /* Liquid Glass tokens (Dark mode - Liquid Obsidian) */
-  --liquid-glass-bg: linear-gradient(135deg, rgba(26, 26, 34, 0.65) 0%, rgba(14, 14, 18, 0.78) 100%);
-  --liquid-glass-card-hover: linear-gradient(135deg, rgba(35, 35, 46, 0.75) 0%, rgba(20, 20, 26, 0.88) 100%);
-  --liquid-glass-border: rgba(255, 255, 255, 0.12);
-  --liquid-glass-border-hover: rgba(255, 255, 255, 0.24);
-  --liquid-glass-specular: rgba(255, 255, 255, 0.22);
-  --liquid-glass-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.55), 0 2px 6px 0 rgba(0, 0, 0, 0.3);
-  --liquid-glass-glow: rgba(147, 129, 255, 0.18);
-  --holographic-gradient: linear-gradient(135deg, #f472b6 0%, #a855f7 50%, #38bdf8 100%);
+  --liquid-glass-bg: #131d22;
+  --liquid-glass-card-hover: #18242a;
+  --liquid-glass-border: #223037;
+  --liquid-glass-border-hover: #3a4d55;
+  --liquid-glass-specular: transparent;
+  --liquid-glass-shadow: none;
+  --liquid-glass-glow: transparent;
+  --holographic-gradient: var(--a-500);
   color-scheme: dark;
 }
 
@@ -160,121 +162,123 @@
    lets us drop the inline theme script and keep a stricter CSP. */
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]):not([data-theme="light"]) {
-    --s-bg: #f4f5f8;
+    --s-bg: #f4f6f7;
     --s-surface: #ffffff;
     --s-input: #ffffff;
-    --s-raised: #ececf0;
-    --s-border: #e2e4e8;
-    --s-border-strong: #cfd2d8;
-    --s-faint: #9ea2ac;
-    --t-fainter: #9ea2ac;
-    --t-faint: #858a95;
-    --t-muted: #646b77; /* was #6b7280 — 4.43:1 on --s-bg, i.e. AA-failing for
+    --s-raised: #e9eef0;
+    --s-border: #dde4e7;
+    --s-border-strong: #c3ced3;
+    --s-faint: #8a9aa1;
+    --t-fainter: #5f7078;
+    --t-faint: #596a72;
+    --t-muted: #51636b; /* was #6b7280 — 4.43:1 on --s-bg, i.e. AA-failing for
                           every muted label in light mode. #646b77 clears 4.5
                           on all three light surfaces: page, card and raised. */
-    --t-secondary: #4b5563;
-    --t-strong: #374151;
-    --t-primary: #0f172a;
-    --a-300: #35353a;
-    --a-200: #45454b;
-    --a-100: #55555c;
-    --a-400: #27272a;
-    --a-500: #18181b;
-    --a-600: #000000;
+    --t-secondary: #41545d;
+    --t-strong: #2b3e47;
+    --t-primary: #10252f;
+    --a-300: #1b5674;
+    --a-200: #174a63;
+    --a-100: #123f57;
+    --a-400: #17506d;
+    --a-500: #1b5674;
+    --a-600: #123f57;
     --a-on: #ffffff;
-    --c-good-soft: #036c4b;
-    --c-warn-soft: #8a5800;
-    --c-warn-softer: #7a4d00;
-    --c-good: #047a55;
+    --c-good-soft: #035e41;
+    --c-warn-soft: #7a4e00;
+    --c-warn-softer: #6d4500;
+    --c-good: #036647;
     --c-good-strong: #059669;
-    --c-warn: #9a6300;
+    --c-warn: #7f5200;
+    --c-info: #17607f;
     --c-warn-strong: #b45309;
-    --c-bad: #c02a48;
+    --c-bad: #ad2440;
     --c-bad-strong: #d1274a;
     --card-bg: #ffffff;
-    --card-bg-hover: #fafafa;
-    --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.06), 0 1px 3px rgba(16, 24, 40, 0.04);
+    --card-bg-hover: #fafbfc;
+    --shadow-card: 0 1px 2px rgba(16, 37, 47, 0.05);
     --scrim: rgba(16, 24, 40, 0.35);
 
     /* Glassmorphic tokens */
-    --glass-card: rgba(255, 255, 255, 0.85);
-    --glass-card-hover: rgba(255, 255, 255, 0.96);
-    --glass-border: rgba(0, 0, 0, 0.08);
-    --glass-border-hover: rgba(0, 0, 0, 0.16);
-    --glass-highlight: rgba(255, 255, 255, 0.8);
-    --glow-accent: rgba(99, 102, 241, 0.1);
+    --glass-card: #ffffff;
+    --glass-card-hover: #fafbfc;
+    --glass-border: #dde4e7;
+    --glass-border-hover: #c3ced3;
+    --glass-highlight: transparent;
+    --glow-accent: transparent;
 
     /* Liquid Glass tokens (Light mode - Crystalline Pearl) */
-    --liquid-glass-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.84) 0%, rgba(255, 255, 255, 0.62) 100%);
-    --liquid-glass-card-hover: linear-gradient(135deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.78) 100%);
-    --liquid-glass-border: rgba(255, 255, 255, 0.75);
-    --liquid-glass-border-hover: rgba(255, 255, 255, 0.95);
-    --liquid-glass-specular: rgba(255, 255, 255, 0.95);
-    --liquid-glass-shadow: 0 16px 36px -8px rgba(15, 23, 42, 0.08), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
-    --liquid-glass-glow: rgba(99, 102, 241, 0.12);
-    --holographic-gradient: linear-gradient(135deg, #f472b6 0%, #a855f7 50%, #38bdf8 100%);
+    --liquid-glass-bg: #ffffff;
+    --liquid-glass-card-hover: #fafbfc;
+    --liquid-glass-border: #dde4e7;
+    --liquid-glass-border-hover: #c3ced3;
+    --liquid-glass-specular: transparent;
+    --liquid-glass-shadow: 0 1px 2px rgba(16, 37, 47, 0.05);
+    --liquid-glass-glow: transparent;
+    --holographic-gradient: var(--a-500);
     color-scheme: light;
   }
 }
 
 :root[data-theme="light"] {
-  --s-bg: #f4f5f8;
+  --s-bg: #f4f6f7;
   --s-surface: #ffffff;
   --s-input: #ffffff;
-  --s-raised: #ececf0;
-  --s-border: #e2e4e8;
-  --s-border-strong: #cfd2d8;
-  --s-faint: #9ea2ac;
-  --t-fainter: #9ea2ac;
-  --t-faint: #858a95;
-  --t-muted: #646b77; /* was #6b7280 — 4.43:1 on --s-bg, i.e. AA-failing for
+  --s-raised: #e9eef0;
+  --s-border: #dde4e7;
+  --s-border-strong: #c3ced3;
+  --s-faint: #8a9aa1;
+  --t-fainter: #5f7078;
+  --t-faint: #596a72;
+  --t-muted: #51636b; /* was #6b7280 — 4.43:1 on --s-bg, i.e. AA-failing for
                           every muted label in light mode. #646b77 clears 4.5
                           on all three light surfaces: page, card and raised. */
-  --t-secondary: #4b5563;
-  --t-strong: #374151;
-  --t-primary: #0f172a;
+  --t-secondary: #41545d;
+  --t-strong: #2b3e47;
+  --t-primary: #10252f;
 
-  --a-300: #35353a;
-  --a-200: #45454b;
-  --a-100: #55555c;
-  --a-400: #27272a;
-  --a-500: #18181b;
-  --a-600: #000000;
+  --a-300: #1b5674;
+  --a-200: #174a63;
+  --a-100: #123f57;
+  --a-400: #17506d;
+  --a-500: #1b5674;
+  --a-600: #123f57;
   --a-on: #ffffff;
 
   /* Darkened so status text clears WCAG AA against a white surface. */
-  --c-good-soft: #036c4b;
-  --c-warn-soft: #8a5800;
-  --c-warn-softer: #7a4d00;
-  --c-good: #047a55;
+  --c-good-soft: #035e41;
+  --c-warn-soft: #7a4e00;
+  --c-warn-softer: #6d4500;
+  --c-good: #036647;
   --c-good-strong: #059669;
-  --c-warn: #9a6300;
+  --c-warn: #7f5200;
+  --c-info: #17607f;
   --c-warn-strong: #b45309;
-  --c-bad: #c02a48;
+  --c-bad: #ad2440;
   --c-bad-strong: #d1274a;
 
   --card-bg: #ffffff;
-  --card-bg-hover: #fafafa;
-  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.06), 0 1px 3px rgba(16, 24, 40, 0.04);
+  --card-bg-hover: #fafbfc;
+  --shadow-card: 0 1px 2px rgba(16, 37, 47, 0.05);
   --scrim: rgba(16, 24, 40, 0.35);
 
   /* Glassmorphic tokens */
-  --glass-card: rgba(255, 255, 255, 0.85);
-  --glass-card-hover: rgba(255, 255, 255, 0.96);
-  --glass-border: rgba(0, 0, 0, 0.08);
-  --glass-border-hover: rgba(0, 0, 0, 0.16);
-  --glass-highlight: rgba(255, 255, 255, 0.8);
-  --glow-accent: rgba(99, 102, 241, 0.1);
+  --glass-card: #ffffff;
+  --glass-card-hover: #fafbfc;
+  --glass-border: #dde4e7;
+  --glass-border-hover: #c3ced3;
+  --glass-highlight: transparent;
+  --glow-accent: transparent;
 
   /* Liquid Glass tokens (Light mode - Crystalline Pearl) */
-  --liquid-glass-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.84) 0%, rgba(255, 255, 255, 0.62) 100%);
-  --liquid-glass-card-hover: linear-gradient(135deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.78) 100%);
-  --liquid-glass-border: rgba(255, 255, 255, 0.75);
-  --liquid-glass-border-hover: rgba(255, 255, 255, 0.95);
-  --liquid-glass-specular: rgba(255, 255, 255, 0.95);
-  --liquid-glass-shadow: 0 16px 36px -8px rgba(15, 23, 42, 0.08), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
-  --liquid-glass-glow: rgba(99, 102, 241, 0.12);
-  --holographic-gradient: linear-gradient(135deg, #f472b6 0%, #a855f7 50%, #38bdf8 100%);
+  --liquid-glass-bg: #ffffff;
+  --liquid-glass-card-hover: #fafbfc;
+  --liquid-glass-border: #dde4e7;
+  --liquid-glass-border-hover: #c3ced3;
+  --liquid-glass-specular: transparent;
+  --liquid-glass-shadow: 0 1px 2px rgba(16, 37, 47, 0.05);
+  --liquid-glass-glow: transparent;
+  --holographic-gradient: var(--a-500);
   color-scheme: light;
 }
 
@@ -308,21 +312,11 @@ body {
   background: transparent;
 }
 
-/*
- * The primary surface. Glass rather than flat: the app layout paints an ambient
- * mesh behind every screen, and a solid panel sitting on top of it hides the
- * one thing that makes the background worth having. The blur is what samples it.
- *
- * `background` is declared twice on purpose. The opaque value lands first so a
- * browser without backdrop-filter — or a user who has asked the OS to reduce
- * transparency, handled below — gets the old solid card rather than a
- * translucent one with nothing behind it, which reads as a rendering fault.
- */
+/* The primary surface: flat, opaque, one hairline. Depth is kept for things
+   that float (menus, dialogs), so a page of cards reads as one sheet. */
 .card {
   position: relative;
   background: var(--card-bg);
-  background: var(--glass-card);
-  backdrop-filter: blur(16px) saturate(170%);
   border: 1px solid var(--glass-border);
   border-radius: 16px;
   /* Hairline of light along the top edge — the cue that reads as a lit pane. */
@@ -342,151 +336,57 @@ body {
   background: var(--glass-card-hover);
 }
 
-/* Glassmorphic card surface with backdrop blur and specular highlight */
-.glass-card {
-  position: relative;
-  background: var(--glass-card);
-  backdrop-filter: blur(20px) saturate(180%);
-  border: 1px solid var(--glass-border);
-  border-radius: 18px;
-  box-shadow: 
-    0 1px 0 0 var(--glass-highlight) inset,
-    0 4px 20px -4px rgba(0, 0, 0, 0.25);
-  transition: transform 0.22s cubic-bezier(0.2, 0.7, 0.3, 1),
-              box-shadow 0.22s cubic-bezier(0.2, 0.7, 0.3, 1),
-              border-color 0.18s ease,
-              background 0.18s ease;
-}
-.glass-card:hover {
-  background: var(--glass-card-hover);
-  border-color: var(--glass-border-hover);
-}
-
-/* Liquid Glass Card — Crystalline, ultra-clear liquid glass with 24px curvature & specular hairline */
+/* The older variant names stay so callers keep working; they are one surface. */
+.glass-card,
 .liquid-glass-card {
   position: relative;
-  background: var(--liquid-glass-bg);
-  backdrop-filter: blur(28px) saturate(200%) contrast(102%);
-  border: 1px solid var(--liquid-glass-border);
-  border-radius: 24px;
-  box-shadow: 
-    inset 0 1.5px 1.5px 0 var(--liquid-glass-specular),
-    var(--liquid-glass-shadow);
-  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1),
-              box-shadow 0.24s cubic-bezier(0.16, 1, 0.3, 1),
-              border-color 0.2s ease,
-              background 0.2s ease;
+  background: var(--card-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 14px;
+  box-shadow: var(--shadow-card);
+  transition: border-color 0.16s ease, background 0.16s ease;
 }
-.liquid-glass-card:hover {
-  background: var(--liquid-glass-card-hover);
-  border-color: var(--liquid-glass-border-hover);
-}
-
-.liquid-glass-interactive {
-  cursor: pointer;
-}
+.liquid-glass-interactive { cursor: pointer; }
 .liquid-glass-interactive:hover {
-  transform: translateY(-2.5px) scale(1.002);
-  box-shadow: 
-    inset 0 1.5px 1.5px 0 var(--liquid-glass-specular),
-    0 24px 48px -12px rgba(0, 0, 0, 0.25),
-    0 0 0 1px var(--liquid-glass-border-hover);
+  background: var(--card-bg-hover);
+  border-color: var(--glass-border-hover);
 }
-
-/* Liquid Glass Capsule / Pill */
-.liquid-glass-pill {
-  border-radius: 9999px;
-  background: var(--liquid-glass-bg);
-  backdrop-filter: blur(24px) saturate(190%);
-  border: 1px solid var(--liquid-glass-border);
-  box-shadow: 
-    inset 0 1px 1.5px 0 var(--liquid-glass-specular),
-    0 8px 24px -6px rgba(0, 0, 0, 0.12);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+.liquid-glass-pill,
+.liquid-glass-button {
+  background: var(--s-raised);
+  border: 1px solid var(--s-border);
+  border-radius: 9px;
+  transition: border-color 0.16s ease, background 0.16s ease;
 }
-.liquid-glass-pill:hover {
-  border-color: var(--liquid-glass-border-hover);
-  background: var(--liquid-glass-card-hover);
-}
-
-/* Liquid Glass Button */
 .liquid-glass-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 9999px;
-  background: var(--liquid-glass-bg);
-  backdrop-filter: blur(20px) saturate(180%);
-  border: 1px solid var(--liquid-glass-border);
-  box-shadow: 
-    inset 0 1px 1px 0 var(--liquid-glass-specular),
-    0 4px 14px -2px rgba(0, 0, 0, 0.1);
-  transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1),
-              box-shadow 0.16s ease,
-              background 0.16s ease,
-              border-color 0.16s ease;
   cursor: pointer;
   user-select: none;
 }
-.liquid-glass-button:hover {
-  background: var(--liquid-glass-card-hover);
-  border-color: var(--liquid-glass-border-hover);
-  transform: translateY(-1px);
-  box-shadow: 
-    inset 0 1px 1px 0 var(--liquid-glass-specular),
-    0 8px 20px -4px rgba(0, 0, 0, 0.16);
-}
-.liquid-glass-button:active {
-  transform: scale(0.97);
-}
+.liquid-glass-pill:hover,
+.liquid-glass-button:hover { border-color: var(--s-border-strong); }
 
-/* Holographic Prismatic Sheen (matching the Try-On button & center dock orb in screenshot) */
+/* Emphasis button: the accent, plainly. */
 .holographic-sheen {
-  position: relative;
-  background: var(--holographic-gradient);
-  color: #ffffff;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-  box-shadow: 
-    inset 0 1px 1.5px 0 rgba(255, 255, 255, 0.65),
-    0 8px 24px -4px rgba(168, 85, 247, 0.45);
-  border: 1px solid rgba(255, 255, 255, 0.4);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  background: var(--a-500);
+  color: var(--a-on);
+  border: 1px solid transparent;
+  transition: background 0.16s ease;
 }
-.holographic-sheen:hover {
-  transform: translateY(-1.5px) scale(1.02);
-  box-shadow: 
-    inset 0 1px 1.5px 0 rgba(255, 255, 255, 0.8),
-    0 12px 30px -4px rgba(168, 85, 247, 0.6);
-}
-.holographic-sheen:active {
-  transform: scale(0.96);
-}
-
-/* Holographic Orb — Central floating action button */
+.holographic-sheen:hover { background: var(--a-600); }
 .holographic-orb {
-  position: relative;
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: var(--holographic-gradient);
-  box-shadow: 
-    inset 0 1.5px 2px 0 rgba(255, 255, 255, 0.7),
-    0 8px 20px -2px rgba(168, 85, 247, 0.5);
-  border: 1.5px solid rgba(255, 255, 255, 0.5);
-  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease;
+  background: var(--a-500);
+  color: var(--a-on);
   cursor: pointer;
 }
-.holographic-orb:hover {
-  transform: scale(1.08) translateY(-2px);
-  box-shadow: 
-    inset 0 2px 2.5px 0 rgba(255, 255, 255, 0.9),
-    0 14px 28px -2px rgba(168, 85, 247, 0.65);
-}
-.holographic-orb:active {
-  transform: scale(0.94);
-}
+.holographic-orb:hover { background: var(--a-600); }
 
 /* Floating Liquid Dock (like the bottom navigation dock in the screenshot) */
 .liquid-dock {
@@ -538,11 +438,8 @@ body {
   cursor: pointer;
 }
 .card-interactive:hover {
-  transform: translateY(-2px);
-  box-shadow: 
-    0 1px 0 0 var(--glass-highlight) inset,
-    0 12px 28px -6px rgba(0, 0, 0, 0.5),
-    0 0 0 1px var(--glass-border-hover);
+  background: var(--card-bg-hover);
+  border-color: var(--glass-border-hover);
 }
 
 .glass-panel {
@@ -557,36 +454,8 @@ body {
   isolation: isolate;
   min-height: 100vh;
 }
-.app-ambient-glow {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: -1;
-  overflow: hidden;
-  opacity: 0.6;
-}
-.app-ambient-glow::before {
-  content: "";
-  position: absolute;
-  top: -10vw;
-  right: 8vw;
-  width: 50vw;
-  height: 50vw;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(168, 85, 247, 0.14) 0%, rgba(129, 140, 248, 0.08) 40%, transparent 70%);
-  filter: blur(80px);
-}
-.app-ambient-glow::after {
-  content: "";
-  position: absolute;
-  bottom: -6vw;
-  left: 6vw;
-  width: 52vw;
-  height: 52vw;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(244, 114, 182, 0.12) 0%, rgba(56, 189, 248, 0.09) 45%, transparent 70%);
-  filter: blur(85px);
-}
+/* The page behind the cards is one flat colour. */
+.app-ambient-glow { display: none; }
 
 /* Live beacon radar pulse */
 .beacon-dot {
@@ -624,11 +493,7 @@ body {
 .soundwave-bar-5 { animation: soundwave 0.9s ease-in-out infinite 0.3s; }
 
 /* Radiant typography */
-.gradient-heading {
-  background: linear-gradient(135deg, var(--t-primary) 30%, var(--t-secondary) 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
+.gradient-heading { color: var(--t-primary); }
 .brand-gradient-text {
   background: linear-gradient(135deg, #ffffff 20%, #a1a1aa 60%, #71717a 100%);
   -webkit-background-clip: text;
@@ -645,7 +510,7 @@ body {
 }
 .recharts-text {
   fill: var(--t-muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 .recharts-curve.recharts-tooltip-cursor {
   stroke: var(--s-faint);
@@ -752,7 +617,7 @@ body {
   height: 46vw;
   left: 6%;
   top: 8%;
-  background: radial-gradient(circle, rgba(139, 122, 255, 0.5), transparent 68%);
+  background: radial-gradient(circle, rgba(44, 106, 134, 0.6), transparent 68%);
   animation: auth-drift-a 26s ease-in-out infinite;
 }
 .auth-aurora::after {
@@ -760,7 +625,7 @@ body {
   height: 40vw;
   right: 4%;
   top: 22%;
-  background: radial-gradient(circle, rgba(34, 211, 238, 0.34), transparent 68%);
+  background: radial-gradient(circle, rgba(18, 63, 87, 0.6), transparent 68%);
   animation: auth-drift-b 32s ease-in-out infinite;
 }
 .auth-aurora > i {
@@ -768,7 +633,7 @@ body {
   height: 38vw;
   left: 34%;
   bottom: 2%;
-  background: radial-gradient(circle, rgba(251, 191, 36, 0.24), transparent 68%);
+  background: radial-gradient(circle, rgba(232, 201, 152, 0.2), transparent 68%);
   animation: auth-drift-c 38s ease-in-out infinite;
 }
 
@@ -826,7 +691,7 @@ body {
   border: 1px solid var(--s-border);
   background: var(--s-input);
   padding: 0.72rem 0.9rem;
-  font-size: 13.5px;
+  font-size: 15px;
   color: var(--t-primary);
   outline: none;
   transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
@@ -1088,7 +953,7 @@ textarea:focus-visible {
   --color-cold: var(--t-muted);
   --color-success: var(--c-good);
   --color-danger: var(--c-bad);
-  --color-info: var(--color-viz-2);
+  --color-info: var(--c-info);
 
   /* Chart series — the app's own visualisation ramp. */
   --color-chart-1: var(--color-viz-1);
@@ -1132,32 +997,30 @@ textarea:focus-visible {
      its own idea of what a card looks like.
      -------------------------------------------------------------------- */
 
-    /* Glass card. The gradient is what stops large dark panels reading flat. */
   .osf-root .card {
-      @apply relative rounded-2xl border border-[var(--color-line)] p-5;
-      background: linear-gradient(160deg, var(--color-surface) 0%, var(--color-canvas) 100%);
+      @apply relative rounded-[14px] border border-[var(--glass-border)] p-5;
+      background: var(--card-bg);
       box-shadow: var(--shadow-card);
     }
 
   .osf-root .card-gold {
       @apply border-[var(--color-gold-line)];
-      background: linear-gradient(160deg, color-mix(in oklab, var(--a-500) 7%, transparent) 0%, var(--color-canvas) 70%);
     }
 
   .osf-root .label {
-      @apply text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--color-faint)];
+      @apply text-[13px] font-medium text-[var(--color-muted)];
     }
 
   .osf-root .stat {
-      @apply text-3xl font-semibold tabular-nums tracking-tight text-[var(--color-ink)];
+      @apply text-[26px] font-semibold tabular-nums tracking-tight text-[var(--color-ink)];
     }
 
   .osf-root .pill {
-      @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium;
+      @apply inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-[12px] font-medium;
     }
 
   .osf-root .th {
-      @apply px-4 py-3 text-left text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--color-faint)];
+      @apply px-4 py-3 text-left text-[13px] font-medium text-[var(--color-muted)];
     }
 
   .osf-root .td {
@@ -1170,31 +1033,28 @@ textarea:focus-visible {
 
     /* Inputs — dark by default so no field flashes white. */
   .osf-root .field {
-      @apply w-full rounded-xl border border-[var(--color-line)] bg-[var(--color-void)] px-3 py-2.5 text-sm text-[var(--color-ink)]
+      @apply w-full rounded-[9px] border border-[var(--color-line)] bg-[var(--color-void)] px-3 py-2.5 text-sm text-[var(--color-ink)]
              placeholder:text-[var(--color-faint)]
              focus:border-[var(--color-gold-line)] focus:outline-none focus:ring-2 focus:ring-[var(--color-gold-soft)];
     }
 
-  .osf-root .btn-gold {
-      @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold
-             text-[var(--color-void)] transition disabled:opacity-40;
-      background: linear-gradient(135deg, var(--color-gold-300), var(--color-gold-600));
+  .btn-gold {
+      @apply inline-flex items-center justify-center gap-2 rounded-[9px] px-4 py-2.5 text-sm font-semibold
+             text-[var(--a-on)] transition disabled:opacity-40;
+      background: var(--a-500);
     }
-  .osf-root .btn-gold:hover:not(:disabled) { filter: brightness(1.08); }
+  .btn-gold:hover:not(:disabled) { background: var(--a-600); }
 
-  .osf-root .btn-ghost {
-      @apply inline-flex items-center justify-center gap-2 rounded-xl border border-[var(--color-line)]
-             bg-[var(--color-surface)] px-4 py-2.5 text-sm font-medium text-[var(--color-ink)]
-             transition hover:border-[var(--color-line-strong)] hover:bg-[var(--color-raised)] disabled:opacity-40;
+  .btn-ghost {
+      @apply inline-flex items-center justify-center gap-2 rounded-[9px] border border-ink-700 bg-ink-850 px-4 py-2.5 text-sm font-medium text-mist-100 transition hover:border-ink-600 hover:bg-ink-800 disabled:opacity-40;
     }
 
   .osf-root .nav-link {
-      @apply flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] text-[var(--color-muted)]
+      @apply flex items-center gap-2.5 rounded-lg px-3 py-2 text-[14px] text-[var(--color-muted)]
              transition hover:bg-[var(--color-raised)] hover:text-[var(--color-ink)];
     }
   .osf-root .nav-link-active {
       @apply bg-[var(--color-gold-soft)] text-[var(--color-gold-100)];
-      box-shadow: inset 2px 0 0 0 var(--color-gold-500);
     }
 
     /* Thin top hairline used to separate the topbar without a hard border. */
@@ -1205,7 +1065,7 @@ textarea:focus-visible {
 
 /* Recharts paints an SVG; these keep its defaults from fighting the palette. */
 .osf-root .recharts-cartesian-grid line { stroke: var(--color-line); }
-.osf-root .recharts-text { fill: var(--color-muted); font-size: 11px; }
+.osf-root .recharts-text { fill: var(--color-muted); font-size: 12px; }
 .osf-root .recharts-tooltip-wrapper { outline: none; }
 
 /* -------------------------------------------------------------------------
@@ -1213,8 +1073,13 @@ textarea:focus-visible {
    a logo that changes hue with a theme toggle stops reading as a logo — but
    the dark ground needs the lighter tint to hold contrast against it.
    ------------------------------------------------------------------------- */
-:root { --brand-tree: #41a048; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --brand-tree: #6cc471; }
+
+
+/* On a phone the page's own header shares the first row with the menu button.
+   <main> leaves 4rem for that button; a header that leads the page takes it
+   back, so the title sits beside the button and not underneath it. */
+@media (max-width: 1023px) {
+  main > .phone-top:first-child {
+    margin-top: -4rem;
+  }
 }
-:root[data-theme="dark"] { --brand-tree: #6cc471; }

@@ -13,7 +13,7 @@ export default async function EngagementPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const sp = await searchParams;
-  const { db, brand, brandId } = pageContext(sp);
+  const { db, brand, brandId } = await pageContext(sp);
   const items = db.conversations
     .filter((c) => c.brandId === brandId)
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
@@ -34,7 +34,7 @@ export default async function EngagementPage({
       />
 
       <div className="space-y-6 p-4 sm:p-6 lg:p-7">
-        <div className="grid gap-3 md:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           <Stat label="Open" value={String(open.length)} sub="awaiting a reply" />
           <Stat label="Leads detected" value={String(leads.length)} sub="asking about price or availability" />
           <Stat label="WhatsApp" value={String(whatsapp.length)} sub="conversations this week" />

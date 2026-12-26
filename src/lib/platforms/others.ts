@@ -6,6 +6,18 @@ import {
   type PublishRequest,
   type PublishResult,
 } from "./types";
+import { neverLeft } from "./http";
+
+/**
+ * May the call that makes a post public be repeated? Only after "too many
+ * requests", or when no connection was ever made. Any other failure could have
+ * struck after the post went out, and a repeat would post it twice.
+ */
+const createRetryable = (e: unknown) => (e as { status?: number }).status === 429 || neverLeft(e);
+/** Mark an error from that call, so the outer handler does not judge it again. */
+const finalCall = (e: unknown): never => {
+  throw Object.assign(e as Error, { retryable: createRetryable(e) });
+};
 
 /**
  * The remaining networks. Capabilities + validation are fully real everywhere
@@ -26,12 +38,12 @@ import {
 const TIKTOK_API = "https://open.tiktokapis.com/v2";
 
 /**
- * TikTok pulls the file itself and then transcodes, so the wait is a download
- * plus an encode rather than just an encode. Two minutes of polling covers a
+ * TikTok transcodes after the upload. Two minutes of polling covers a
  * normal reel; past that we stop rather than hold the worker open forever.
  */
 const TIKTOK_POLL_ATTEMPTS = 30;
-const TIKTOK_POLL_MS = 4000;
+const TIKTOK_POLL_MS = Number(process.env.PUBLISH_POLL_MS ?? 4000);
+const TIKTOK_CHUNK = 64 * 1024 * 1024;
 
 interface TikTokEnvelope {
   data?: Record<string, unknown>;
@@ -96,16 +108,13 @@ function tiktokRetryable(e: unknown): boolean {
 /**
  * TikTok Direct Post is init-then-poll:
  *   1. POST /v2/post/publish/video/init/   -> returns a publish_id, after which
- *      TikTok fetches the file itself from `video_url` (PULL_FROM_URL).
+ *      the file is sent in parts (FILE_UPLOAD, because our storage address
+ *      cannot be verified as our own domain with TikTok).
  *   2. POST /v2/post/publish/status/fetch/ -> poll that publish_id until it
  *      reports PUBLISH_COMPLETE.
  *
- * Two things sink this integration in practice and neither is visible in the
- * code path: the app needs the `video.publish` scope and an approved audit
- * (an unaudited app can only post SELF_ONLY), and PULL_FROM_URL only accepts a
- * host whose ownership was verified in the developer console. A raw Supabase
- * signed URL is on an unverified domain and is refused at step 1 with
- * `url_ownership_unverified` — a setup error, which is why it is not retried.
+ * The app needs the `video.publish` scope and an approved audit: until then it
+ * can only post SELF_ONLY.
  */
 async function tiktokPublish(req: PublishRequest): Promise<PublishResult> {
   const token = req.connection.accessToken;
@@ -113,17 +122,8 @@ async function tiktokPublish(req: PublishRequest): Promise<PublishResult> {
     return { ok: false, error: "TikTok connection has no access token — reconnect the account.", retryable: false };
   }
 
-  // TikTok fetches the video from this URL, so it must be absolute and readable
-  // from the public internet. A relative render path would resolve to nothing on
-  // TikTok's side, so it is refused here instead of initialising an empty post.
   const videoUrl = req.mediaUrls[0] ?? "";
-  if (!/^https:\/\//i.test(videoUrl)) {
-    return {
-      ok: false,
-      error: `TikTok pulls the video over HTTPS from a verified domain; this post carries ${videoUrl ? `"${videoUrl}"` : "no media URL"}.`,
-      retryable: false,
-    };
-  }
+  if (!/^https?:\/\//i.test(videoUrl)) return { ok: false, error: "TikTok needs a video.", retryable: false };
 
   // There is no separate caption field: `title` is the whole description and
   // hashtags live inside it as plain text, the same as typing them in the app.
@@ -132,6 +132,20 @@ async function tiktokPublish(req: PublishRequest): Promise<PublishResult> {
     .join("\n\n");
 
   let publishId: string;
+  let bytes: ArrayBuffer;
+  let type: string;
+  try {
+    const src = await fetch(videoUrl, { cache: "no-store" });
+    if (!src.ok) return { ok: false, error: `The video could not be read (HTTP ${src.status}).`, retryable: true };
+    bytes = await src.arrayBuffer();
+    type = src.headers.get("content-type") ?? "";
+    if (!type.startsWith("video/")) type = "video/mp4";
+  } catch (e) {
+    return { ok: false, error: `The video could not be read: ${(e as Error).message}`, retryable: true };
+  }
+  // Whole below 64 MB; above that, equal parts with the remainder on the last.
+  const chunk = bytes.byteLength <= TIKTOK_CHUNK ? bytes.byteLength : TIKTOK_CHUNK;
+  const chunks = Math.max(1, Math.floor(bytes.byteLength / chunk));
   try {
     const init = await tiktokPost("/post/publish/video/init/", token, {
       post_info: {
@@ -142,11 +156,25 @@ async function tiktokPublish(req: PublishRequest): Promise<PublishResult> {
         // for. The default fails loudly rather than quietly posting in private.
         privacy_level: process.env.TIKTOK_PRIVACY_LEVEL ?? "PUBLIC_TO_EVERYONE",
       },
-      source_info: { source: "PULL_FROM_URL", video_url: videoUrl },
+      source_info: { source: "FILE_UPLOAD", video_size: bytes.byteLength, chunk_size: chunk, total_chunk_count: chunks },
     });
     publishId = typeof init.publish_id === "string" ? init.publish_id : "";
     if (!publishId) {
       return { ok: false, error: "TikTok returned no publish_id for the upload.", retryable: true };
+    }
+    // Nothing is public until every part has arrived, so a failure here is safe to repeat.
+    for (let i = 0; i < chunks; i++) {
+      const from = i * chunk;
+      const to = i === chunks - 1 ? bytes.byteLength : from + chunk;
+      const put = await fetch(String(init.upload_url), {
+        method: "PUT",
+        headers: { "content-type": type, "content-range": `bytes ${from}-${to - 1}/${bytes.byteLength}` },
+        body: bytes.slice(from, to),
+      }).catch((e) => {
+        if (i < chunks - 1) throw e;
+        return null; // The last part may have arrived; the status check below tells.
+      });
+      if (put && !put.ok) throw Object.assign(new Error(`TikTok refused the upload (HTTP ${put.status})`), { status: put.status });
     }
   } catch (e) {
     return { ok: false, error: (e as Error).message, retryable: tiktokRetryable(e) };
@@ -420,14 +448,27 @@ async function ytPublish(req: PublishRequest): Promise<PublishResult> {
       });
     }
 
-    const put = await fetch(session, {
+    let put = await fetch(session, {
       method: "PUT",
       // The session URI is pre-authorised, but the bearer is sent anyway so a
       // proxy that strips the upload_id still authenticates.
       headers: { authorization: `Bearer ${token}`, "content-type": contentType },
       body: bytes,
       cache: "no-store",
-    });
+    }).catch(() => null);
+    // The connection died or the server stumbled. The video may be complete on
+    // their side, so ask before anything is sent a second time.
+    for (let i = 0; i < 4 && (!put || put.status >= 500); i++) {
+      await new Promise((done) => setTimeout(done, Number(process.env.PUBLISH_POLL_MS ?? 3000)));
+      put = await fetch(session, {
+        method: "PUT",
+        headers: { authorization: `Bearer ${token}`, "content-range": `bytes */${bytes.byteLength}` },
+        cache: "no-store",
+      }).catch(() => null);
+    }
+    if (!put || put.status >= 500) {
+      return { ok: false, error: "YouTube stopped answering during the upload, so the video may already be there. Check the channel before trying again.", retryable: false };
+    }
     // 308 "Resume Incomplete" means only part of the file landed. Resuming needs
     // the session URI to outlive this call, which it does not, so the upload is
     // reported as retryable and starts fresh.
@@ -439,7 +480,7 @@ async function ytPublish(req: PublishRequest): Promise<PublishResult> {
 
     const videoId = created.id ? String(created.id) : "";
     if (!videoId) {
-      throw Object.assign(new Error("YouTube returned no video id"), { retryable: true });
+      return { ok: false, error: "YouTube accepted the video but returned no id for it. Check the channel before trying again.", retryable: false };
     }
     // The file can be accepted and then refused (duplicate, claimed audio, too
     // long). That is final — re-uploading the same bytes fails the same way.
@@ -510,7 +551,7 @@ const LINKEDIN_ATTEMPTS = 3;
  * months from now. Override with LINKEDIN_API_VERSION.
  */
 export function linkedinVersion(): string {
-  return process.env.LINKEDIN_API_VERSION ?? "202510";
+  return process.env.LINKEDIN_API_VERSION ?? "202609";
 }
 
 /** 429 and 5xx are worth another attempt; a 4xx (dead token, bad URN, rejected asset) never will be. */
@@ -520,16 +561,6 @@ function linkedinRetryable(e: unknown): boolean {
   // fetch itself threw — DNS, TLS, socket. Nothing reached LinkedIn, so retry.
   if (err.status === undefined) return true;
   return err.status === 429 || err.status >= 500;
-}
-
-/**
- * Creating the post is the one step that is not safe to repeat: a 5xx can mean
- * "written, then the response died", and a blind retry of that posts twice. So
- * the create only retries when the request demonstrably never landed.
- */
-function linkedinCreateRetryable(e: unknown): boolean {
-  const err = e as { status?: number };
-  return err.status === undefined || err.status === 429;
 }
 
 /**
@@ -701,6 +732,8 @@ async function linkedinUploadVideo(url: string, owner: string, token: string): P
  * `content.media`, several images are `content.multiImage`. There is no single
  * attachments array covering all three, and a video is only ever on its own.
  */
+export const linkedinText = (text: string) => text.replace(/[\\|{}@[\]()<>*_~]/g, "\\$&");
+
 async function linkedinPublish(req: PublishRequest): Promise<PublishResult> {
   const token = req.connection.accessToken;
   if (!token) {
@@ -724,9 +757,11 @@ async function linkedinPublish(req: PublishRequest): Promise<PublishResult> {
     return { ok: false, error: "LinkedIn takes one video per post, and does not mix video with images.", retryable: false };
   }
 
-  const commentary = [req.caption, req.hashtags.map((h) => `#${h.replace(/^#/, "")}`).join(" ")]
+  // LinkedIn reads these characters as markup and cuts the post off at the first
+  // unescaped bracket. "#" stays as it is, so hashtags still work.
+  const commentary = linkedinText([req.caption, req.hashtags.map((h) => `#${h.replace(/^#/, "")}`).join(" ")]
     .filter(Boolean)
-    .join("\n\n");
+    .join("\n\n"));
 
   try {
     const assets: string[] = [];
@@ -751,8 +786,8 @@ async function linkedinPublish(req: PublishRequest): Promise<PublishResult> {
 
     const created = await linkedinAttempt(
       () => linkedinCall("posts", { method: "POST", token, body }),
-      linkedinCreateRetryable,
-    );
+      createRetryable,
+    ).catch(finalCall);
     // 201 with an empty body: the URN is only in the header.
     const externalId = created.headers.get("x-restli-id") ?? String(created.json.id ?? "");
     if (!externalId) {
@@ -801,11 +836,11 @@ export const linkedin: PlatformAdapter = {
 };
 
 /* -------------------------------------------------------------------------- */
-/* X — v2 tweets, v1.1 media upload                                           */
+/* X — v2 posts and media upload                                              */
 /* -------------------------------------------------------------------------- */
 
-const X_API = "https://api.twitter.com/2";
-const X_UPLOAD = "https://upload.twitter.com/1.1/media/upload.json";
+const X_API = "https://api.x.com/2";
+const X_UPLOAD = `${X_API}/media/upload`;
 const X_ATTEMPTS = 3;
 /** APPEND caps one segment at 5MB; 4 leaves room for the multipart envelope. */
 const X_CHUNK_BYTES = 4 * 1024 * 1024;
@@ -838,17 +873,6 @@ function xRetryable(e: unknown): boolean {
   // No status at all means `fetch` rejected — DNS, TLS, socket. Nothing reached X.
   if (err.status === undefined) return true;
   return err.status === 429 || err.status >= 500;
-}
-
-/**
- * Posting is the one step that must not be repeated on a maybe: a 5xx can mean
- * the tweet was written and the response died, and X only dedupes identical text
- * for a short window. So the create retries solely when the request provably
- * never landed.
- */
-function xCreateRetryable(e: unknown): boolean {
-  const err = e as { status?: number };
-  return err.status === undefined || err.status === 429;
 }
 
 async function xAttempt<T>(step: () => Promise<T>, worthRetrying = xRetryable): Promise<T> {
@@ -902,12 +926,13 @@ async function xDownload(url: string): Promise<{ bytes: ArrayBuffer; contentType
 }
 
 /** One multipart call to the upload host. APPEND answers 204 with no body at all. */
-async function xUploadCall(form: FormData, token: string): Promise<Record<string, unknown>> {
-  const res = await fetch(X_UPLOAD, {
+async function xUploadCall(path: string, body: FormData | Record<string, unknown> | null, token: string): Promise<Record<string, unknown>> {
+  const form = body instanceof FormData;
+  const res = await fetch(`${X_UPLOAD}${path}`, {
     method: "POST",
-    // No content-type header: fetch has to set the multipart boundary itself.
-    headers: { authorization: `Bearer ${token}` },
-    body: form,
+    // For a form, fetch has to set the multipart boundary itself.
+    headers: { authorization: `Bearer ${token}`, ...(form || !body ? {} : { "content-type": "application/json" }) },
+    body: form ? body : body ? JSON.stringify(body) : undefined,
     cache: "no-store",
   });
   const text = await res.text();
@@ -922,7 +947,7 @@ async function xUploadCall(form: FormData, token: string): Promise<Record<string
   if (!res.ok) {
     throw Object.assign(new Error(`X media upload: ${xErrorText(json, res.status)}`), { status: res.status });
   }
-  return json;
+  return (json.data ?? json) as Record<string, unknown>;
 }
 
 async function xUploadStatus(mediaId: string, token: string): Promise<Record<string, unknown>> {
@@ -934,39 +959,26 @@ async function xUploadStatus(mediaId: string, token: string): Promise<Record<str
   if (!res.ok) {
     throw Object.assign(new Error(`X media status: ${xErrorText(json, res.status)}`), { status: res.status });
   }
-  return json;
+  return (json.data ?? json) as Record<string, unknown>;
 }
 
 /**
- * Video is INIT / APPEND / FINALIZE, and FINALIZE returns before the transcode
+ * Video is initialize, append, finalize, and finalize returns before the transcode
  * finishes — attaching the id to a tweet in that gap is rejected, so the state
  * is polled until X says `succeeded`.
  */
 async function xUploadChunked(bytes: ArrayBuffer, contentType: string, token: string): Promise<string> {
-  const init = new FormData();
-  init.append("command", "INIT");
-  init.append("total_bytes", String(bytes.byteLength));
-  init.append("media_type", contentType);
-  init.append("media_category", "tweet_video");
-  const started = await xUploadCall(init, token);
-  // media_id is a 64-bit integer that JSON.parse silently rounds; only the
-  // string form survives the trip intact.
-  const mediaId = String(started.media_id_string ?? "");
+  const started = await xUploadCall("/initialize", { media_type: contentType, total_bytes: bytes.byteLength, media_category: "tweet_video" }, token);
+  const mediaId = String(started.id ?? "");
   if (!mediaId) throw new Error("X did not return a media id to upload into");
 
   for (let index = 0, offset = 0; offset < bytes.byteLength; index++, offset += X_CHUNK_BYTES) {
     const part = new FormData();
-    part.append("command", "APPEND");
-    part.append("media_id", mediaId);
     part.append("segment_index", String(index));
     part.append("media", new Blob([bytes.slice(offset, offset + X_CHUNK_BYTES)]));
-    await xUploadCall(part, token);
+    await xUploadCall(`/${mediaId}/append`, part, token);
   }
-
-  const finalize = new FormData();
-  finalize.append("command", "FINALIZE");
-  finalize.append("media_id", mediaId);
-  const finalized = await xUploadCall(finalize, token);
+  const finalized = await xUploadCall(`/${mediaId}/finalize`, null, token);
 
   // `processing_info` is absent when there is nothing to wait for.
   let info = finalized.processing_info as XProcessing | undefined;
@@ -989,13 +1001,6 @@ async function xUploadChunked(bytes: ArrayBuffer, contentType: string, token: st
   return mediaId;
 }
 
-/**
- * v1.1, because a v2 tweet references `media_ids` and the v2 tweet call cannot
- * mint one. Note the auth mismatch this inherits: the connect flow stores an
- * OAuth 2.0 user token and it is sent as Bearer here, while the v1.1 upload host
- * has historically expected OAuth 1.0a signing — on an app that has not been
- * moved over, this is the call that 401s first.
- */
 async function xUploadMedia(url: string, token: string): Promise<string> {
   const media = await xDownload(url);
   if (media.contentType.startsWith("video/") || /\.(mp4|mov|m4v|webm)(\?|$)/i.test(url)) {
@@ -1007,8 +1012,9 @@ async function xUploadMedia(url: string, token: string): Promise<string> {
   const form = new FormData();
   form.append("media_category", media.contentType === "image/gif" ? "tweet_gif" : "tweet_image");
   form.append("media", new Blob([media.bytes], { type: media.contentType }));
-  const json = await xUploadCall(form, token);
-  const id = String(json.media_id_string ?? "");
+  form.append("media_type", media.contentType);
+  const json = await xUploadCall("", form, token);
+  const id = String(json.id ?? "");
   if (!id) throw new Error("X did not return a media id for the upload");
   return id;
 }
@@ -1034,7 +1040,7 @@ async function xPublish(req: PublishRequest): Promise<PublishResult> {
     const body: Record<string, unknown> = { text };
     if (mediaIds.length) body.media = { media_ids: mediaIds };
 
-    const created = await xAttempt(() => xCall("tweets", { method: "POST", token, body }), xCreateRetryable);
+    const created = await xAttempt(() => xCall("tweets", { method: "POST", token, body }), createRetryable).catch(finalCall);
     const id = String((created.data as { id?: string } | undefined)?.id ?? "");
     if (!id) return { ok: false, error: "X accepted the post but returned no tweet id.", retryable: false };
 
@@ -1091,19 +1097,6 @@ const GBP_API = "https://mybusiness.googleapis.com/v4";
 function gbpId(value: string, collection: "accounts" | "locations"): string {
   const trimmed = value.trim().replace(/^\/+|\/+$/g, "");
   return trimmed.startsWith(`${collection}/`) ? trimmed.slice(collection.length + 1) : trimmed;
-}
-
-/**
- * Google's error envelope is `{ error: { code, status, message } }`, where
- * `status` is the canonical gRPC name. 429/5xx and the "busy, not wrong"
- * statuses clear on their own; a rejected summary or a location this token
- * cannot administer fails identically on every retry.
- */
-function gbpRetryable(status: number, canonical?: string): boolean {
-  if (status === 429 || status >= 500) return true;
-  return ["RESOURCE_EXHAUSTED", "UNAVAILABLE", "INTERNAL", "DEADLINE_EXCEEDED", "ABORTED"].includes(
-    canonical ?? "",
-  );
 }
 
 /**
@@ -1201,7 +1194,8 @@ async function gbpPublish(req: PublishRequest): Promise<PublishResult> {
         // Google's own wording where there is any, the raw body when the failure
         // came from something in front of the API, the status as a last resort.
         error: `Google Business: ${err?.message ?? (text.slice(0, 300).trim() || `HTTP ${res.status}`)}`,
-        retryable: gbpRetryable(res.status, err?.status),
+        // A server error may mean "saved, then the answer was lost".
+        retryable: res.status === 429 || err?.status === "RESOURCE_EXHAUSTED",
       };
     }
 
@@ -1225,9 +1219,8 @@ async function gbpPublish(req: PublishRequest): Promise<PublishResult> {
     const searchUrl = typeof json.searchUrl === "string" ? json.searchUrl : "";
     return { ok: true, externalId: name, ...(searchUrl ? { permalink: searchUrl } : {}) };
   } catch (e) {
-    if (!dispatched) {
-      // The request never left — DNS, TLS, socket. Nothing was created, so this
-      // is always worth another attempt.
+    if (!dispatched && neverLeft(e)) {
+      // No connection was made, so nothing was created and it is safe to repeat.
       return { ok: false, error: `Google Business: ${(e as Error).message}`, retryable: true };
     }
     // Google answered and the failure came from reading that answer. The post

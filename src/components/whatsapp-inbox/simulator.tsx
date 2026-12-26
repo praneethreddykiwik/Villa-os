@@ -146,36 +146,36 @@ export function WhatsAppSimulator({
         <div className="flex w-1/2 flex-col border-r border-ink-800 bg-ink-900/60 p-5">
           <div className="flex items-center justify-between pb-4 border-b border-ink-800">
             <div className="flex items-center gap-2.5">
-              <div className="grid h-9 w-9 place-items-center rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+              <div className="grid h-9 w-9 place-items-center rounded-xl bg-emerald-500/20 text-good-400 border border-emerald-500/30">
                 <FlaskConical size={18} />
               </div>
               <div>
-                <h3 className="text-[14px] font-bold text-mist-100">WhatsApp Agent Simulator</h3>
-                <p className="text-[11px] text-mist-400">Test autonomous qualification, loan docs & site visits</p>
+                <h3 className="text-[15px] font-bold text-mist-100">WhatsApp Agent Simulator</h3>
+                <p className="text-[12px] text-mist-400">Test autonomous qualification, loan docs & site visits</p>
               </div>
             </div>
           </div>
 
           <div className="mt-4 grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-[10px] font-semibold uppercase tracking-wider text-mist-400 mb-1">
+              <label className="block text-[12px] font-semibold  text-mist-400 mb-1">
                 Your Phone
               </label>
               <input
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                className="w-full rounded-lg border border-ink-700 bg-ink-900 px-2.5 py-1.5 text-[12px] text-mist-100 outline-none focus:border-emerald-500"
+                className="w-full rounded-lg border border-ink-700 bg-ink-900 px-2.5 py-1.5 text-[13px] text-mist-100 outline-none focus:border-emerald-500"
                 placeholder="+91..."
               />
             </div>
             <div>
-              <label className="block text-[10px] font-semibold uppercase tracking-wider text-mist-400 mb-1">
+              <label className="block text-[12px] font-semibold  text-mist-400 mb-1">
                 Your Name
               </label>
               <input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full rounded-lg border border-ink-700 bg-ink-900 px-2.5 py-1.5 text-[12px] text-mist-100 outline-none focus:border-emerald-500"
+                className="w-full rounded-lg border border-ink-700 bg-ink-900 px-2.5 py-1.5 text-[13px] text-mist-100 outline-none focus:border-emerald-500"
                 placeholder="Name"
               />
             </div>
@@ -183,10 +183,10 @@ export function WhatsAppSimulator({
 
           {/* Quick Test Scenarios */}
           <div className="mt-4 flex-1 overflow-y-auto space-y-4 pr-1">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-mist-400">Click to Test Scenarios</p>
+            <p className="text-[12px] font-bold  text-mist-400">Click to Test Scenarios</p>
             {PRESET_PROMPTS.map((cat) => (
               <div key={cat.category} className="space-y-1.5">
-                <div className="text-[10.5px] font-semibold text-emerald-400">{cat.category}</div>
+                <div className="text-[12px] font-semibold text-good-400">{cat.category}</div>
                 <div className="flex flex-wrap gap-1.5">
                   {cat.items.map((item) => (
                     <button
@@ -194,9 +194,9 @@ export function WhatsAppSimulator({
                       type="button"
                       disabled={sending}
                       onClick={() => handleSend(item.text, item as any)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-ink-700 bg-ink-800/80 px-2.5 py-1 text-[11px] text-mist-200 transition-colors hover:border-emerald-500/50 hover:bg-emerald-500/10 hover:text-emerald-300 disabled:opacity-50"
+                      className="inline-flex items-center gap-1 rounded-lg border border-ink-700 bg-ink-800/80 px-2.5 py-1 text-[12px] text-mist-200 transition-colors hover:border-emerald-500/50 hover:bg-emerald-500/10 hover:text-good-400 disabled:opacity-50"
                     >
-                      {item.isDoc ? <FileText size={11} className="text-amber-400" /> : null}
+                      {item.isDoc ? <FileText size={11} className="text-warn-400" /> : null}
                       {item.label}
                     </button>
                   ))}
@@ -206,21 +206,21 @@ export function WhatsAppSimulator({
           </div>
 
           {lastResult && (
-            <div className="mt-3 rounded-xl border border-ink-800 bg-ink-900/80 p-3 text-[11.5px] space-y-1">
+            <div className="mt-3 rounded-xl border border-ink-800 bg-ink-900/80 p-3 text-[13px] space-y-1">
               <div className="flex items-center justify-between text-mist-300 font-semibold">
                 <span>Agent Status</span>
-                <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] text-emerald-300">
+                <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[12px] text-good-400">
                   {lastResult.replyTag || "responded"}
                 </span>
               </div>
               {lastResult.salesTaskId && (
-                <div className="text-mist-400">📋 Created CRM Sales Task: <span className="text-mist-200 font-mono text-[10px]">{lastResult.salesTaskId}</span></div>
+                <div className="text-mist-400">📋 Created CRM Sales Task: <span className="text-mist-200 font-mono text-[12px]">{lastResult.salesTaskId}</span></div>
               )}
               {lastResult.documentId && (
-                <div className="text-mist-400">📑 Saved Document: <span className="text-amber-300 font-mono text-[10px]">{lastResult.documentId}</span></div>
+                <div className="text-mist-400">📑 Saved Document: <span className="text-warn-400 font-mono text-[12px]">{lastResult.documentId}</span></div>
               )}
               {lastResult.appointmentId && (
-                <div className="text-mist-400">📅 Confirmed Visit: <span className="text-emerald-400 font-mono text-[10px]">{lastResult.appointmentId}</span></div>
+                <div className="text-mist-400">📅 Confirmed Visit: <span className="text-good-400 font-mono text-[12px]">{lastResult.appointmentId}</span></div>
               )}
               {onSelectCustomer && lastResult.customerId && (
                 <button
@@ -229,7 +229,7 @@ export function WhatsAppSimulator({
                     onSelectCustomer(lastResult.customerId);
                     onClose();
                   }}
-                  className="mt-2 text-emerald-400 hover:underline flex items-center gap-1 text-[11.5px] font-semibold"
+                  className="mt-2 text-good-400 hover:underline flex items-center gap-1 text-[13px] font-semibold"
                 >
                   Open Thread in Inbox <ChevronRight size={12} />
                 </button>
@@ -243,12 +243,12 @@ export function WhatsAppSimulator({
           {/* WhatsApp Phone Header */}
           <div className="flex items-center justify-between border-b border-ink-800/80 bg-[#1f2c34] px-4 py-3">
             <div className="flex items-center gap-3">
-              <div className="grid h-8 w-8 place-items-center rounded-full bg-emerald-600 text-white font-bold text-[12px]">
+              <div className="grid h-8 w-8 place-items-center rounded-full bg-emerald-600 text-white font-bold text-[13px]">
                 GT
               </div>
               <div>
-                <div className="text-[13px] font-semibold text-white">Glentree AI Assistant</div>
-                <div className="text-[10.5px] text-emerald-400">Online · Instant replies 24/7</div>
+                <div className="text-[14px] font-semibold text-white">Glentree AI Assistant</div>
+                <div className="text-[12px] text-good-400">Online · Instant replies 24/7</div>
               </div>
             </div>
             <button
@@ -269,27 +269,27 @@ export function WhatsAppSimulator({
                 className={`flex flex-col ${h.sender === "user" ? "items-end" : "items-start"}`}
               >
                 <div
-                  className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-[12.5px] leading-relaxed shadow-sm ${
+                  className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-[14px] leading-relaxed shadow-sm ${
                     h.sender === "user"
                       ? "rounded-tr-none bg-[#005c4b] text-white"
                       : "rounded-tl-none bg-[#202c33] text-white"
                   }`}
                 >
                   <p className="whitespace-pre-wrap break-words">{h.text}</p>
-                  <div className="mt-1 flex items-center justify-end gap-1 text-[9.5px] text-white/60">
+                  <div className="mt-1 flex items-center justify-end gap-1 text-[11px] text-white/60">
                     {h.sender === "ai" && h.tag && (
-                      <span className="rounded bg-ink-900/60 px-1 py-0.2 text-emerald-400 font-mono">
+                      <span className="rounded bg-ink-900/60 px-1 py-0.2 text-good-400 font-mono">
                         {h.tag}
                       </span>
                     )}
                     <span>Just now</span>
-                    {h.sender === "user" && <Check size={11} className="text-sky-400" />}
+                    {h.sender === "user" && <Check size={11} className="text-sky-700 dark:text-sky-400" />}
                   </div>
                 </div>
               </div>
             ))}
             {sending && (
-              <div className="flex items-center gap-2 text-[12px] text-white/70">
+              <div className="flex items-center gap-2 text-[13px] text-white/70">
                 <div className="flex gap-1">
                   <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-emerald-400" />
                   <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-emerald-400 [animation-delay:0.2s]" />
@@ -314,7 +314,7 @@ export function WhatsAppSimulator({
               onChange={(e) => setInput(e.target.value)}
               placeholder="Type a message as a buyer..."
               disabled={sending}
-              className="flex-1 rounded-xl border border-ink-700/80 bg-[#2a3942] px-3 py-2 text-[12.5px] text-white placeholder:text-white/45 outline-none focus:border-emerald-500"
+              className="flex-1 rounded-xl border border-ink-700/80 bg-[#2a3942] px-3 py-2 text-[14px] text-white placeholder:text-white/45 outline-none focus:border-emerald-500"
             />
             <button
               type="submit"

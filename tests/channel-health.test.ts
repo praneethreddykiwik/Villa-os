@@ -1,3 +1,5 @@
+import path from "node:path";
+import fs from "node:fs";
 import { describe, test, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import "./helpers";
@@ -73,7 +75,7 @@ describe("inbound webhook health", () => {
     process.env.META_APP_SECRET = "s";
     const wa = webhookHealth().find((h) => h.name === "WhatsApp messages")!;
     assert.equal(wa.configured, true);
-    assert.match(wa.detail, /https:\/\/example\.test\/api\/webhooks\/whatsapp/);
+    assert.match(wa.detail, /https:\/\/example\.test\/api\/osf\/whatsapp/);
   });
 
   test("the voice webhook fails closed without its shared secret", () => {
@@ -93,7 +95,8 @@ describe("inbound webhook health", () => {
   test("every webhook says what it carries, so a fault has a visible consequence", () => {
     for (const h of webhookHealth()) {
       assert.ok(h.carries.length > 10, `${h.name} should say what stops working without it`);
-      assert.ok(h.path.startsWith("/api/webhooks/"), `${h.name} should name its real path`);
+      // The address people are told to paste must be one that answers.
+      assert.ok(fs.existsSync(path.join(process.cwd(), "src/app", h.path, "route.ts")), `${h.name} should name its real path`);
     }
   });
 });

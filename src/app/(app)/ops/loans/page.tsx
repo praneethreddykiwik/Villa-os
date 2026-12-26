@@ -1,3 +1,4 @@
+import { fullStamp } from "@/lib/when";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { read } from "@/lib/db";
@@ -23,12 +24,12 @@ export default async function LoanWorkspacePage() {
     <div className="space-y-6 p-4 sm:p-6 lg:p-7">
       <div>
         <h1 className="text-[19px] font-semibold tracking-tight">Loan department</h1>
-        <p className="text-[12px] text-mist-400">
+        <p className="text-[13px] text-mist-400">
           {session.role === "ADMIN" ? "All officers" : session.name} · {ws.active.length} active cases
         </p>
       </div>
 
-      <div className="grid gap-3 md:grid-cols-3 xl:grid-cols-6">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         <Stat label="Active" value={String(ws.active.length)} />
         <Stat label="New" value={String(ws.newCases.length)} sub="no checklist yet" />
         <Stat label="Waiting on customer" value={String(ws.waitingForCustomer.length)} />
@@ -47,7 +48,7 @@ export default async function LoanWorkspacePage() {
             .map(({ loanCase, customer, progress, lastFollowUp, nextFollowUp, overdue, checklist }) => (
               <Card key={loanCase.id} className={overdue ? "border-bad-500/35" : undefined}>
                 <div className="flex flex-wrap items-center gap-2">
-                  <Link href={`/ops/loans/${loanCase.id}`} className="text-[13.5px] font-semibold text-mist-100 hover:underline">
+                  <Link href={`/ops/loans/${loanCase.id}`} className="text-[14px] font-semibold text-mist-100 hover:underline">
                     {customer?.name ?? "Unknown"}
                   </Link>
                   <Badge tone={loanCase.status === "READY_FOR_ANALYSIS" ? "good" : loanCase.status === "DOCUMENTS_INCOMPLETE" ? "bad" : "neutral"}>
@@ -60,13 +61,13 @@ export default async function LoanWorkspacePage() {
                       {customer.loanControl === "HUMAN_CONTROL" ? "HUMAN CONTROL" : "AI ACTIVE"}
                     </Badge>
                   )}
-                  <span className="ml-auto text-[11px] text-mist-400">{name(loanCase.assignedOfficerId)}</span>
+                  <span className="ml-auto text-[12px] text-mist-400">{name(loanCase.assignedOfficerId)}</span>
                 </div>
 
                 <div className="mt-3 flex items-center gap-3">
                   <Bar value={progress.requiredAccepted} max={Math.max(1, progress.requiredTotal)} color="var(--color-good-500)" />
-                  <span className="tnum shrink-0 text-[12px] font-semibold text-mist-100">{progress.completionPct}%</span>
-                  <span className="shrink-0 text-[11px] text-mist-400">
+                  <span className="tnum shrink-0 text-[13px] font-semibold text-mist-100">{progress.completionPct}%</span>
+                  <span className="shrink-0 text-[12px] text-mist-400">
                     {progress.requiredAccepted}/{progress.requiredTotal} required accepted
                     {progress.awaitingReview.length > 0 ? ` · ${progress.awaitingReview.length} received` : ""}
                   </span>
@@ -74,7 +75,7 @@ export default async function LoanWorkspacePage() {
 
                 {checklist && checklist.length > 0 && (
                   <div className="mt-3.5 space-y-1.5 border-t border-ink-800/60 pt-3">
-                    <div className="text-[11px] font-medium text-mist-400">Document Checklist (5-Point Villa Loan Verification):</div>
+                    <div className="text-[12px] font-medium text-mist-400">Document Checklist (5-Point Villa Loan Verification):</div>
                     <div className="flex flex-wrap gap-1.5">
                       {checklist.filter((c) => c.required).map((item) => {
                         const isAccepted = item.status === "ACCEPTED";
@@ -83,7 +84,7 @@ export default async function LoanWorkspacePage() {
                         return (
                           <span
                             key={item.id}
-                            className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-[10.5px] font-medium ${
+                            className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-[12px] font-medium ${
                               isAccepted
                                 ? "bg-good-500/15 text-good-400 border border-good-500/30"
                                 : isUploaded
@@ -103,20 +104,20 @@ export default async function LoanWorkspacePage() {
                 )}
 
                 {loanCase.status === "READY_FOR_ANALYSIS" && (
-                  <div className="mt-3 flex items-center justify-between rounded-lg border border-good-500/30 bg-good-500/10 px-3 py-2 text-[11.5px]">
+                  <div className="mt-3 flex items-center justify-between rounded-lg border border-good-500/30 bg-good-500/10 px-3 py-2 text-[13px]">
                     <span className="font-medium text-good-400">
                       ✓ All required documents received — file ready for bank submission (HDFC / SBI / ICICI)
                     </span>
                     <Link
                       href={`/ops/loans/${loanCase.id}`}
-                      className="rounded bg-good-500/20 px-2.5 py-1 text-[11px] font-semibold text-good-300 hover:bg-good-500/30 transition-colors"
+                      className="rounded bg-good-500/20 px-2.5 py-1 text-[12px] font-semibold text-good-300 hover:bg-good-500/30 transition-colors"
                     >
                       Process Loan File →
                     </Link>
                   </div>
                 )}
 
-                <div className="mt-3 grid gap-3 text-[11.5px] md:grid-cols-4">
+                <div className="mt-3 grid gap-3 text-[13px] md:grid-cols-4">
                   <div>
                     <div className="text-mist-400">Missing</div>
                     <div className="text-mist-200">{progress.missing.map((i) => i.customerLabel).join(", ") || "—"}</div>
@@ -127,17 +128,17 @@ export default async function LoanWorkspacePage() {
                   </div>
                   <div>
                     <div className="text-mist-400">Last AI follow-up</div>
-                    <div className="text-mist-200">{lastFollowUp?.lastSentAt ? new Date(lastFollowUp.lastSentAt).toLocaleString() : "—"}</div>
+                    <div className="text-mist-200">{lastFollowUp?.lastSentAt ? fullStamp(lastFollowUp.lastSentAt) : "—"}</div>
                   </div>
                   <div>
                     <div className="text-mist-400">Next follow-up</div>
-                    <div className="text-mist-200">{nextFollowUp ? new Date(nextFollowUp.scheduledAt).toLocaleString() : "—"}</div>
+                    <div className="text-mist-200">{nextFollowUp ? fullStamp(nextFollowUp.scheduledAt) : "—"}</div>
                   </div>
                 </div>
               </Card>
             ))}
           {!ws.active.length && (
-            <Card><p className="py-6 text-center text-[12.5px] text-mist-400">No active cases. A case opens when sales marks financing required.</p></Card>
+            <Card><p className="py-6 text-center text-[14px] text-mist-400">No active cases. A case opens when sales marks financing required.</p></Card>
           )}
         </div>
       </div>

@@ -68,7 +68,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ kind
   // Both parts come from closed sets — `kind` is narrowed by isReportKind and
   // `range` by parseRange — so nothing a caller supplies reaches the header.
   const stamp = new Date().toISOString().slice(0, 10);
-  const filename = ranged ? `villaos-${kind}-${range}-${stamp}.csv` : `villaos-${kind}-${stamp}.csv`;
+  const filename = ranged ? `propreal-360-${kind}-${range}-${stamp}.csv` : `propreal-360-${kind}-${stamp}.csv`;
 
   return new NextResponse(toCsv(headers, rows), {
     headers: {

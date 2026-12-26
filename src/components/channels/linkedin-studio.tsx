@@ -1,5 +1,6 @@
 "use client";
 
+import { clock as istClock, dayMonthYear } from "@/lib/when";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ChevronDown, ChevronRight, ExternalLink, Eye, Info, Loader2,
@@ -31,7 +32,7 @@ type LinkedInResponse =
 const POLL_MS = 60_000;
 
 function clock(d: Date): string {
-  return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  return istClock(d, true);
 }
 
 function useVisible() {
@@ -151,88 +152,85 @@ export function LinkedInStudio({
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-[15px] font-bold text-mist-100">{data.handle || "LinkedIn Account"}</h2>
-                <Badge tone="warn">Configuration Required</Badge>
+                <h2 className="text-[16px] font-bold text-mist-100">{data.handle || "LinkedIn Account"}</h2>
+                <Badge tone="warn">Not connected</Badge>
               </div>
-              <p className="text-[11.5px] text-mist-400">Direct API & Analytics Connection</p>
+              <p className="text-[13px] text-mist-400">Posts and results</p>
             </div>
           </div>
         </div>
 
         <Card>
-          <SectionTitle title="LinkedIn API Connection" hint="Connect to pull real posts and engagement metrics" />
-          <div className="rounded-xl border border-sky-500/20 bg-sky-500/[0.04] p-5 text-[13px] leading-relaxed text-mist-300 shadow-sm mt-4">
+          <SectionTitle title="Connect LinkedIn" hint="Shows your real posts and how they did" />
+          <div className="rounded-xl border border-sky-500/20 bg-sky-500/[0.04] p-5 text-[14px] leading-relaxed text-mist-300 shadow-sm mt-4">
             <div className="flex items-start gap-4">
-              <Info size={20} className="mt-0.5 shrink-0 text-sky-400" />
+              <Info size={20} className="mt-0.5 shrink-0 text-brand-400" />
               <div className="space-y-3 max-w-2xl">
-                <h3 className="text-[15px] font-semibold text-mist-100">Live LinkedIn posts & analytics require an access token</h3>
+                <h3 className="text-[16px] font-semibold text-mist-100">Connect LinkedIn to see posts and results</h3>
                 <p>
-                  LinkedIn requires an OAuth grant or an Access Token to query the <code className="rounded bg-ink-800 px-1 text-[11.5px] text-mist-200">/rest/posts</code> and <code className="rounded bg-ink-800 px-1 text-[11.5px] text-mist-200">/rest/socialActions</code> endpoints.
+                  Once your company page is connected, its posts, likes, comments and reach appear here.
                 </p>
                 <div className="rounded-lg bg-ink-900/60 p-3 border border-ink-800">
                   <p className="font-medium text-mist-200 mb-1">Company Pages vs Personal Profiles</p>
-                  <p className="text-[12px] text-mist-400">
-                    LinkedIn personal profiles restrict public post reading through the developer API. For full real-time analytics (impressions, reach, likes, comments), a <strong>Company / Organization Page</strong> that you administer is required.
+                  <p className="text-[13px] text-mist-400">
+                    LinkedIn only shares results for a <strong>company page</strong> that you manage, not for a personal profile.
                   </p>
                 </div>
 
                 {oauthAvailable ? (
                   <div className="pt-3">
-                    <p className="font-semibold text-mist-200 mb-2">Option 1: Connect with OAuth</p>
-                    <Link href="/connections" className="inline-flex items-center justify-center rounded-lg bg-sky-600 px-4 py-2 text-[12.5px] font-semibold text-white hover:bg-sky-500 transition-colors shadow-sm">
-                      Go to Connections to Authorize
+                    <p className="font-semibold text-mist-200 mb-2">Option 1: Sign in with LinkedIn</p>
+                    <Link href="/connections" className="inline-flex items-center justify-center rounded-lg bg-sky-600 px-4 py-2 text-[14px] font-semibold text-white hover:bg-sky-500 transition-colors shadow-sm">
+                      Open Connections
                     </Link>
                   </div>
                 ) : (
                   <div className="pt-3">
-                    <p className="font-semibold text-mist-200 mb-1">One-click authorisation is not set up here</p>
-                    <p className="text-[12px] text-mist-400">
-                      This deployment has no LinkedIn application credentials, so the
-                      authorise button would fail before it reached LinkedIn. Either
-                      register an application and add its credentials, or paste a token
-                      below — the token route works either way.
+                    <p className="font-semibold text-mist-200 mb-1">Sign-in is not available yet</p>
+                    <p className="text-[13px] text-mist-400">
+                      Signing in to LinkedIn from here has not been switched on yet. Ask your administrator, who can also use the form below.
                     </p>
                   </div>
                 )}
 
                 <div className="pt-4 border-t border-ink-800/80">
-                  <p className="font-semibold text-mist-200 mb-1">{oauthAvailable ? "Option 2: " : ""}Enter Access Token &amp; Page URN directly</p>
-                  <p className="text-[12px] text-mist-400 mb-3">If you already have a LinkedIn API token or organization URN, enter it below to connect immediately:</p>
+                  <p className="font-semibold text-mist-200 mb-1">{oauthAvailable ? "Option 2: " : ""}For administrators: enter the page details</p>
+                  <p className="text-[13px] text-mist-400 mb-3">Use the access code and page ID that LinkedIn gave you.</p>
                   
                   <form onSubmit={handleSaveConfig} className="space-y-3 max-w-lg">
                     <div>
-                      <label className="block text-[11px] uppercase tracking-wider text-mist-400 font-medium mb-1">
-                        LinkedIn Access Token (OAuth or Developer)
+                      <label className="block text-[12px]  text-mist-400 font-medium mb-1">
+                        LinkedIn access code
                       </label>
                       <input
                         type="password"
-                        placeholder="AQV... or Bearer token"
+                        placeholder="Paste the access code"
                         value={tokenInput}
                         onChange={(e) => setTokenInput(e.target.value)}
-                        className="w-full rounded-lg border border-ink-700 bg-ink-900 px-3 py-1.5 text-[12px] text-mist-100 placeholder:text-mist-600 outline-none focus:border-sky-500 transition-colors"
+                        className="w-full rounded-lg border border-ink-700 bg-ink-900 px-3 py-1.5 text-[13px] text-mist-100 placeholder:text-mist-600 outline-none focus:border-sky-500 transition-colors"
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] uppercase tracking-wider text-mist-400 font-medium mb-1">
-                        Author / Organization URN (e.g. urn:li:organization:12345678)
+                      <label className="block text-[12px]  text-mist-400 font-medium mb-1">
+                        LinkedIn page ID (looks like urn:li:organization:12345678)
                       </label>
                       <input
                         type="text"
                         placeholder="urn:li:organization:..."
                         value={urnInput}
                         onChange={(e) => setUrnInput(e.target.value)}
-                        className="w-full rounded-lg border border-ink-700 bg-ink-900 px-3 py-1.5 text-[12px] text-mist-100 placeholder:text-mist-600 outline-none focus:border-sky-500 transition-colors"
+                        className="w-full rounded-lg border border-ink-700 bg-ink-900 px-3 py-1.5 text-[13px] text-mist-100 placeholder:text-mist-600 outline-none focus:border-sky-500 transition-colors"
                       />
                     </div>
                     {configMsg && (
-                      <p className={`text-[12px] ${configMsg.success ? "text-emerald-400" : "text-bad-400"}`}>
+                      <p className={`text-[13px] ${configMsg.success ? "text-good-400" : "text-bad-400"}`}>
                         {configMsg.text}
                       </p>
                     )}
                     <button
                       type="submit"
                       disabled={savingConfig || (!tokenInput.trim() && !urnInput.trim())}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-ink-700 bg-ink-800 px-4 py-1.5 text-[12px] font-semibold text-mist-100 hover:bg-ink-700 disabled:opacity-50 transition-colors"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-ink-700 bg-ink-800 px-4 py-1.5 text-[13px] font-semibold text-mist-100 hover:bg-ink-700 disabled:opacity-50 transition-colors"
                     >
                       {savingConfig ? <Loader2 size={12} className="animate-spin" /> : null}
                       {savingConfig ? "Saving..." : "Save & Sync"}
@@ -265,16 +263,16 @@ export function LinkedInStudio({
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-[15px] font-bold text-mist-100">{data?.ok ? data.handle || "LinkedIn Account" : "LinkedIn Account"}</h2>
+              <h2 className="text-[16px] font-bold text-mist-100">{data?.ok ? data.handle || "LinkedIn Account" : "LinkedIn Account"}</h2>
               <Badge tone="good">Live</Badge>
             </div>
-            <p className="text-[11.5px] text-mist-400">Real-time engagement metrics</p>
+            <p className="text-[13px] text-mist-400">Real-time engagement metrics</p>
           </div>
         </div>
 
         <div className="flex flex-col items-end gap-1.5 sm:flex-row sm:items-center sm:gap-4">
           {lastUpdated && (
-            <div className="flex items-center gap-1.5 text-[11px] text-emerald-400 font-medium">
+            <div className="flex items-center gap-1.5 text-[12px] text-good-400 font-medium">
               <span className="relative flex h-2 w-2">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
@@ -285,7 +283,7 @@ export function LinkedInStudio({
           <button
             onClick={() => void load()}
             disabled={refreshing}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-ink-700 bg-ink-800 px-3 py-1.5 text-[11px] font-semibold text-mist-200 transition-colors hover:bg-ink-700 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-ink-700 bg-ink-800 px-3 py-1.5 text-[12px] font-semibold text-mist-200 transition-colors hover:bg-ink-700 disabled:opacity-50"
           >
             <RefreshCw size={12} className={refreshing ? "animate-spin" : ""} />
             {refreshing ? "Refreshing…" : "Refresh"}
@@ -303,20 +301,20 @@ export function LinkedInStudio({
         {loading && !data ? (
           <TableSkeleton />
         ) : error && !data ? (
-          <p className="rounded-lg bg-bad-500/10 px-3 py-2 text-[12px] text-bad-400">{error}</p>
+          <p className="rounded-lg bg-bad-500/10 px-3 py-2 text-[13px] text-bad-400">{error}</p>
         ) : !data?.ok || posts.length === 0 ? (
           <div className="py-10 text-center">
             <Linkedin size={28} className="mx-auto text-mist-500" />
-            <p className="mt-2 text-[12.5px] text-mist-300">No posts found</p>
-            <p className="text-[11.5px] text-mist-500">Your recent LinkedIn posts will appear here.</p>
+            <p className="mt-2 text-[14px] text-mist-300">No posts found</p>
+            <p className="text-[13px] text-mist-500">Your recent LinkedIn posts will appear here.</p>
           </div>
         ) : (
           <>
-            {error && <p className="mb-3 rounded-lg bg-warn-500/10 px-3 py-1.5 text-[11px] text-warn-400">Last refresh failed ({error}); showing the previous snapshot.</p>}
+            {error && <p className="mb-3 rounded-lg bg-warn-500/10 px-3 py-1.5 text-[12px] text-warn-400">Last refresh failed ({error}); showing the previous snapshot.</p>}
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[700px] text-[12px]">
+              <table className="w-full min-w-[700px] text-[13px]">
                 <thead>
-                  <tr className="border-b border-ink-800 text-left text-[10px] uppercase tracking-wider text-mist-400">
+                  <tr className="border-b border-ink-800 text-left text-[12px]  text-mist-400">
                     <th className="py-2.5 font-medium">Post</th>
                     <th className="py-2.5 font-medium">Visibility</th>
                     <th className="py-2.5 font-medium">Date</th>
@@ -337,22 +335,22 @@ export function LinkedInStudio({
                           <div className="flex max-w-[320px] items-center gap-2">
                             <div className="min-w-0 flex-1">
                               <span className="block truncate font-medium text-mist-100">{p.text || "(No caption)"}</span>
-                              <span className="text-[10.5px] text-mist-500 mt-0.5 block truncate">ID: {p.id.split(':').pop()}</span>
+                              <span className="text-[12px] text-mist-500 mt-0.5 block truncate">ID: {p.id.split(':').pop()}</span>
                             </div>
                           </div>
                         </td>
                         <td className="py-3">
-                          <span className="inline-flex items-center gap-1 rounded-full bg-good-500/10 border border-good-500/25 px-2 py-0.5 text-[10.5px] font-semibold text-good-400">
+                          <span className="inline-flex items-center gap-1 rounded-lg bg-good-500/10 border border-good-500/25 px-2 py-0.5 text-[12px] font-semibold text-good-400">
                             <Globe2 size={10} /> {p.visibility}
                           </span>
                         </td>
-                        <td className="py-3 text-mist-400 text-[11.5px]">
-                          {new Date(p.publishedAt).toLocaleDateString("en", { month: "short", day: "numeric", year: "numeric" })}
+                        <td className="py-3 text-mist-400 text-[13px]">
+                          {dayMonthYear(p.publishedAt)}
                         </td>
                         <td className="tnum py-3 text-right font-semibold text-mist-100">{p.metrics.impressions === null ? <span className="text-mist-500" title="LinkedIn does not report impressions on this endpoint">—</span> : fmt.n(p.metrics.impressions)}</td>
-                        <td className="tnum py-3 text-right text-emerald-400 font-semibold">{fmt.n(p.metrics.likes)}</td>
-                        <td className="tnum py-3 text-right text-amber-400 font-semibold">{fmt.n(p.metrics.comments)}</td>
-                        <td className="tnum py-3 text-right text-sky-400 font-semibold">{fmt.n(p.metrics.shares)}</td>
+                        <td className="tnum py-3 text-right text-good-400 font-semibold">{fmt.n(p.metrics.likes)}</td>
+                        <td className="tnum py-3 text-right text-warn-400 font-semibold">{fmt.n(p.metrics.comments)}</td>
+                        <td className="tnum py-3 text-right text-brand-400 font-semibold">{fmt.n(p.metrics.shares)}</td>
                         <td className="py-3 text-right">
                           <a
                             href={permalink}
@@ -374,38 +372,38 @@ export function LinkedInStudio({
             {/* Channel totals */}
             <div className="mt-4 border-t border-ink-800 pt-4">
               <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-mist-400">Channel totals</p>
+                <p className="text-[12px] font-semibold  text-mist-400">Channel totals</p>
               </div>
               <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-5">
                 <div className="rounded-lg border border-ink-800/80 bg-ink-900/50 px-3 py-2.5">
-                  <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-mist-400">
+                  <div className="flex items-center gap-1.5 text-[12px]  text-mist-400">
                     <Activity size={11} className="text-mist-300" /> Total posts
                   </div>
-                  <div className="tnum mt-1 text-[15px] font-bold text-mist-100">{fmt.full(posts.length)}</div>
+                  <div className="tnum mt-1 text-[16px] font-bold text-mist-100">{fmt.full(posts.length)}</div>
                 </div>
                 <div className="rounded-lg border border-ink-800/80 bg-ink-900/50 px-3 py-2.5">
-                  <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-mist-400">
-                    <Eye size={11} className="text-blue-400" /> Total impressions
+                  <div className="flex items-center gap-1.5 text-[12px]  text-mist-400">
+                    <Eye size={11} className="text-brand-400" /> Total impressions
                   </div>
-                  <div className="tnum mt-1 text-[15px] font-bold text-mist-100">{totals.impressions === null ? <span className="text-mist-500">not reported</span> : fmt.full(totals.impressions)}</div>
+                  <div className="tnum mt-1 text-[16px] font-bold text-mist-100">{totals.impressions === null ? <span className="text-mist-500">not reported</span> : fmt.full(totals.impressions)}</div>
                 </div>
                 <div className="rounded-lg border border-ink-800/80 bg-ink-900/50 px-3 py-2.5">
-                  <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-mist-400">
-                    <ThumbsUp size={11} className="text-emerald-400" /> Total likes
+                  <div className="flex items-center gap-1.5 text-[12px]  text-mist-400">
+                    <ThumbsUp size={11} className="text-good-400" /> Total likes
                   </div>
-                  <div className="tnum mt-1 text-[15px] font-bold text-mist-100">{fmt.full(totals.likes)}</div>
+                  <div className="tnum mt-1 text-[16px] font-bold text-mist-100">{fmt.full(totals.likes)}</div>
                 </div>
                 <div className="rounded-lg border border-ink-800/80 bg-ink-900/50 px-3 py-2.5">
-                  <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-mist-400">
-                    <MessageCircle size={11} className="text-amber-400" /> Total comments
+                  <div className="flex items-center gap-1.5 text-[12px]  text-mist-400">
+                    <MessageCircle size={11} className="text-warn-400" /> Total comments
                   </div>
-                  <div className="tnum mt-1 text-[15px] font-bold text-mist-100">{fmt.full(totals.comments)}</div>
+                  <div className="tnum mt-1 text-[16px] font-bold text-mist-100">{fmt.full(totals.comments)}</div>
                 </div>
                 <div className="rounded-lg border border-ink-800/80 bg-ink-900/50 px-3 py-2.5">
-                  <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-mist-400">
-                    <Share2 size={11} className="text-sky-400" /> Total shares
+                  <div className="flex items-center gap-1.5 text-[12px]  text-mist-400">
+                    <Share2 size={11} className="text-brand-400" /> Total shares
                   </div>
-                  <div className="tnum mt-1 text-[15px] font-bold text-mist-100">{fmt.full(totals.shares)}</div>
+                  <div className="tnum mt-1 text-[16px] font-bold text-mist-100">{fmt.full(totals.shares)}</div>
                 </div>
               </div>
             </div>

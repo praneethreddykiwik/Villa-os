@@ -1,3 +1,4 @@
+import { readBody } from "@/lib/api-body";
 import { NextResponse } from "next/server";
 import { read, resolveBrandId } from "@/lib/db";
 import { retrieveAll } from "@/lib/engine/sync";
@@ -11,7 +12,7 @@ export async function POST(req: Request) {
   const url = new URL(req.url);
   let brandId = url.searchParams.get("brand") ?? undefined;
   try {
-    const body = (await req.json()) as { brandId?: string };
+    const body = ((await readBody(req)) as unknown) as { brandId?: string };
     brandId = body.brandId ?? brandId;
   } catch {
     /* body is optional */

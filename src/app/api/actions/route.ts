@@ -1,3 +1,5 @@
+import { nextWeekHour } from "@/lib/when";
+import { readBody } from "@/lib/api-body";
 import { NextResponse } from "next/server";
 import { mutate, read } from "@/lib/db";
 import { draftReply } from "@/lib/ai/reviews";
@@ -27,12 +29,16 @@ export async function POST(req: Request) {
   // memoised per request, so this costs nothing.
   const actor = actorLabel(await getSession());
 
-  const body = (await req.json()) as {
+  const body = ((await readBody(req)) as unknown) as {
     suggestionId: string;
     brandId: string;
     decision: "accepted" | "dismissed";
     action?: SuggestionAction;
   };
+
+  if (!body.suggestionId || !body.brandId) {
+    return NextResponse.json({ ok: false, error: "That suggestion no longer exists." }, { status: 400 });
+  }
 
   if (body.decision === "dismissed") {
     logActivity(body.brandId, "suggestion", `Dismissed suggestion ${body.suggestionId}`, actor);
@@ -68,7 +74,7 @@ export async function POST(req: Request) {
         }
       });
       const res = await setMetaBudget(String(action.params.toAdSetId), amount * 100, token);
-      message = res.ok ? `Moved $${amount}/day` : res.error!;
+      message = res.ok ? `Moved ₹${amount}/day` : res.error!;
       break;
     }
 
@@ -89,7 +95,7 @@ export async function POST(req: Request) {
           status: "active",
         });
       });
-      message = `Boost created ($${action.params.budget} over ${action.params.days} days)`;
+      message = `Boost created (₹${action.params.budget} over ${action.params.days} days)`;
       break;
     }
 
@@ -100,11 +106,8 @@ export async function POST(req: Request) {
           (p) => p.brandId === body.brandId && p.scheduledAt && ["scheduled", "approved"].includes(p.status),
         );
         queued.forEach((p, i) => {
-          const d = new Date();
           // Next occurrence of the winning weekday, one post per week after that.
-          d.setDate(d.getDate() + ((Number(day) - d.getDay() + 7) % 7 || 7) + i * 7);
-          d.setHours(Number(hour), 0, 0, 0);
-          p.scheduledAt = d.toISOString();
+          p.scheduledAt = nextWeekHour(Number(day), Number(hour), i).toISOString();
           p.autoScheduled = true;
           for (const t of p.targets) t.scheduledAt = p.scheduledAt;
         });
@@ -119,7 +122,7 @@ export async function POST(req: Request) {
         const c = db.adCampaigns.find((x) => x.id === action.params.campaignId);
         if (c) c.dailyBudget = Number(action.params.dailyBudget);
       });
-      message = `Daily budget set to $${action.params.dailyBudget}`;
+      message = `Daily budget set to ₹${action.params.dailyBudget}`;
       break;
     }
 

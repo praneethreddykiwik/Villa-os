@@ -14,7 +14,7 @@ import { Card, SectionTitle } from "../ui";
 const Villa360 = dynamic(() => import("./villa-360").then((m) => m.Villa360), {
   ssr: false,
   loading: () => (
-    <div className="flex aspect-[16/9] items-center justify-center rounded-2xl border border-ink-700/60 bg-ink-950 text-[12px] text-mist-500">
+    <div className="flex aspect-[16/9] items-center justify-center rounded-2xl border border-ink-700/60 bg-ink-950 text-[13px] text-mist-500">
       Loading the 3D view…
     </div>
   ),
@@ -99,7 +99,7 @@ export function CinematicStage({
                     aria-selected={mode === m.key}
                     onClick={() => setMode(m.key)}
                     className={clsx(
-                      "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-medium transition-colors",
+                      "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-medium transition-colors",
                       mode === m.key
                         ? "border border-brand-500/55 bg-ink-700 text-mist-100"
                         : "border border-transparent text-mist-400 hover:text-mist-200",
@@ -143,7 +143,7 @@ export function CinematicStage({
             allowFullScreen
           />
         ) : count === 0 ? (
-          <div className="flex h-full items-center justify-center px-6 text-center text-[11px] text-mist-500">
+          <div className="flex h-full items-center justify-center px-6 text-center text-[12px] text-mist-500">
             Project renders to be confirmed — no imagery has been placed yet.
             {youtubeId && " The walkthrough is on the Video tab."}
           </div>
@@ -166,7 +166,7 @@ export function CinematicStage({
               />
             ))}
             <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-4">
-              <p className="text-[12px] font-medium text-white">{current?.caption}</p>
+              <p className="text-[13px] font-medium text-white">{current?.caption}</p>
             </div>
             {count > 1 && (
               <>

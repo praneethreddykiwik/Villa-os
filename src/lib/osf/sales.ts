@@ -1,3 +1,4 @@
+import { stamp } from "../when";
 import type { BadgeTone } from "@/components/osf/ui";
 import { logActivity } from "./activities";
 import { db } from "./supabase";
@@ -53,16 +54,7 @@ export function istTimestamp(local: string | undefined | null): string | null {
 
 export function formatDateTimeIst(iso: string | null | undefined): string {
   if (!iso) return "—";
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "—";
-  return d.toLocaleString("en-IN", {
-    timeZone: IST,
-    day: "numeric",
-    month: "short",
-    hour: "numeric",
-    minute: "2-digit",
-    hour12: true,
-  });
+  return stamp(iso) || "—";
 }
 
 /**

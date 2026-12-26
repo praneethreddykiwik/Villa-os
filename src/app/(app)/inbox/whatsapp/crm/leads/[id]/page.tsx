@@ -1,3 +1,4 @@
+import { toInput } from "@/lib/when";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -57,17 +58,6 @@ import {
 import { gatedLoad } from "@/lib/osf/queries";
 
 export const dynamic = "force-dynamic";
-
-/** `datetime-local` wants "YYYY-MM-DDTHH:mm" in local time, not an ISO instant. */
-function toLocalInput(iso: string | null): string {
-  if (!iso) return "";
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "";
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(
-    date.getHours(),
-  )}:${pad(date.getMinutes())}`;
-}
 
 const VISIT_TONES: Record<string, "neutral" | "info" | "warning" | "success" | "danger"> = {
   requested: "neutral",
@@ -199,7 +189,7 @@ export default async function LeadDetailPage({
                     </div>
                     <div className="min-w-0 flex-1 pb-1">
                       <p className="text-sm text-[var(--color-ink)]">{activity.description}</p>
-                      <p className="mt-0.5 text-[11px] text-[var(--color-faint)]">
+                      <p className="mt-0.5 text-[12px] text-[var(--color-faint)]">
                         {humanise(activity.activity_type)}
                         {activity.actor && ` · ${activity.actor}`}
                         {activity.channel && ` · ${humanise(activity.channel)}`}
@@ -272,7 +262,7 @@ export default async function LeadDetailPage({
             <Facts
               rows={[
                 ["Assigned rep", lead.assignee?.name ?? "Unassigned"],
-                ["Source", lead.campaign ? `${lead.source} / ${lead.campaign}` : lead.source],
+                ["Source", lead.campaign ? `${humanise(lead.source)} / ${lead.campaign}` : humanise(lead.source)],
                 ["Language", lead.preferred_language.toUpperCase()],
                 ["Consent", humanise(lead.consent_status)],
                 ["Handoff", humanise(lead.handoff_status)],
@@ -322,9 +312,8 @@ function ScorePanel({ signals }: { signals: ScoreSignal[] }) {
   const groups: ScoreSignal["group"][] = ["Intent", "Requirements", "Contactability"];
   return (
     <div className="mt-4 space-y-3 border-t border-[var(--color-line)] pt-4">
-      <p className="text-[11px] leading-relaxed text-[var(--color-faint)]">
-        Qualification facts on record. A blank one is a question nobody has asked yet, not a
-        negative.
+      <p className="text-[12px] leading-relaxed text-[var(--color-faint)]">
+        What we know so far. A blank means nobody has asked yet.
       </p>
       {groups.map((group) => {
         const rows = signals.filter((s) => s.group === group);
@@ -333,7 +322,7 @@ function ScorePanel({ signals }: { signals: ScoreSignal[] }) {
           <div key={group}>
             <div className="mb-1.5 flex items-baseline justify-between">
               <p className="label">{group}</p>
-              <p className="text-[11px] tabular-nums text-[var(--color-faint)]">
+              <p className="text-[12px] tabular-nums text-[var(--color-faint)]">
                 {known}/{rows.length} known
               </p>
             </div>
@@ -391,7 +380,7 @@ function Collateral({ lead }: { lead: CrmLead }) {
 
 function ActionsCard({ lead, team, next }: { lead: CrmLead; team: TeamRef[]; next: string }) {
   return (
-    <Card title="Actions" hint="Each of these is a plain form POST — no client JavaScript involved.">
+    <Card title="Actions" hint="Changes save as soon as you press the button.">
       <div className="space-y-4">
         <form action="/api/osf/crm" method="POST" className="space-y-2">
           <input type="hidden" name="action" value="assign_rep" />
@@ -399,7 +388,7 @@ function ActionsCard({ lead, team, next }: { lead: CrmLead; team: TeamRef[]; nex
           <input type="hidden" name="next" value={next} />
           <label className="label block">Assigned rep</label>
           <div className="flex gap-2">
-            <select name="assignedTo" defaultValue={lead.assigned_to ?? ""} className="field">
+            <select name="assignedTo" aria-label="Assigned rep" defaultValue={lead.assigned_to ?? ""} className="field">
               <option value="">Unassigned</option>
               {team.map((member) => (
                 <option key={member.id} value={member.id}>
@@ -419,7 +408,7 @@ function ActionsCard({ lead, team, next }: { lead: CrmLead; team: TeamRef[]; nex
           <input type="hidden" name="next" value={next} />
           <label className="label block">Pipeline stage</label>
           <div className="flex gap-2">
-            <select name="stage" defaultValue={lead.pipeline_stage} className="field">
+            <select name="stage" aria-label="Pipeline stage" defaultValue={lead.pipeline_stage} className="field">
               {PIPELINE_STAGES.map((stage) => (
                 <option key={stage} value={stage}>
                   {STAGE_LABELS[stage]}
@@ -442,7 +431,7 @@ function ActionsCard({ lead, team, next }: { lead: CrmLead; team: TeamRef[]; nex
           <p className="mb-2.5 text-xs leading-relaxed text-[var(--color-muted)]">
             {lead.ai_paused
               ? "Paused. The agent will not answer this customer at all until it is resumed."
-              : "Answering. Replying by hand from the WhatsApp console pauses it automatically."}
+              : "Answering. It stops by itself when you reply from the WhatsApp page."}
           </p>
           <button type="submit" className="btn-ghost w-full justify-center">
             {lead.ai_paused ? <Bot size={14} strokeWidth={1.75} aria-hidden /> : <BotOff size={14} strokeWidth={1.75} aria-hidden />}
@@ -456,8 +445,7 @@ function ActionsCard({ lead, team, next }: { lead: CrmLead; team: TeamRef[]; nex
           <input type="hidden" name="next" value={next} />
           <p className="label">Future prospect</p>
           <p className="text-xs leading-relaxed text-[var(--color-muted)]">
-            Parks a casual enquiry out of the active pipeline with a date to reconnect. The nudge is
-            only scheduled if a date is set.
+            Sets this lead aside for later. Pick a date to be reminded.
           </p>
           {lead.is_future_prospect ? (
             <>
@@ -474,8 +462,9 @@ function ActionsCard({ lead, team, next }: { lead: CrmLead; team: TeamRef[]; nex
               <input type="hidden" name="isFutureProspect" value="on" />
               <input
                 type="datetime-local"
+                aria-label="Reconnect on"
                 name="reconnectAt"
-                defaultValue={toLocalInput(lead.reconnect_at)}
+                defaultValue={lead.reconnect_at ? toInput(lead.reconnect_at) : ""}
                 className="field"
                 required
               />
@@ -512,7 +501,7 @@ function TasksCard({
   return (
     <Card
       title="Tasks & follow-ups"
-      hint="Overdue is derived from the due date every time this page renders — never from a stored flag that could be stale."
+      hint="Anything past its due date shows as overdue."
     >
       <div className="grid gap-6 lg:grid-cols-2">
         <div>
@@ -542,7 +531,7 @@ function TasksCard({
                         {task.priority}
                       </Badge>
                     </div>
-                    <p className="mt-1 flex flex-wrap items-center gap-x-2 text-[11px] text-[var(--color-faint)]">
+                    <p className="mt-1 flex flex-wrap items-center gap-x-2 text-[12px] text-[var(--color-faint)]">
                       <span>{TASK_STATUS_LABELS[task.status] ?? task.status}</span>
                       <span className={overdue ? "text-[var(--color-danger)]" : ""}>
                         {dueLabel(task.due_at, now)}
@@ -599,7 +588,7 @@ function TasksCard({
                     </option>
                   ))}
                 </select>
-                <select name="assignedTo" defaultValue="" className="field">
+                <select name="assignedTo" aria-label="Who will do it" defaultValue="" className="field">
                   <option value="">Unassigned</option>
                   {team.map((member) => (
                     <option key={member.id} value={member.id}>
@@ -646,7 +635,7 @@ function TasksCard({
                     </option>
                   ))}
                 </select>
-                <select name="assignedTo" defaultValue="" className="field">
+                <select name="assignedTo" aria-label="Who will do it" defaultValue="" className="field">
                   <option value="">Unassigned</option>
                   {team.map((member) => (
                     <option key={member.id} value={member.id}>
@@ -688,16 +677,16 @@ function FollowUpRow({
           {followUp.status}
         </Badge>
       </div>
-      <p className="mt-1 flex flex-wrap items-center gap-x-2 text-[11px] text-[var(--color-faint)]">
+      <p className="mt-1 flex flex-wrap items-center gap-x-2 text-[12px] text-[var(--color-faint)]">
         <span className="capitalize">{humanise(followUp.channel)}</span>
         <span className={overdue ? "text-[var(--color-danger)]" : ""}>
           {dueLabel(followUp.scheduled_at, now)}
         </span>
-        <span>{followUp.dispatched_at ? `Dispatched ${timeAgo(followUp.dispatched_at)}` : "Not dispatched"}</span>
+        <span>{followUp.dispatched_at ? `Sent ${timeAgo(followUp.dispatched_at)}` : "Not sent"}</span>
         {followUp.ai_generated && <span className="text-[var(--color-gold-300)]">AI drafted</span>}
       </p>
       {followUp.template_name && (
-        <p className="mt-1.5 font-mono text-[11px] text-[var(--color-gold-300)]">{followUp.template_name}</p>
+        <p className="mt-1.5 font-mono text-[12px] text-[var(--color-gold-300)]">{followUp.template_name}</p>
       )}
       {followUp.message && (
         <p className="mt-1.5 text-xs leading-relaxed text-[var(--color-muted)]">{followUp.message}</p>
@@ -736,7 +725,7 @@ function SiteVisits({ visits }: { visits: CrmSiteVisit[] }) {
                 {visit.project?.name ?? "Project not recorded"}
                 <span className="text-[var(--color-faint)]">· {humanise(visit.visit_type)}</span>
               </p>
-              <p className="mt-1 flex flex-wrap items-center gap-x-2.5 text-[11px] text-[var(--color-faint)]">
+              <p className="mt-1 flex flex-wrap items-center gap-x-2.5 text-[12px] text-[var(--color-faint)]">
                 <span>
                   {visit.scheduled_at
                     ? formatDateTime(visit.scheduled_at)
@@ -789,14 +778,14 @@ function Journey({
                 {humanise(touchpoint.channel)}
               </p>
               {touchpoint.campaign && (
-                <p className="mt-1 truncate text-[11px] text-[var(--color-gold-300)]">{touchpoint.campaign}</p>
+                <p className="mt-1 truncate text-[12px] text-[var(--color-gold-300)]">{touchpoint.campaign}</p>
               )}
               {touchpoint.detail && (
-                <p className="mt-1 line-clamp-3 text-[11px] leading-relaxed text-[var(--color-muted)]">
+                <p className="mt-1 line-clamp-3 text-[12px] leading-relaxed text-[var(--color-muted)]">
                   {touchpoint.detail}
                 </p>
               )}
-              <p className="mt-2 flex items-center gap-1 text-[10px] text-[var(--color-faint)]">
+              <p className="mt-2 flex items-center gap-1 text-[12px] text-[var(--color-faint)]">
                 <Clock size={10} strokeWidth={2} aria-hidden />
                 {formatDateTime(touchpoint.occurred_at)}
                 {index > 0 &&

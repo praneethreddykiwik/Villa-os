@@ -73,13 +73,13 @@ export function YouTubeSnapshotBlock({ brandId }: { brandId: string }) {
     <Card>
       <SectionTitle
         title="YouTube"
-        hint={`${snap.channel.title} · live from YouTube's public API`}
+        hint={`${snap.channel.title} · live from YouTube`}
         action={
           <a
             href={`https://www.youtube.com/${snap.handle}`}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1 text-[11px] text-mist-400 hover:text-mist-100"
+            className="inline-flex items-center gap-1 text-[12px] text-mist-400 hover:text-mist-100"
           >
             <Youtube size={11} className="text-bad-400" /> Open channel <ExternalLink size={10} />
           </a>
@@ -92,13 +92,13 @@ export function YouTubeSnapshotBlock({ brandId }: { brandId: string }) {
           <div className="relative">
             <Ring value={totalViews} max={ringMax} color="#3b82f6" size={90} />
             <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <Eye size={11} className="text-blue-400" />
+              <Eye size={11} className="text-brand-400" />
             </div>
           </div>
           <div className="relative">
-            <Ring value={subs} max={ringMax} color="#8b5cf6" size={90} />
+            <Ring value={subs} max={ringMax} color="var(--a-500)" size={90} />
             <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <Users size={11} className="text-purple-400" />
+              <Users size={11} className="text-brand-400" />
             </div>
           </div>
           <div className="relative">
@@ -111,8 +111,8 @@ export function YouTubeSnapshotBlock({ brandId }: { brandId: string }) {
 
         {/* Stats */}
         <div className="grid flex-1 grid-cols-2 gap-3 sm:grid-cols-4">
-          <YTStat label="Subscribers" value={fmt.n(subs)} icon={Users} color="text-purple-400" />
-          <YTStat label="Total Views" value={fmt.n(totalViews)} icon={Eye} color="text-blue-400" />
+          <YTStat label="Subscribers" value={fmt.n(subs)} icon={Users} color="text-brand-400" />
+          <YTStat label="Total Views" value={fmt.n(totalViews)} icon={Eye} color="text-brand-400" />
           <YTStat label="Total Likes" value={fmt.n(totalLikes)} icon={ThumbsUp} color="text-good-400" />
           <YTStat label="Comments" value={fmt.n(totalComments)} icon={MessageCircle} color="text-warn-400" />
         </div>
@@ -121,16 +121,16 @@ export function YouTubeSnapshotBlock({ brandId }: { brandId: string }) {
       {/* Top 3 videos mini-list */}
       {snap.videos.length > 0 && (
         <div className="mt-4 space-y-2">
-          <p className="text-[10.5px] font-semibold uppercase tracking-wider text-mist-500">Top videos by views</p>
+          <p className="text-[12px] font-semibold  text-mist-500">Top videos by views</p>
           {snap.videos.slice(0, 3).map((v) => (
-            <div key={v.id} className="flex items-center gap-3 text-[11.5px]">
+            <div key={v.id} className="flex items-center gap-3 text-[13px]">
               {v.thumbnail && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={v.thumbnail} alt="" className="h-8 w-14 shrink-0 rounded object-cover" loading="lazy" />
               )}
               <span className="flex-1 truncate text-mist-200">{v.title}</span>
               <span className="tnum shrink-0 text-mist-400">{fmt.n(v.views)} views</span>
-              <a href={v.url} target="_blank" rel="noreferrer" className="shrink-0 text-mist-500 hover:text-mist-200">
+              <a href={v.url} target="_blank" rel="noreferrer" aria-label={`Watch ${v.title}`} className="shrink-0 text-mist-500 hover:text-mist-200">
                 <ExternalLink size={10} />
               </a>
             </div>
@@ -146,7 +146,7 @@ function YTStat({ label, value, icon: Icon, color }: { label: string; value: str
     <div className="flex flex-col items-start gap-1 rounded-xl border border-ink-700/60 bg-ink-900/40 p-3">
       <div className="flex items-center gap-1.5">
         <Icon size={12} className={color} />
-        <span className="text-[9.5px] font-semibold uppercase tracking-wider text-mist-500">{label}</span>
+        <span className="text-[11px] font-semibold  text-mist-500">{label}</span>
       </div>
       <span className="tnum text-[18px] font-bold tracking-tight text-mist-100">{value}</span>
     </div>

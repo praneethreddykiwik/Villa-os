@@ -12,15 +12,15 @@ import { Badge, Card, SectionTitle } from "../ui";
  * nothing here can change which voice, model or phone line it runs on.
  */
 
-const field = "w-full rounded-xl border border-ink-700 bg-ink-850 px-3 py-2 text-[12.5px] text-mist-100 outline-none shadow-sm hover:border-ink-600 focus:border-brand-500/60";
-const label = "mb-1 block text-[11px] font-medium uppercase tracking-wider text-mist-400";
+const field = "w-full rounded-xl border border-ink-700 bg-ink-850 px-3 py-2 text-[14px] text-mist-100 outline-none shadow-sm hover:border-ink-600 focus:border-brand-500/60";
+const label = "mb-1 block text-[12px] font-medium  text-mist-400";
 
 function Field({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   return (
     <label className="block">
       <span className={label}>{title}</span>
       {children}
-      {hint && <span className="mt-1 block text-[11px] text-mist-500">{hint}</span>}
+      {hint && <span className="mt-1 block text-[12px] text-mist-500">{hint}</span>}
     </label>
   );
 }
@@ -67,7 +67,7 @@ export function VoiceSettingsForm({ initial, brandId }: { initial: VoiceAgentCon
   return (
     <form onSubmit={save} className="mx-auto max-w-3xl space-y-6">
       <div className="flex items-center justify-between gap-3">
-        <a href={`/voice?brand=${encodeURIComponent(brandId)}`} className="flex items-center gap-1.5 text-[12px] text-mist-400 hover:text-mist-100">
+        <a href={`/voice?brand=${encodeURIComponent(brandId)}`} className="flex items-center gap-1.5 text-[13px] text-mist-400 hover:text-mist-100">
           <ArrowLeft size={13} /> Back to calls
         </a>
         {c.lastSync && (
@@ -99,8 +99,8 @@ export function VoiceSettingsForm({ initial, brandId }: { initial: VoiceAgentCon
                     aria-pressed={on}
                     className={
                       on
-                        ? "rounded-full border border-brand-500/50 bg-brand-500/20 px-3.5 py-1.5 text-[12px] font-medium text-brand-200"
-                        : "rounded-full border border-ink-700 bg-ink-850 px-3.5 py-1.5 text-[12px] text-mist-300 hover:border-ink-600"
+                        ? "rounded-lg border border-brand-500/50 bg-brand-500/20 px-3.5 py-1.5 text-[13px] font-medium text-brand-200"
+                        : "rounded-lg border border-ink-700 bg-ink-850 px-3.5 py-1.5 text-[13px] text-mist-300 hover:border-ink-600"
                     }
                   >
                     {l}
@@ -108,7 +108,7 @@ export function VoiceSettingsForm({ initial, brandId }: { initial: VoiceAgentCon
                 );
               })}
             </div>
-            <span className="mt-1 block text-[11px] text-mist-500">The agent switches to whichever of these the caller speaks.</span>
+            <span className="mt-1 block text-[12px] text-mist-500">The agent switches to whichever of these the caller speaks.</span>
           </div>
         </div>
       </Card>
@@ -144,21 +144,21 @@ export function VoiceSettingsForm({ initial, brandId }: { initial: VoiceAgentCon
       </Card>
 
       {note && (
-        <div className={`flex items-start gap-2 rounded-xl px-3.5 py-2.5 text-[12.5px] ${note.ok ? "bg-good-500/10 text-good-400" : "bg-warn-500/10 text-warn-300"}`}>
+        <div className={`flex items-start gap-2 rounded-xl px-3.5 py-2.5 text-[14px] ${note.ok ? "bg-good-500/10 text-good-400" : "bg-warn-500/10 text-warn-300"}`}>
           <CheckCircle2 size={14} className="mt-0.5 shrink-0" />
           <div>
             <p>{note.text}</p>
-            {note.detail && <p className="mt-0.5 text-[11px] opacity-80">{note.detail}</p>}
+            {note.detail && <p className="mt-0.5 text-[12px] opacity-80">{note.detail}</p>}
           </div>
         </div>
       )}
 
       <div className="flex items-center justify-end gap-3">
-        {c.updatedAt && <span className="text-[11px] text-mist-500">Last saved {dateTime(c.updatedAt)} by {c.updatedBy}</span>}
+        {c.updatedAt && <span className="text-[12px] text-mist-500">Last saved {dateTime(c.updatedAt)} by {c.updatedBy}</span>}
         <button
           type="submit"
           disabled={saving}
-          className="inline-flex items-center gap-1.5 rounded-full border border-brand-500/40 bg-brand-500/20 px-5 py-2 text-[12.5px] font-semibold text-brand-200 transition-all hover:bg-brand-500/30 disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-brand-500/40 bg-brand-500/20 px-5 py-2 text-[14px] font-semibold text-brand-200 transition-all hover:bg-brand-500/30 disabled:opacity-50"
         >
           {saving ? <Loader2 size={13} className="animate-spin" /> : <Save size={13} />} Save and update agent
         </button>

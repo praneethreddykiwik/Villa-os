@@ -1,3 +1,4 @@
+import { readBody } from "@/lib/api-body";
 import { NextResponse } from "next/server";
 import { mutate, read } from "@/lib/db";
 import { uid } from "@/lib/ids";
@@ -17,7 +18,7 @@ export async function POST(req: Request) {
   const session = await getSession();
   if (!session) return NextResponse.json({ ok: false, error: "Sign in to continue." }, { status: 401 });
 
-  const body = (await req.json()) as Partial<BoardCard> & { boardId: string; columnId: string; title: string };
+  const body = ((await readBody(req)) as unknown) as Partial<BoardCard> & { boardId: string; columnId: string; title: string };
   const db = read();
   const board = db.boards.find((b) => b.id === body.boardId);
   if (!board) return NextResponse.json({ ok: false, error: "board not found" }, { status: 404 });
@@ -67,7 +68,7 @@ export async function PATCH(req: Request) {
   const session = await getSession();
   if (!session) return NextResponse.json({ ok: false, error: "Sign in to continue." }, { status: 401 });
 
-  const body = (await req.json()) as {
+  const body = ((await readBody(req)) as unknown) as {
     cardId: string;
     columnId?: string;
     order?: number;
@@ -185,7 +186,7 @@ export async function DELETE(req: Request) {
   // later, so it is the one that must not read "user".
   const actor = actorLabel(await getSession());
 
-  const { cardId } = (await req.json()) as { cardId: string };
+  const { cardId } = ((await readBody(req)) as unknown) as { cardId: string };
   const brandId = read().boardCards.find((c) => c.id === cardId)?.brandId;
   mutate((db) => void (db.boardCards = db.boardCards.filter((c) => c.id !== cardId)));
   if (brandId) logActivity(brandId, "board", "Card deleted", actor);

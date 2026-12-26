@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { createServerClient } from "@supabase/ssr";
 import { adminClient, hasServiceRole, isSupabaseConfigured } from "@/lib/supabase/client";
 import { readMustChangePassword, cacheKeyFromCookies, clearSessionCache } from "@/lib/auth/session";
+import { isOutage } from "@/lib/auth/outage";
 import { logAuthEvent, stampLastLogin } from "@/lib/auth/audit";
 import { clientKey, rateLimit, resetLimit } from "@/lib/ops/ratelimit";
 
@@ -33,6 +34,8 @@ export interface AuthState {
 /** Same sentence for every failure, so a probe cannot learn which addresses exist. */
 const GENERIC = "Incorrect email or password.";
 const LINK_SENT = "If that address has an account, a sign-in link is on its way. It expires in an hour.";
+
+const OUTAGE = "Sign-in is temporarily unavailable. Your password has not been checked, so please try again in a few minutes.";
 
 async function serverClient() {
   const store = await cookies();
@@ -133,6 +136,7 @@ export async function signInWithPassword(_prev: AuthState, form: FormData): Prom
 
   const sb = await serverClient();
   let res = await sb.auth.signInWithPassword({ email, password });
+  if (isOutage(res.error)) return { error: OUTAGE };
   if ((res.error || !res.data.session) && password.trim() !== password) {
     const trimmedRes = await sb.auth.signInWithPassword({ email, password: password.trim() });
     if (!trimmedRes.error && trimmedRes.data.session) {
@@ -182,7 +186,7 @@ export async function sendMagicLink(_prev: AuthState, form: FormData): Promise<A
   const origin = h.get("origin") ?? `https://${h.get("host") ?? ""}`;
 
   const sb = await serverClient();
-  await sb.auth.signInWithOtp({
+  const { error: linkError } = await sb.auth.signInWithOtp({
     email,
     options: {
       // Without this, anyone who can type an address into the box gets an
@@ -191,6 +195,8 @@ export async function sendMagicLink(_prev: AuthState, form: FormData): Promise<A
       emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}`,
     },
   });
+
+  if (isOutage(linkError)) return { error: OUTAGE };
 
   // Recorded as a request rather than a sign-in: whether the link is used is
   // decided later, at the callback. The screen still says the same thing

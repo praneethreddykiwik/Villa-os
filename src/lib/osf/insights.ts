@@ -1,3 +1,4 @@
+import { fullStamp } from "../when";
 import { complete, extractJson, hasLLM } from "../ai/provider";
 import { db } from "./supabase";
 
@@ -301,7 +302,7 @@ export function ruleBasedInsights(s: InsightSignals): DraftInsight[] {
     if (s.oldestOverdueFollowUpAt) {
       evidence.push({
         label: "Oldest overdue since",
-        value: new Date(s.oldestOverdueFollowUpAt).toLocaleString("en-IN"),
+        value: fullStamp(s.oldestOverdueFollowUpAt),
       });
     }
     out.push({
@@ -326,7 +327,7 @@ export function ruleBasedInsights(s: InsightSignals): DraftInsight[] {
     if (s.oldestPendingHandoffAt) {
       evidence.push({
         label: "Oldest raised at",
-        value: new Date(s.oldestPendingHandoffAt).toLocaleString("en-IN"),
+        value: fullStamp(s.oldestPendingHandoffAt),
       });
     }
     out.push({

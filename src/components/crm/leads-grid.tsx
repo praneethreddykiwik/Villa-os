@@ -130,7 +130,7 @@ export function LeadsGrid({ leads, brokers }: { leads: Lead[]; brokers: Broker[]
   return (
     <div className="space-y-4">
       {error && (
-        <div role="alert" className="flex items-start gap-2 rounded-xl border border-bad-500/30 bg-bad-500/[0.08] px-3.5 py-2.5 text-[12px] text-bad-400">
+        <div role="alert" className="flex items-start gap-2 rounded-xl border border-bad-500/30 bg-bad-500/[0.08] px-3.5 py-2.5 text-[13px] text-bad-400">
           <AlertTriangle size={13} className="mt-0.5 shrink-0" aria-hidden />
           <span className="flex-1">{error}</span>
           <button type="button" onClick={() => setError(null)} aria-label="Dismiss error" className="shrink-0 text-mist-400 hover:text-mist-200">
@@ -146,13 +146,13 @@ export function LeadsGrid({ leads, brokers }: { leads: Lead[]; brokers: Broker[]
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="Search name, phone, project…"
-              className="w-full rounded-lg border border-ink-700 bg-ink-850 py-2 pl-8 pr-3 text-[12.5px] outline-none placeholder:text-mist-500 focus:border-brand-500"
+              className="w-full rounded-lg border border-ink-700 bg-ink-850 py-2 pl-8 pr-3 text-[14px] outline-none placeholder:text-mist-500 focus:border-brand-500"
             />
           </div>
           <select
             value={sort}
             onChange={(e) => setSort(e.target.value as SortKey)}
-            className="rounded-lg border border-ink-700 bg-ink-850 px-2.5 py-2 text-[12px] outline-none"
+            className="rounded-lg border border-ink-700 bg-ink-850 px-2.5 py-2 text-[13px] outline-none"
           >
             <option value="score">Sort: Lead score</option>
             <option value="budget">Sort: Budget</option>
@@ -164,7 +164,7 @@ export function LeadsGrid({ leads, brokers }: { leads: Lead[]; brokers: Broker[]
               onClick={() => {
                 setStatuses([]); setBands([]); setSources([]); setBrokerId(""); setHnwiOnly(false);
               }}
-              className="flex items-center gap-1 rounded-lg border border-ink-700 px-2.5 py-2 text-[12px] text-mist-300 hover:text-mist-100"
+              className="flex items-center gap-1 rounded-lg border border-ink-700 px-2.5 py-2 text-[13px] text-mist-300 hover:text-mist-100"
             >
               <X size={12} /> Clear {activeFilters}
             </button>
@@ -201,7 +201,7 @@ export function LeadsGrid({ leads, brokers }: { leads: Lead[]; brokers: Broker[]
             <select
               value={brokerId}
               onChange={(e) => setBrokerId(e.target.value)}
-              className="rounded-lg border border-ink-700 bg-ink-850 px-2 py-1 text-[11.5px] outline-none"
+              className="rounded-lg border border-ink-700 bg-ink-850 px-2 py-1 text-[13px] outline-none"
             >
               <option value="">Any broker</option>
               {brokers.map((b) => (
@@ -214,7 +214,7 @@ export function LeadsGrid({ leads, brokers }: { leads: Lead[]; brokers: Broker[]
           </FilterRow>
         </div>
 
-        <div className="flex flex-wrap items-center gap-4 border-t border-ink-700 pt-3 text-[11.5px] text-mist-400">
+        <div className="flex flex-wrap items-center gap-4 border-t border-ink-700 pt-3 text-[13px] text-mist-400">
           <span><span className="tnum font-semibold text-mist-100">{filtered.length}</span> of {rows.length} leads</span>
           <span>Open pipeline value <span className="tnum font-semibold text-mist-100">{inrRange(pipelineValue, pipelineValue)}</span></span>
           <span>HNWI <span className="tnum font-semibold text-mist-100">{filtered.filter((l) => l.isHNWI).length}</span></span>
@@ -223,9 +223,9 @@ export function LeadsGrid({ leads, brokers }: { leads: Lead[]; brokers: Broker[]
       </Card>
 
       <Card className="overflow-x-auto p-0">
-        <table className="w-full min-w-[1000px] text-[12px]">
+        <table className="w-full min-w-[1000px] text-[13px]">
           <thead>
-            <tr className="border-b border-ink-700 text-left text-[10px] uppercase tracking-wider text-mist-400">
+            <tr className="border-b border-ink-700 text-left text-[12px]  text-mist-400">
               <th className="px-4 py-2.5 font-medium">Lead</th>
               <th className="px-3 py-2.5 font-medium">Status</th>
               <th className="px-3 py-2.5 font-medium">Budget</th>
@@ -252,7 +252,7 @@ export function LeadsGrid({ leads, brokers }: { leads: Lead[]; brokers: Broker[]
                 <tr key={l.id} className={clsx("border-b border-ink-700/60 last:border-0 hover:bg-ink-850/50", busy === l.id && "opacity-50")}>
                   <td className="px-4 py-2.5">
                     <div className="flex items-center gap-2.5">
-                      <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-ink-700 text-[10px] font-semibold text-mist-200">
+                      <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-ink-700 text-[12px] font-semibold text-mist-200">
                         {initials(l.name)}
                       </span>
                       {/* `truncate` only bites against a constrained width, and a
@@ -264,7 +264,7 @@ export function LeadsGrid({ leads, brokers }: { leads: Lead[]; brokers: Broker[]
                           <span className="min-w-0 truncate font-medium text-mist-100" title={l.name}>{l.name}</span>
                           {l.isHNWI && <Star size={10} className="shrink-0 fill-warn-400 text-warn-400" />}
                         </span>
-                        <span className="flex items-center gap-1 text-[10.5px] text-mist-400">
+                        <span className="flex items-center gap-1 text-[12px] text-mist-400">
                           {/* City is optional on a captured lead — join it in rather
                               than hard-coding the separator, or an unknown city
                               leaves a dangling " · " after the phone number. */}
@@ -283,7 +283,7 @@ export function LeadsGrid({ leads, brokers }: { leads: Lead[]; brokers: Broker[]
                          unreadable. Moving the hue onto the border and a faint
                          tint keeps the at-a-glance colour cue in both themes and
                          leaves the label on a token that stays legible. */
-                      className="rounded-md border px-1.5 py-1 text-[11px] text-mist-100 outline-none"
+                      className="rounded-md border px-1.5 py-1 text-[12px] text-mist-100 outline-none"
                       style={{
                         borderColor: status.color,
                         background: `color-mix(in srgb, ${status.color} 14%, var(--s-input))`,
@@ -302,14 +302,14 @@ export function LeadsGrid({ leads, brokers }: { leads: Lead[]; brokers: Broker[]
                   </td>
                   <td className="px-3 py-2.5">
                     <div className="text-mist-200">{l.projectInterest}</div>
-                    <div className="text-[10.5px] text-mist-400">{l.unitType}</div>
+                    <div className="text-[12px] text-mist-400">{l.unitType}</div>
                   </td>
                   <td className="px-3 py-2.5 text-mist-300">{SOURCE_LABELS[l.source]}</td>
                   <td className="px-3 py-2.5">
                     {broker ? (
                       <span className="text-mist-300">
                         {broker.name}
-                        <span className="block text-[10px] text-mist-400">{broker.firm} · {broker.commissionPct}%</span>
+                        <span className="block text-[12px] text-mist-400">{broker.firm} · {broker.commissionPct}%</span>
                       </span>
                     ) : (
                       <span className="text-mist-500">—</span>
@@ -328,7 +328,7 @@ export function LeadsGrid({ leads, brokers }: { leads: Lead[]; brokers: Broker[]
                   </td>
                   <td className="tnum px-4 py-2.5 text-right text-mist-400">
                     {l.lastContactedAt ? relativeDay(l.lastContactedAt) : <span className="text-bad-400">never</span>}
-                    <span className="block text-[10px]">added {shortDate(l.createdAt)}</span>
+                    <span className="block text-[12px]">added {shortDate(l.createdAt)}</span>
                   </td>
                 </tr>
               );
@@ -336,7 +336,7 @@ export function LeadsGrid({ leads, brokers }: { leads: Lead[]; brokers: Broker[]
           </tbody>
         </table>
         {!filtered.length && (
-          <p className="px-4 py-10 text-center text-[12.5px] text-mist-400">
+          <p className="px-4 py-10 text-center text-[14px] text-mist-400">
             No leads match these filters. <button onClick={() => { setStatuses([]); setBands([]); setSources([]); setBrokerId(""); setHnwiOnly(false); setQ(""); }} className="text-brand-400 underline">Clear them</button>.
           </p>
         )}
@@ -348,7 +348,7 @@ export function LeadsGrid({ leads, brokers }: { leads: Lead[]; brokers: Broker[]
 function FilterRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-wrap items-center gap-1.5">
-      <span className="flex w-16 shrink-0 items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-mist-400">
+      <span className="flex w-16 shrink-0 items-center gap-1 text-[12px] font-semibold  text-mist-400">
         <Filter size={9} /> {label}
       </span>
       {children}
@@ -371,7 +371,7 @@ function Chip({
     <button
       onClick={onClick}
       className={clsx(
-        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11.5px] transition-colors",
+        "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[13px] transition-colors",
         active ? "border-brand-500 bg-brand-500/12 text-mist-100" : "border-ink-700 text-mist-300 hover:border-ink-600",
       )}
     >

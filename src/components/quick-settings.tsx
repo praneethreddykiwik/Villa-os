@@ -155,7 +155,7 @@ export function QuickSettings({ initialTheme, person }: Props) {
           className="fixed bottom-[76px] right-4 z-40 w-[268px] overflow-hidden rounded-2xl border border-ink-700/80 bg-ink-900/95 shadow-[0_24px_48px_-16px_rgba(0,0,0,0.55)] backdrop-blur-3xl sm:right-6"
         >
           <div className="flex items-center justify-between border-b border-ink-800/70 px-3.5 py-2.5">
-            <span className="text-[12.5px] font-semibold text-mist-100">Settings</span>
+            <span className="text-[14px] font-semibold text-mist-100">Settings</span>
             <button
               type="button"
               onClick={() => {
@@ -171,7 +171,7 @@ export function QuickSettings({ initialTheme, person }: Props) {
 
           <div className="space-y-3.5 p-3.5">
             <section>
-              <h3 className="mb-1.5 text-[10.5px] font-medium uppercase tracking-wider text-mist-500">
+              <h3 className="mb-1.5 text-[12px] font-medium  text-mist-500">
                 Appearance
               </h3>
               <div
@@ -190,7 +190,7 @@ export function QuickSettings({ initialTheme, person }: Props) {
                       aria-checked={on}
                       onClick={() => pickTheme(t.value)}
                       className={clsx(
-                        "flex flex-col items-center gap-1 rounded-lg px-1 py-1.5 text-[10.5px] font-medium transition",
+                        "flex flex-col items-center gap-1 rounded-lg px-1 py-1.5 text-[12px] font-medium transition",
                         on
                           ? "bg-ink-700 text-mist-100 shadow-sm"
                           : "text-mist-400 hover:bg-ink-800/70 hover:text-mist-200",
@@ -202,7 +202,7 @@ export function QuickSettings({ initialTheme, person }: Props) {
                   );
                 })}
               </div>
-              <p className="mt-1.5 text-[10.5px] text-mist-500">
+              <p className="mt-1.5 text-[12px] text-mist-500">
                 {theme === "system"
                   ? "Following your device setting."
                   : `Always ${theme}, on every device you sign in from.`}
@@ -211,14 +211,14 @@ export function QuickSettings({ initialTheme, person }: Props) {
 
             {canFull && (
               <section>
-                <h3 className="mb-1.5 text-[10.5px] font-medium uppercase tracking-wider text-mist-500">
+                <h3 className="mb-1.5 text-[12px] font-medium  text-mist-500">
                   Display
                 </h3>
                 <button
                   type="button"
                   onClick={() => void toggleFullscreen()}
                   aria-pressed={isFull}
-                  className="flex w-full items-center gap-2.5 rounded-xl border border-ink-700/80 bg-ink-950/60 px-3 py-2 text-left text-[12px] text-mist-200 transition hover:border-ink-600 hover:text-mist-100"
+                  className="flex w-full items-center gap-2.5 rounded-xl border border-ink-700/80 bg-ink-950/60 px-3 py-2 text-left text-[13px] text-mist-200 transition hover:border-ink-600 hover:text-mist-100"
                 >
                   {isFull ? (
                     <Minimize2 size={14} className="shrink-0 text-mist-400" aria-hidden />
@@ -228,24 +228,24 @@ export function QuickSettings({ initialTheme, person }: Props) {
                   <span className="flex-1">{isFull ? "Exit full screen" : "Full screen"}</span>
                   {isFull && <Check size={13} className="shrink-0 text-good-400" aria-hidden />}
                 </button>
-                {fullError && <p className="mt-1.5 text-[10.5px] text-bad-400">{fullError}</p>}
+                {fullError && <p className="mt-1.5 text-[12px] text-bad-400">{fullError}</p>}
               </section>
             )}
 
             <section className="border-t border-ink-800/70 pt-3">
               <div className="flex items-center gap-2.5">
-                <div className="grid h-8 w-8 shrink-0 place-items-center rounded-xl border border-brand-500/30 bg-gradient-to-br from-brand-500/20 to-brand-400/10 text-[12px] font-bold uppercase text-mist-100">
+                <div className="grid h-8 w-8 shrink-0 place-items-center rounded-xl border border-brand-500/30 bg-gradient-to-br from-brand-500/20 to-brand-400/10 text-[13px] font-bold uppercase text-mist-100">
                   {person.name ? person.name.charAt(0) : "U"}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="truncate text-[12px] font-semibold text-mist-100">
+                  <div className="truncate text-[13px] font-semibold text-mist-100">
                     {person.name || "Signed in"}
                   </div>
-                  <div className="truncate text-[10.5px] capitalize text-mist-400">
+                  <div className="truncate text-[12px] capitalize text-mist-400">
                     {person.role ? person.role.replace(/_/g, " ") : "Staff"}
                   </div>
                   {person.email && (
-                    <div className="truncate text-[10px] lowercase text-mist-500" title={person.email}>
+                    <div className="truncate text-[12px] lowercase text-mist-500" title={person.email}>
                       {person.email}
                     </div>
                   )}
@@ -257,7 +257,7 @@ export function QuickSettings({ initialTheme, person }: Props) {
               <form action={signOut} className="mt-2.5">
                 <button
                   type="submit"
-                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-ink-700/80 bg-ink-950/60 px-3 py-2 text-[12px] font-medium text-mist-300 transition hover:border-bad-400/50 hover:text-bad-400"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-ink-700/80 bg-ink-950/60 px-3 py-2 text-[13px] font-medium text-mist-300 transition hover:border-bad-400/50 hover:text-bad-400"
                 >
                   <LogOut size={13} aria-hidden />
                   Sign out

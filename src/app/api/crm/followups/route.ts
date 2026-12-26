@@ -1,3 +1,4 @@
+import { readBody } from "@/lib/api-body";
 import { NextResponse } from "next/server";
 import { mutate, read, resolveBrandId } from "@/lib/db";
 import { diff, evaluate } from "@/lib/crm/rules";
@@ -16,7 +17,7 @@ export async function POST(req: Request) {
 
   let brandId: string | undefined = new URL(req.url).searchParams.get("brand") ?? undefined;
   try {
-    const body = (await req.json()) as { brandId?: string };
+    const body = ((await readBody(req)) as unknown) as { brandId?: string };
     brandId = body.brandId ?? brandId;
   } catch {
     /* body optional */

@@ -1,3 +1,4 @@
+import { readBody } from "@/lib/api-body";
 import { read } from "@/lib/db";
 import { assertCustomerAccess, authorize } from "@/lib/ops/auth";
 import { fail, handleError, ok } from "@/lib/ops/http";
@@ -42,7 +43,7 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   try {
     const session = await authorize(req, "loan:write");
-    const body = (await req.json()) as {
+    const body = ((await readBody(req)) as unknown) as {
       action: "addItems" | "applyTemplate" | "updateItem" | "removeItem" | "setStatus" | "requestDocuments" | "reassign" | "addNote" | "setDefaultChecklist";
       loanCaseId?: string;
       itemId?: string;
@@ -132,7 +133,7 @@ export async function POST(req: Request) {
 export async function PUT(req: Request) {
   try {
     const session = await authorize(req, "loan:read");
-    const { customerId } = (await req.json()) as { customerId: string };
+    const { customerId } = ((await readBody(req)) as unknown) as { customerId: string };
     await assertCustomerAccess(session, customerId);
     const db = read();
     const cases = db.loanCases.filter((l) => l.customerId === customerId);

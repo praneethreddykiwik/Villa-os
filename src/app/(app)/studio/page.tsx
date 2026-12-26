@@ -13,7 +13,7 @@ export default async function StudioPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const sp = await searchParams;
-  const { db, brand, brandId } = pageContext(sp);
+  const { db, brand, brandId } = await pageContext(sp);
   const media = db.media.filter((m) => m.brandId === brandId);
 
   // The upload route requires `marketing.publish`. Resolving it here means a
@@ -26,8 +26,8 @@ export default async function StudioPage({
         brands={db.brands}
         brandId={brandId}
         title="Video Studio"
-        subtitle={`Edit once, render per network · ${brand.name}`}
-        right={<Badge tone={hasFfmpeg() ? "good" : "warn"}>{hasFfmpeg() ? "ffmpeg ready" : "ffmpeg not found"}</Badge>}
+        subtitle={`Edit once, get a version for each network · ${brand.name}`}
+        right={<Badge tone={hasFfmpeg() ? "good" : "warn"}>{hasFfmpeg() ? "Ready" : "Export unavailable here"}</Badge>}
       />
       <div className="p-4 sm:p-6 lg:p-7">
         <Studio brand={brand} media={media} defaultEdit={DEFAULT_EDIT} canUpload={canUpload} />

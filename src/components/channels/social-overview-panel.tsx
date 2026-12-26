@@ -1,5 +1,7 @@
 "use client";
 
+import { readError } from "@/lib/plain-error";
+import { clock as istClock, dayMonth } from "@/lib/when";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Activity, Bookmark, ExternalLink, Eye, Heart, Info, Loader2,
@@ -17,7 +19,7 @@ const LABEL: Record<SocialChannel, string> = { instagram: "Instagram", facebook:
 const COLOR: Record<SocialChannel, string> = { instagram: "#e1306c", facebook: "#1877f2", linkedin: "#0a66c2" };
 
 function clock(d: Date): string {
-  return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  return istClock(d, true);
 }
 
 function relative(iso: string): string {
@@ -28,7 +30,7 @@ function relative(iso: string): string {
   if (s < 3600) return `${Math.floor(s / 60)}m ago`;
   if (s < 86400) return `${Math.floor(s / 3600)}h ago`;
   if (s < 86400 * 30) return `${Math.floor(s / 86400)}d ago`;
-  return new Date(t).toLocaleDateString("en", { month: "short", day: "numeric" });
+  return dayMonth(t);
 }
 
 /** Polls only while the tab is visible; the first tick fires on mount / on return. */
@@ -116,8 +118,8 @@ export function SocialOverviewPanel({ brandId, channel }: { brandId: string; cha
               <BarChart3 size={22} />
             </div>
             <div>
-              <h2 className="text-[15px] font-semibold tracking-tight text-mist-100">{label} analytics</h2>
-              <p className="text-[11.5px] text-mist-400">
+              <h2 className="text-[16px] font-semibold tracking-tight text-mist-100">{label} analytics</h2>
+              <p className="text-[13px] text-mist-400">
                 {data?.handle ?? (loading ? "Loading…" : "Not connected")}
                 {a?.ok && ` · last ${a.periodDays} days as ${label} reports them`}
               </p>
@@ -127,14 +129,14 @@ export function SocialOverviewPanel({ brandId, channel }: { brandId: string; cha
             <Badge tone={error ? "bad" : a?.ok ? "good" : "neutral"} pulse={!error && Boolean(a?.ok)}>
               <span className="inline-flex items-center gap-1"><Activity size={10} /> Live</span>
             </Badge>
-            <span className="tnum text-[11px] text-mist-400">
+            <span className="tnum text-[12px] text-mist-400">
               {lastUpdated ? `updated ${clock(lastUpdated)}` : "—"}
             </span>
             <button
               type="button"
               onClick={() => void refresh()}
               disabled={refreshing || throttled > 0}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-ink-700 px-2.5 py-1.5 text-[11.5px] text-mist-200 hover:border-ink-600 disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-ink-700 px-2.5 py-1.5 text-[13px] text-mist-200 hover:border-ink-600 disabled:opacity-60"
             >
               {refreshing ? <Loader2 size={12} className="animate-spin" /> : <RefreshCw size={12} />}
               {throttled > 0 ? `Refresh in ${throttled}s` : "Refresh"}
@@ -143,17 +145,17 @@ export function SocialOverviewPanel({ brandId, channel }: { brandId: string; cha
         </div>
 
         {error && (
-          <p className="mt-4 rounded-lg bg-bad-500/10 px-3 py-2 text-[12px] text-bad-400">{error}</p>
+          <p className="mt-4 rounded-lg bg-bad-500/10 px-3 py-2 text-[13px] text-bad-400">{readError(error, label)}</p>
         )}
 
         {!error && data && !data.connected && (
-          <p className="mt-4 rounded-lg border border-ink-800 px-3 py-2 text-[12px] text-mist-400">
-            {label} is not linked through the publishing connector for this brand, so there are no account analytics to show.
+          <p className="mt-4 rounded-lg border border-ink-800 px-3 py-2 text-[13px] text-mist-400">
+            {label} is not connected yet, so there are no figures to show.
           </p>
         )}
 
         {!error && a && !a.ok && (
-          <div className="mt-4 rounded-lg border border-ink-800 bg-ink-900/40 px-3 py-3 text-[12px] text-mist-300">
+          <div className="mt-4 rounded-lg border border-ink-800 bg-ink-900/40 px-3 py-3 text-[13px] text-mist-300">
             <div className="flex items-start gap-2">
               <Info size={14} className="mt-0.5 shrink-0 text-mist-400" />
               <div className="min-w-0 flex-1">
@@ -161,8 +163,8 @@ export function SocialOverviewPanel({ brandId, channel }: { brandId: string; cha
                   <p>{a.message ?? `${label} reports analytics only for company pages you administer, not personal profiles.`}</p>
                 )}
                 {a.reason === "page_id_required" && <FacebookPageIdForm brandId={brandId} onSaved={() => void refresh()} />}
-                {a.reason === "not_configured" && <p>The publishing connector is not configured, so {label} analytics cannot be read.</p>}
-                {a.reason === "error" && <p>{a.message ?? `${label} analytics are unavailable right now.`}</p>}
+                {a.reason === "not_configured" && <p>{label} figures are not set up yet.</p>}
+                {a.reason === "error" && <p>{readError(a.message, label)}</p>}
               </div>
             </div>
           </div>
@@ -180,7 +182,7 @@ export function SocialOverviewPanel({ brandId, channel }: { brandId: string; cha
               <Tile icon={<Bookmark size={13} />} label="Saves" value={fmt.n(t.saves)} />
             </div>
             <div className="mt-5">
-              <div className="mb-1 flex items-center justify-between text-[11px] text-mist-400">
+              <div className="mb-1 flex items-center justify-between text-[12px] text-mist-400">
                 <span>{labelOf("reach", "Reach")} per day</span>
                 <span className="tnum">
                   {reachSeries.length ? `${reachSeries[0].date} → ${reachSeries[reachSeries.length - 1].date}` : "no daily series reported"}
@@ -189,7 +191,7 @@ export function SocialOverviewPanel({ brandId, channel }: { brandId: string; cha
               {reachSeries.length > 1 ? (
                 <MiniSpark data={reachSeries.map((p) => p.value)} color={color} height={64} />
               ) : (
-                <p className="py-3 text-center text-[12px] text-mist-400">{label} has not reported a daily reach series yet.</p>
+                <p className="py-3 text-center text-[13px] text-mist-400">{label} has not reported a daily reach series yet.</p>
               )}
             </div>
           </>
@@ -200,12 +202,12 @@ export function SocialOverviewPanel({ brandId, channel }: { brandId: string; cha
         <Card>
           <SectionTitle
             title="Recent posts"
-            hint={`Published to ${label} through the publishing connector, newest first, with per-post figures where ${label} reports them`}
+            hint={`Published to ${label} from here, newest first, with per-post figures where ${label} reports them`}
           />
           {loading ? (
-            <p className="py-6 text-center text-[12.5px] text-mist-400">Loading…</p>
+            <p className="py-6 text-center text-[14px] text-mist-400">Loading…</p>
           ) : data.posts.length === 0 ? (
-            <p className="py-6 text-center text-[12.5px] text-mist-400">Nothing has been published to {label} through the connector yet.</p>
+            <p className="py-6 text-center text-[14px] text-mist-400">Nothing has been published to {label} from here yet.</p>
           ) : (
             <ul className="divide-y divide-ink-800/60">
               {data.posts.map((p) => <PostRow key={`${p.platformPostId ?? p.uploadedAt}`} post={p} />)}
@@ -220,7 +222,7 @@ export function SocialOverviewPanel({ brandId, channel }: { brandId: string; cha
 function Tile({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
   return (
     <div className="rounded-xl border border-ink-800 bg-ink-900/40 p-3">
-      <div className="flex items-center gap-1.5 text-[10.5px] uppercase tracking-wider text-mist-400">{icon}{label}</div>
+      <div className="flex items-center gap-1.5 text-[12px]  text-mist-400">{icon}{label}</div>
       <div className="tnum mt-1 text-[19px] font-semibold tracking-tight text-mist-100">{value}</div>
     </div>
   );
@@ -232,10 +234,10 @@ function PostRow({ post }: { post: RecentPost }) {
     <li className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center">
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
-          <span className="truncate text-[12.5px] font-medium text-mist-100">{post.title || "Untitled post"}</span>
+          <span className="truncate text-[14px] font-medium text-mist-100">{post.title || "Untitled post"}</span>
           <Badge tone="neutral">{post.mediaType || "post"}</Badge>
         </div>
-        <div className="mt-0.5 text-[11px] text-mist-400">
+        <div className="mt-0.5 text-[12px] text-mist-400">
           {post.uploadedAt ? relative(post.uploadedAt) : ""}
           {post.postUrl && (
             <a href={post.postUrl} target="_blank" rel="noreferrer" className="ml-2 inline-flex items-center gap-0.5 text-mist-200 hover:underline">
@@ -244,7 +246,7 @@ function PostRow({ post }: { post: RecentPost }) {
           )}
         </div>
       </div>
-      <div className="tnum flex flex-wrap gap-3 text-[11.5px] text-mist-300">
+      <div className="tnum flex flex-wrap gap-3 text-[13px] text-mist-300">
         {m ? (
           <>
             <span className="inline-flex items-center gap-1"><Eye size={11} />{fmt.n(m.views || m.reach)}</span>
@@ -290,17 +292,17 @@ function FacebookPageIdForm({ brandId, onSaved }: { brandId: string; onSaved: ()
           onChange={(e) => setValue(e.target.value)}
           inputMode="numeric"
           placeholder="Facebook Page id"
-          className="w-56 rounded-lg border border-ink-700 bg-ink-900 px-2.5 py-1.5 text-[12px] text-mist-100 outline-none focus:border-ink-500"
+          className="w-56 rounded-lg border border-ink-700 bg-ink-900 px-2.5 py-1.5 text-[13px] text-mist-100 outline-none focus:border-ink-500"
         />
         <button
           type="button"
           onClick={save}
           disabled={busy || !value.trim()}
-          className="rounded-lg border border-ink-700 px-3 py-1.5 text-[12px] text-mist-200 hover:border-ink-600 disabled:opacity-60"
+          className="rounded-lg border border-ink-700 px-3 py-1.5 text-[13px] text-mist-200 hover:border-ink-600 disabled:opacity-60"
         >
           {busy ? "Saving…" : "Save page id"}
         </button>
-        {msg && <span className="text-[11.5px] text-mist-400">{msg}</span>}
+        {msg && <span className="text-[13px] text-mist-400">{msg}</span>}
       </div>
     </div>
   );

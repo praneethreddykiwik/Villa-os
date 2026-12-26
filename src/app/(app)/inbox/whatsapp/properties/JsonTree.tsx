@@ -81,7 +81,7 @@ function JsonBranch({ entry, depth }: { entry: JsonEntry; depth: number }) {
   if (depth === 0) {
     return (
       <section>
-        <h3 className="mb-2.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--color-gold-300)]">
+        <h3 className="mb-2.5 flex items-center gap-2 text-xs font-semibold  text-[var(--color-gold-300)]">
           <span aria-hidden className="h-px w-4 bg-[var(--color-gold-line)]" />
           {entry.label}
         </h3>

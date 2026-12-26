@@ -70,8 +70,8 @@ function Drawer({ call, onClose }: { call: VoiceClientCall; onClose: () => void 
             <DirectionIcon call={call} />
           </span>
           <div className="min-w-0 flex-1">
-            <h3 className="truncate text-[15px] font-semibold text-mist-100">{callerLabel(call)}</h3>
-            <p className="tnum mt-0.5 text-[12px] text-mist-400">
+            <h3 className="truncate text-[16px] font-semibold text-mist-100">{callerLabel(call)}</h3>
+            <p className="tnum mt-0.5 text-[13px] text-mist-400">
               {call.callerPhone ?? "Number withheld"} · {dateTime(call.startedAt)} · {spoken(call.durationSec)}
             </p>
           </div>
@@ -84,24 +84,24 @@ function Drawer({ call, onClose }: { call: VoiceClientCall; onClose: () => void 
         <div className="flex-1 space-y-5 overflow-y-auto p-5">
           <section className="grid gap-2 sm:grid-cols-2">
             <div className="rounded-xl border border-ink-800 p-3">
-              <p className="text-[10.5px] font-semibold uppercase tracking-wider text-mist-400">Customer</p>
+              <p className="text-[12px] font-semibold  text-mist-400">Customer</p>
               {call.customerId ? (
-                <a href={`/ops/customers/${call.customerId}`} className="mt-1 flex items-center gap-1.5 text-[12.5px] text-brand-300 hover:underline">
+                <a href={`/ops/customers/${call.customerId}`} className="mt-1 flex items-center gap-1.5 text-[14px] text-brand-300 hover:underline">
                   <User size={12} /> {call.customerName ?? "Open profile"}
                 </a>
               ) : (
-                <p className="mt-1 text-[12.5px] text-mist-400">Not linked</p>
+                <p className="mt-1 text-[14px] text-mist-400">Not linked</p>
               )}
             </div>
             <div className="rounded-xl border border-ink-800 p-3">
-              <p className="text-[10.5px] font-semibold uppercase tracking-wider text-mist-400">Lead</p>
+              <p className="text-[12px] font-semibold  text-mist-400">Lead</p>
               {call.leadId ? (
-                <a href={`/crm/leads?highlight=${call.leadId}`} className="mt-1 flex items-center gap-1.5 text-[12.5px] text-brand-300 hover:underline">
+                <a href={`/crm/leads?highlight=${call.leadId}`} className="mt-1 flex items-center gap-1.5 text-[14px] text-brand-300 hover:underline">
                   <ExternalLink size={12} /> {call.leadName ?? "Open lead"}
                   {call.leadCreated && <Badge tone="brand">new from this call</Badge>}
                 </a>
               ) : (
-                <p className="mt-1 text-[12.5px] text-mist-400">
+                <p className="mt-1 text-[14px] text-mist-400">
                   {call.outcome === "completed" ? "No buying intent detected" : "Call was not answered"}
                 </p>
               )}
@@ -109,18 +109,18 @@ function Drawer({ call, onClose }: { call: VoiceClientCall; onClose: () => void 
           </section>
 
           {call.summary && (
-            <section className="rounded-xl border border-ink-800 bg-ink-900/50 p-3.5 text-[12.5px] leading-relaxed text-mist-200">
-              <p className="mb-1 text-[10.5px] font-semibold uppercase tracking-wider text-mist-400">Summary</p>
+            <section className="rounded-xl border border-ink-800 bg-ink-900/50 p-3.5 text-[14px] leading-relaxed text-mist-200">
+              <p className="mb-1 text-[12px] font-semibold  text-mist-400">Summary</p>
               {call.summary}
             </section>
           )}
 
           {fields.length > 0 && (
             <section>
-              <p className="mb-2 text-[10.5px] font-semibold uppercase tracking-wider text-mist-400">Captured on the call</p>
+              <p className="mb-2 text-[12px] font-semibold  text-mist-400">Captured on the call</p>
               <dl className="divide-y divide-ink-800 rounded-xl border border-ink-800">
                 {fields.map(([k, v]) => (
-                  <div key={k} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] gap-3 px-3 py-2 text-[12px]">
+                  <div key={k} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] gap-3 px-3 py-2 text-[13px]">
                     <dt className="truncate text-mist-400">{k}</dt>
                     <dd className="text-mist-100">{v}</dd>
                   </div>
@@ -131,9 +131,9 @@ function Drawer({ call, onClose }: { call: VoiceClientCall; onClose: () => void 
 
           <section>
             <div className="mb-2 flex items-center justify-between">
-              <p className="text-[10.5px] font-semibold uppercase tracking-wider text-mist-400">Transcript</p>
+              <p className="text-[12px] font-semibold  text-mist-400">Transcript</p>
               {call.recordingUrl && (
-                <a href={call.recordingUrl} target="_blank" rel="noreferrer" className="flex items-center gap-1 text-[11.5px] text-brand-300 hover:underline">
+                <a href={call.recordingUrl} target="_blank" rel="noreferrer" className="flex items-center gap-1 text-[13px] text-brand-300 hover:underline">
                   <Mic size={12} /> Listen to recording
                 </a>
               )}
@@ -144,11 +144,11 @@ function Drawer({ call, onClose }: { call: VoiceClientCall; onClose: () => void 
                   <li key={i} className={clsx("flex", t.role === "agent" ? "justify-start" : "justify-end")}>
                     <div
                       className={clsx(
-                        "max-w-[85%] rounded-2xl px-3.5 py-2 text-[12.5px] leading-relaxed",
+                        "max-w-[85%] rounded-2xl px-3.5 py-2 text-[14px] leading-relaxed",
                         t.role === "agent" ? "rounded-tl-sm bg-ink-800/80 text-mist-200" : "rounded-tr-sm bg-brand-500/15 text-mist-100",
                       )}
                     >
-                      <span className="mb-0.5 block text-[10px] font-semibold uppercase tracking-wider text-mist-400">
+                      <span className="mb-0.5 block text-[12px] font-semibold  text-mist-400">
                         {t.role === "agent" ? "Voice agent" : "Caller"}
                       </span>
                       {t.text}
@@ -157,9 +157,9 @@ function Drawer({ call, onClose }: { call: VoiceClientCall; onClose: () => void 
                 ))}
               </ol>
             ) : call.transcript ? (
-              <pre className="whitespace-pre-wrap rounded-xl bg-ink-900/60 p-3 text-[12px] leading-relaxed text-mist-200">{call.transcript}</pre>
+              <pre className="whitespace-pre-wrap rounded-xl bg-ink-900/60 p-3 text-[13px] leading-relaxed text-mist-200">{call.transcript}</pre>
             ) : (
-              <p className="text-[12px] text-mist-400">
+              <p className="text-[13px] text-mist-400">
                 {call.outcome === "in_progress" ? "The transcript arrives when the call ends." : "No transcript for this call."}
               </p>
             )}
@@ -175,7 +175,7 @@ function Drawer({ call, onClose }: { call: VoiceClientCall; onClose: () => void 
 function Funnel({ f }: { f: VoiceOverview["funnel"] }) {
   const pct = (n: number, d: number) => (d ? Math.round((n / d) * 100) : 0);
   return (
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       <Stat label="Calls" value={String(f.calls)} sub={`${f.answered} answered`} />
       <Stat label="Answered" value={String(f.answered)} sub={`${pct(f.answered, f.calls)}% of calls`} sparkProgress={pct(f.answered, f.calls)} />
       <Stat label="Leads" value={String(f.leads)} sub={`${pct(f.leads, f.answered)}% of answered`} sparkProgress={pct(f.leads, f.answered)} />
@@ -202,8 +202,8 @@ function ProviderDiagnostics({ d }: { d: NonNullable<VoiceOverview["diagnostics"
       <button type="button" onClick={() => setOpen((v) => !v)} className="flex w-full items-center gap-2 text-left">
         {open ? <ChevronDown size={14} className="text-mist-400" /> : <ChevronRight size={14} className="text-mist-400" />}
         <Settings2 size={14} className="text-mist-400" />
-        <span className="text-[13px] font-semibold text-mist-200">Service diagnostics</span>
-        <span className="text-[11px] text-mist-500">administrators only</span>
+        <span className="text-[14px] font-semibold text-mist-200">Service diagnostics</span>
+        <span className="text-[12px] text-mist-500">administrators only</span>
       </button>
       {open && (
         <div className="mt-4 space-y-3">
@@ -212,14 +212,14 @@ function ProviderDiagnostics({ d }: { d: NonNullable<VoiceOverview["diagnostics"
               <div key={k} className="flex items-start gap-3 rounded-lg border border-ink-800 p-2.5">
                 <Badge tone={ok ? "good" : "warn"} className="shrink-0">{ok ? "ok" : "check"}</Badge>
                 <div className="min-w-0">
-                  <dt className="text-[11px] text-mist-400">{k}</dt>
-                  <dd className="break-all text-[12px] text-mist-100">{v}</dd>
+                  <dt className="text-[12px] text-mist-400">{k}</dt>
+                  <dd className="break-all text-[13px] text-mist-100">{v}</dd>
                 </div>
               </div>
             ))}
           </dl>
           {d.problems.length > 0 && (
-            <ul className="space-y-1 rounded-lg border border-warn-500/30 bg-warn-500/10 p-3 text-[12px] text-warn-300">
+            <ul className="space-y-1 rounded-lg border border-warn-500/30 bg-warn-500/10 p-3 text-[13px] text-warn-300">
               {d.problems.map((p, i) => (
                 <li key={i} className="flex gap-2"><AlertTriangle size={13} className="mt-0.5 shrink-0" /> {p}</li>
               ))}
@@ -259,15 +259,14 @@ export function VoicePanel({ initial, brandId, canEditSettings }: { initial: Voi
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
         <div>
-          <h2 className="flex items-center gap-2 text-xl font-bold tracking-tight text-mist-100">
-            Voice agent
+          <div className="flex items-center gap-2 text-[14px] text-mist-300">
             <Badge tone={data.connected ? "good" : "warn"} pulse={data.connected}>{data.connected ? "Live" : "Not connected"}</Badge>
-          </h2>
-          <p className="mt-1 text-xs text-mist-400">Every call the agent handled, what was said, and what it turned into.</p>
+            Every call the agent handled, what was said, and what it turned into.
+          </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 whitespace-nowrap">
           <LiquidSegmentedControl<Range>
             options={[{ id: "7", label: "7 days" }, { id: "30", label: "30 days" }, { id: "90", label: "90 days" }]}
             value={range}
@@ -277,12 +276,12 @@ export function VoicePanel({ initial, brandId, canEditSettings }: { initial: Voi
             type="button"
             onClick={() => load(range)}
             disabled={loading}
-            className="flex items-center gap-1.5 rounded-full border border-ink-700 bg-ink-850 px-3 py-1.5 text-[12px] text-mist-200 transition-colors hover:border-ink-600"
+            className="flex items-center gap-1.5 rounded-lg border border-ink-700 bg-ink-850 px-3 py-1.5 text-[13px] text-mist-200 transition-colors hover:border-ink-600"
           >
             {loading ? <Loader2 size={13} className="animate-spin" /> : <RefreshCw size={13} />} Refresh
           </button>
           {canEditSettings && (
-            <a href={`/voice/settings?brand=${encodeURIComponent(brandId)}`} className="flex items-center gap-1.5 rounded-full border border-brand-500/40 bg-brand-500/15 px-3 py-1.5 text-[12px] font-medium text-brand-300 hover:bg-brand-500/25">
+            <a href={`/voice/settings?brand=${encodeURIComponent(brandId)}`} className="flex items-center gap-1.5 rounded-lg border border-brand-500/40 bg-brand-500/15 px-3 py-1.5 text-[13px] font-medium text-brand-300 hover:bg-brand-500/25">
               <Settings2 size={13} /> Agent settings
             </a>
           )}
@@ -312,16 +311,16 @@ export function VoicePanel({ initial, brandId, canEditSettings }: { initial: Voi
       <Card>
         <SectionTitle title="Calls" hint={`Last ${data.days} days · newest first`} />
         {data.calls.length === 0 ? (
-          <p className="py-10 text-center text-[12.5px] text-mist-400">
+          <p className="py-10 text-center text-[14px] text-mist-400">
             {data.connected
               ? "No calls in this period yet. They appear here as soon as the agent finishes one."
               : "The voice agent is not connected yet. An administrator can finish setup from the diagnostics below."}
           </p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[680px] text-[12px]">
+            <table className="w-full min-w-[680px] text-[13px]">
               <thead>
-                <tr className="border-b border-ink-800 text-left text-[10px] uppercase tracking-wider text-mist-400">
+                <tr className="border-b border-ink-800 text-left text-[12px]  text-mist-400">
                   <th className="py-2.5 font-medium">When</th>
                   <th className="py-2.5 font-medium">Caller</th>
                   <th className="py-2.5 text-right font-medium">Duration</th>
@@ -344,7 +343,7 @@ export function VoicePanel({ initial, brandId, canEditSettings }: { initial: Voi
                         <div>
                           <span className="font-medium text-mist-100">{callerLabel(c)}</span>
                           {(c.leadName || c.customerName) && c.callerPhone && (
-                            <span className="tnum block text-[11px] text-mist-400">{c.callerPhone}</span>
+                            <span className="tnum block text-[12px] text-mist-400">{c.callerPhone}</span>
                           )}
                         </div>
                       </div>

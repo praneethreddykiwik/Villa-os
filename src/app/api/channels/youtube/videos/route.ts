@@ -72,7 +72,7 @@ export async function GET(req: Request) {
   if (!fresh && recent && Date.now() - recent.at < SNAPSHOT_MIN_MS) {
     return NextResponse.json(
       { ok: true, handle: conn.handle, fresh: false, retryAfter, ...recent.snapshot },
-      { headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" } },
+      { headers: { "Cache-Control": "private, max-age=60" } },
     );
   }
 
@@ -93,6 +93,6 @@ export async function GET(req: Request) {
 
   return NextResponse.json(
     { ok: true, handle: conn.handle, fresh, retryAfter, ...result.snapshot },
-    { headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" } },
+    { headers: { "Cache-Control": "private, max-age=60" } },
   );
 }

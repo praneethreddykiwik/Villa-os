@@ -98,10 +98,10 @@ describe("unmeasured impressions are not reported as zero", () => {
 
 describe("failures tell the reader what to do about them", () => {
   const cases: Array<[number, RegExp]> = [
-    [401, /expired or been revoked/i],
-    [403, /r_organization_social/],
-    [426, /retired API version/i],
-    [429, /rate-limiting/i],
+    [401, /needs to be connected again/i],
+    [403, /someone who manages the page/i],
+    [426, /Ask your administrator to update/i],
+    [429, /will return on their own/i],
   ];
   for (const [status, expected] of cases) {
     test(`${status} is explained, not just numbered`, () => {
@@ -111,9 +111,10 @@ describe("failures tell the reader what to do about them", () => {
     });
   }
 
-  test("the generic branch still carries the status and some of the body", () => {
+  test("the status and body go to the server log, never to the screen", () => {
     const block = ROUTE.slice(ROUTE.indexOf("function describeFailure"), ROUTE.indexOf("export async function GET"));
-    assert.match(block, /LinkedIn returned \$\{status\}/);
+    assert.match(block, /console\.warn\([^\n]*\$\{status\}[^\n]*body\.slice/);
+    assert.doesNotMatch(block, /error: `/);
   });
 });
 
@@ -166,6 +167,6 @@ describe("the page does not offer an authorisation flow it cannot run", () => {
   test("the token route is still offered when OAuth is not available", () => {
     // The fallback must never be hidden behind the same condition — it is the
     // only path that works on a deployment without an application registered.
-    assert.match(STUDIO, /Enter Access Token/);
+    assert.match(STUDIO, /enter the page details/);
   });
 });

@@ -1,5 +1,6 @@
 "use client";
 
+import { fullStamp } from "@/lib/when";
 import { useState } from "react";
 import { Clock, Loader2, Phone, RotateCcw, Save } from "lucide-react";
 import type { VillaSettings } from "@/lib/villa/settings";
@@ -88,7 +89,7 @@ export function VillaSettingsForm({
 
   const number = (key: keyof VillaSettings, bound: Bound, hint: string) => (
     <label className="block">
-      <span className="text-[11px] uppercase tracking-wide text-[var(--color-faint)]">{bound.label}</span>
+      <span className="text-[12px]  text-[var(--color-faint)]">{bound.label}</span>
       <input
         type="number"
         min={bound.min}
@@ -97,29 +98,29 @@ export function VillaSettingsForm({
         disabled={!canEdit}
         value={String(form[key] as number)}
         onChange={(e) => set(key, Number(e.target.value) as VillaSettings[typeof key])}
-        className="mt-1 w-full rounded-lg border border-ink-700 bg-ink-900 px-3 py-2 text-[13px] text-mist-100 disabled:opacity-60"
+        className="mt-1 w-full rounded-lg border border-ink-700 bg-ink-900 px-3 py-2 text-[14px] text-mist-100 disabled:opacity-60"
       />
-      <span className="mt-1 block text-[11px] text-mist-400">{hint}</span>
+      <span className="mt-1 block text-[12px] text-mist-400">{hint}</span>
     </label>
   );
 
   return (
     <div className="space-y-6">
       <section>
-        <h3 className="flex items-center gap-2 text-[13px] font-medium text-mist-100">
+        <h3 className="flex items-center gap-2 text-[14px] font-medium text-mist-100">
           <Clock size={14} aria-hidden /> When calls may go out
         </h3>
-        <p className="mt-1 text-[11.5px] text-mist-400">
+        <p className="mt-1 text-[13px] text-mist-400">
           Nobody is dialled outside this window. Anything queued outside it waits rather than being dropped.
         </p>
         <div className="mt-3 grid gap-3 sm:grid-cols-3">
           <label className="block">
-            <span className="text-[11px] uppercase tracking-wide text-[var(--color-faint)]">First call</span>
+            <span className="text-[12px]  text-[var(--color-faint)]">First call</span>
             <select
               disabled={!canEdit}
               value={form.callingStartHour}
               onChange={(e) => set("callingStartHour", Number(e.target.value))}
-              className="mt-1 w-full rounded-lg border border-ink-700 bg-ink-900 px-3 py-2 text-[13px] text-mist-100 disabled:opacity-60"
+              className="mt-1 w-full rounded-lg border border-ink-700 bg-ink-900 px-3 py-2 text-[14px] text-mist-100 disabled:opacity-60"
             >
               {HOURS.slice(0, 24).map((h) => (
                 <option key={h} value={h}>{hourLabel(h)}</option>
@@ -127,12 +128,12 @@ export function VillaSettingsForm({
             </select>
           </label>
           <label className="block">
-            <span className="text-[11px] uppercase tracking-wide text-[var(--color-faint)]">Last call</span>
+            <span className="text-[12px]  text-[var(--color-faint)]">Last call</span>
             <select
               disabled={!canEdit}
               value={form.callingEndHour}
               onChange={(e) => set("callingEndHour", Number(e.target.value))}
-              className="mt-1 w-full rounded-lg border border-ink-700 bg-ink-900 px-3 py-2 text-[13px] text-mist-100 disabled:opacity-60"
+              className="mt-1 w-full rounded-lg border border-ink-700 bg-ink-900 px-3 py-2 text-[14px] text-mist-100 disabled:opacity-60"
             >
               {HOURS.slice(1).map((h) => (
                 <option key={h} value={h}>{hourLabel(h)}</option>
@@ -140,12 +141,12 @@ export function VillaSettingsForm({
             </select>
           </label>
           <label className="block">
-            <span className="text-[11px] uppercase tracking-wide text-[var(--color-faint)]">Time zone</span>
+            <span className="text-[12px]  text-[var(--color-faint)]">Time zone</span>
             <select
               disabled={!canEdit}
               value={form.callingTimeZone}
               onChange={(e) => set("callingTimeZone", e.target.value)}
-              className="mt-1 w-full rounded-lg border border-ink-700 bg-ink-900 px-3 py-2 text-[13px] text-mist-100 disabled:opacity-60"
+              className="mt-1 w-full rounded-lg border border-ink-700 bg-ink-900 px-3 py-2 text-[14px] text-mist-100 disabled:opacity-60"
             >
               {[...new Set([form.callingTimeZone, ...ZONES])].map((z) => (
                 <option key={z} value={z}>{z}</option>
@@ -154,18 +155,18 @@ export function VillaSettingsForm({
           </label>
         </div>
         {windowInvalid ? (
-          <p className="mt-2 text-[12px] text-amber-400">
+          <p className="mt-2 text-[13px] text-warn-400">
             The last call has to be later than the first, or nothing is ever dialled.
           </p>
         ) : (
-          <p className="mt-2 text-[12px] text-mist-400">
+          <p className="mt-2 text-[13px] text-mist-400">
             Calls run {hourLabel(form.callingStartHour)} to {hourLabel(form.callingEndHour)}, {form.callingTimeZone}.
           </p>
         )}
       </section>
 
       <section>
-        <h3 className="flex items-center gap-2 text-[13px] font-medium text-mist-100">
+        <h3 className="flex items-center gap-2 text-[14px] font-medium text-mist-100">
           <Phone size={14} aria-hidden /> How the queue dials
         </h3>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -192,8 +193,8 @@ export function VillaSettingsForm({
         </div>
       </section>
 
-      {error && <p className="text-[12px] text-red-400">{error}</p>}
-      {notice && <p className="text-[12px] text-emerald-400">{notice}</p>}
+      {error && <p className="text-[13px] text-bad-400">{error}</p>}
+      {notice && <p className="text-[13px] text-good-400">{notice}</p>}
 
       {canEdit ? (
         <div className="flex flex-wrap items-center justify-end gap-2">
@@ -219,14 +220,14 @@ export function VillaSettingsForm({
           </button>
         </div>
       ) : (
-        <p className="text-[11.5px] text-mist-400">
+        <p className="text-[13px] text-mist-400">
           These are set by whoever administers this workspace. Ask them if the calling window needs to change.
         </p>
       )}
 
       {saved.updatedAt && (
-        <p className="text-[11px] text-[var(--color-faint)]">
-          Last changed {new Date(saved.updatedAt).toLocaleString()}
+        <p className="text-[12px] text-[var(--color-faint)]">
+          Last changed {fullStamp(saved.updatedAt)}
           {saved.updatedBy ? ` by ${saved.updatedBy}` : ""}.
         </p>
       )}

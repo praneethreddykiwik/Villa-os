@@ -24,7 +24,7 @@ export function VillaTabs() {
   return (
     <nav
       aria-label="Settings sections"
-      className="flex flex-wrap gap-1 border-b border-ink-800 px-4 pt-3 sm:px-6 lg:px-7"
+      className="phone-top flex gap-1 overflow-x-auto border-b border-ink-800 pl-16 pr-4 pt-3 lg:px-7"
     >
       {TABS.map((t) => {
         // Exact match only: "/settings" is a prefix of every other tab, so a
@@ -36,7 +36,7 @@ export function VillaTabs() {
             href={t.href}
             aria-current={active ? "page" : undefined}
             className={
-              "rounded-t-lg border-b-2 px-3 py-2 text-[12.5px] transition-colors " +
+              "shrink-0 rounded-t-lg border-b-2 px-3 py-2 text-[14px] transition-colors " +
               (active
                 ? "border-[var(--color-gold-300)] text-mist-100"
                 : "border-transparent text-mist-400 hover:bg-ink-900 hover:text-mist-100")

@@ -130,7 +130,7 @@ export default function ReplyBox({
             24h window · {label}
           </span>
         ) : (
-          <span className="text-[11px] text-[var(--color-faint)]">
+          <span className="text-[12px] text-[var(--color-faint)]">
             No sending window on this connection — you can reply at any time.
           </span>
         )}
@@ -212,7 +212,7 @@ export default function ReplyBox({
           <div className="mt-2.5 flex flex-wrap items-center justify-between gap-3">
             <p className="text-xs text-[var(--color-muted)]">
               Sending sets{" "}
-              <code className="rounded bg-[var(--color-raised)] px-1.5 py-0.5 text-[11px] text-[var(--color-gold-100)]">
+              <code className="rounded bg-[var(--color-raised)] px-1.5 py-0.5 text-[12px] text-[var(--color-gold-100)]">
                 ai_paused
               </code>{" "}
               so the agent stops replying on this thread.
@@ -292,7 +292,7 @@ export default function ReplyBox({
               autoComplete="off"
             />
             <span className="mt-1.5 block text-xs text-[var(--color-muted)]">
-              Separate with <code className="rounded bg-[var(--color-raised)] px-1 py-0.5 text-[11px]">|</code>.
+              Separate with <code className="rounded bg-[var(--color-raised)] px-1 py-0.5 text-[12px]">|</code>.
               They fill {"{{1}}"}, {"{{2}}"} … in the approved body, in order.
             </span>
           </label>

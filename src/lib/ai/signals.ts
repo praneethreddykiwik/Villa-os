@@ -1,3 +1,4 @@
+import { weekHour } from "../when";
 import { adTotals, inRange, lastNDays, previousRange, type Range } from "../metrics/aggregate";
 import { mean, robustZ, trendSlopePct, wilsonLower } from "../metrics/stats";
 import type { AdStat, Database, RankGridCell, Suggestion, SuggestionSeverity } from "../types";
@@ -35,7 +36,7 @@ function make(
 }
 
 function money(n: number): string {
-  return `${n < 0 ? "-" : ""}$${Math.abs(Math.round(n)).toLocaleString()}`;
+  return `${n < 0 ? "-" : ""}₹${Math.abs(Math.round(n)).toLocaleString("en-IN")}`;
 }
 
 /* ------------------------------------------------------------------------- */
@@ -100,7 +101,7 @@ export function creativeFatigue(db: Database, brandId: string, range: Range): Su
           `across ${sorted.length} days. CPM has drifted ${cpmDrift >= 0 ? "+" : ""}${cpmDrift.toFixed(0)}% between the first ` +
           `and second half of the window — the same people are seeing this creative and no longer clicking. ` +
           `At ${money(dailySpend)}/day, continuing without a refresh wastes roughly ${money(wasted)} over the next 30 days.`,
-        projectedImpact: { metric: "Wasted spend avoided", value: Math.round(wasted), unit: "$/30d" },
+        projectedImpact: { metric: "Wasted spend avoided", value: Math.round(wasted), unit: "₹/30d" },
         action: {
           type: "generate_variants",
           label: "Generate 3 fresh hooks from the winning frame",
@@ -164,7 +165,7 @@ export function budgetReallocation(db: Database, brandId: string, range: Range):
           `${worst.t.roas.toFixed(2)}x on ${money(worst.t.spend)} (CPA ${money(worst.t.cpa)}). ` +
           `Shifting 30% of the weaker budget — not more, so neither ad set re-enters the learning phase — ` +
           `is worth about ${money(gain)} of extra revenue over 30 days at current rates.`,
-        projectedImpact: { metric: "Incremental revenue", value: Math.round(gain), unit: "$/30d" },
+        projectedImpact: { metric: "Incremental revenue", value: Math.round(gain), unit: "₹/30d" },
         action: {
           type: "shift_budget",
           label: `Shift ${money(move)}/day`,
@@ -229,7 +230,7 @@ export function boostOrganic(db: Database, brandId: string): Suggestion[] {
           `This post is running at ${p.metrics!.engagementRate.toFixed(1)}% engagement — ${lift.toFixed(1)}x your ` +
           `${baseline.toFixed(1)}% account average, a ${z.toFixed(1)}σ outlier against your own last ${history.length} posts. ` +
           `It also held ${(p.metrics!.retention3s * 100).toFixed(0)}% of viewers past 3 seconds, so it survives being served cold. ` +
-          `At your blended ${money(blendedCpm)} CPM, $150 buys roughly ${estReach.toLocaleString()} extra impressions ` +
+          `At your blended ${money(blendedCpm)} CPM, $150 buys roughly ${estReach.toLocaleString("en-IN")} extra impressions ` +
           `on creative the audience has already voted for.`,
         projectedImpact: { metric: "Incremental reach", value: estReach, unit: "people" },
         action: { type: "boost_post", label: "Boost for $150 over 5 days", params: { postId: p.id, budget: 150, days: 5 } },
@@ -251,8 +252,8 @@ export function postingTime(db: Database, brandId: string): Suggestion[] {
 
   const cells = new Map<string, { er: number[]; count: number }>();
   for (const p of posts) {
-    const d = new Date(p.publishedAt!);
-    const key = `${d.getDay()}-${d.getHours()}`;
+    const at = weekHour(p.publishedAt!);
+    const key = `${at.day}-${at.hour}`;
     const c = cells.get(key) ?? { er: [], count: 0 };
     c.er.push(p.metrics!.engagementRate);
     c.count += 1;
@@ -324,10 +325,10 @@ export function formatMix(db: Database, brandId: string): Suggestion[] {
       severity: "opportunity",
       title: `${best.format} reaches ${(best.reach / Math.max(1, worst.reach)).toFixed(1)}x further than ${worst.format}`,
       rationale:
-        `Your ${best.format} posts average ${Math.round(best.reach).toLocaleString()} reach and ${best.er.toFixed(1)}% engagement ` +
-        `across ${best.n} posts, while ${worst.format} averages ${Math.round(worst.reach).toLocaleString()}. ` +
+        `Your ${best.format} posts average ${Math.round(best.reach).toLocaleString("en-IN")} reach and ${best.er.toFixed(1)}% engagement ` +
+        `across ${best.n} posts, while ${worst.format} averages ${Math.round(worst.reach).toLocaleString("en-IN")}. ` +
         `${best.format} is only ${share.toFixed(0)}% of what you publish. Rebalancing four posts a month from ` +
-        `${worst.format} to ${best.format} is worth roughly ${gain.toLocaleString()} extra impressions with no extra ad spend.`,
+        `${worst.format} to ${best.format} is worth roughly ${gain.toLocaleString("en-IN")} extra impressions with no extra ad spend.`,
       projectedImpact: { metric: "Monthly reach", value: gain, unit: "people" },
       action: { type: "change_format", label: `Plan 4 more ${best.format}s`, params: { format: best.format } },
       confidence: 0.7,
@@ -374,7 +375,7 @@ export function hookQuality(db: Database, brandId: string): Suggestion[] {
       title: `${weak.length} of ${videos.length} reels lose the viewer in 3 seconds`,
       rationale:
         `Average 3-second retention is ${(avg * 100).toFixed(0)}%. The ${weak.length} weakest reels sit below 45%, and they reach ` +
-        `${Math.round(weakReach).toLocaleString()} people on average — versus ${Math.round(strongReach).toLocaleString()} for reels that ` +
+        `${Math.round(weakReach).toLocaleString("en-IN")} people on average — versus ${Math.round(strongReach).toLocaleString("en-IN")} for reels that ` +
         `hold 65%+. That is a ${(strongReach / weakReach).toFixed(1)}x distribution difference decided in the first three seconds. ` +
         `This reads retention, not the footage — so watch the first three seconds of your strongest reels against the weakest, ` +
         `rewrite those openers, and judge the change on 3-second retention rather than on likes.`,
@@ -423,7 +424,7 @@ export function anomalies(db: Database, brandId: string): Suggestion[] {
             ? `${label} dropped ${Math.abs(((last - expected) / expected) * 100).toFixed(0)}% yesterday`
             : `${label} spiked ${(((last - expected) / expected) * 100).toFixed(0)}% yesterday`,
         rationale:
-          `${label} came in at ${Math.round(last).toLocaleString()} against a 30-day median of ${Math.round(expected).toLocaleString()} ` +
+          `${label} came in at ${Math.round(last).toLocaleString("en-IN")} against a 30-day median of ${Math.round(expected).toLocaleString("en-IN")} ` +
           `(${z.toFixed(1)}σ using median absolute deviation, so a single earlier spike is not skewing this). ` +
           (z < 0
             ? `Check in order: a connection token expired, a post failed to publish, or an ad set exhausted its budget.`
@@ -464,11 +465,11 @@ export function pacing(db: Database, brandId: string): Suggestion[] {
         rationale:
           `Planned budget is ${money(planned)} over ${Math.round(totalDays)} days. After ${Math.round(elapsedDays)} days you have spent ` +
           `${money(c.lifetimeSpend)} — ${money(actualDaily)}/day against a ${money(c.dailyBudget)}/day plan — which projects to ` +
-          `${money(projected)} by ${new Date(c.endDate).toLocaleDateString()}. ` +
+          `${money(projected)} by ${new Date(c.endDate).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" })}. ` +
           (drift > 0
             ? `Lower the daily cap now; catching this late means an abrupt stop that kills delivery at the end of the flight.`
             : `Raise the cap or widen targeting: unspent budget at the end of a flight is reach you paid for and never received.`),
-        projectedImpact: { metric: "Budget variance", value: Math.round(Math.abs(projected - planned)), unit: "$" },
+        projectedImpact: { metric: "Budget variance", value: Math.round(Math.abs(projected - planned)), unit: "₹" },
         action: {
           type: drift > 0 ? "lower_budget" : "raise_budget",
           label: `Set daily cap to ${money(planned / totalDays)}`,
@@ -665,7 +666,7 @@ export function competitorGap(db: Database, brandId: string, range: Range): Sugg
         title: `Competitors publish ${(theirPerWeek / Math.max(0.1, myPerWeek)).toFixed(1)}x more often`,
         rationale:
           `You are averaging ${myPerWeek.toFixed(1)} posts/week across all channels; the ${comps.length} tracked competitors average ` +
-          `${theirPerWeek.toFixed(1)}. ${fastest.name} added ${fastest.followerDelta30d.toLocaleString()} followers in 30 days at ` +
+          `${theirPerWeek.toFixed(1)}. ${fastest.name} added ${fastest.followerDelta30d.toLocaleString("en-IN")} followers in 30 days at ` +
           `${fastest.postsPerWeek}/week, mostly ${fastest.topFormat}s. Cadence is the cheapest variable here — it needs no budget, ` +
           `only a queue that does not run dry.`,
         projectedImpact: { metric: "Posts/week gap", value: Math.round(theirPerWeek - myPerWeek), unit: "posts" },

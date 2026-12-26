@@ -48,7 +48,7 @@ export function VisitRequestsBell() {
     >
       <Bell size={15} strokeWidth={1.75} aria-hidden />
       {waiting && (
-        <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-[var(--color-gold-300)] px-1 text-[10px] font-bold text-ink-950">
+        <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-[var(--color-gold-300)] px-1 text-[12px] font-bold text-ink-950">
           {count > 9 ? "9+" : count}
         </span>
       )}

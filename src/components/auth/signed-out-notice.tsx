@@ -22,7 +22,7 @@ export function SignedOutNotice({
       <h1 className="text-[22px] font-semibold leading-tight tracking-tight text-mist-100">
         {reason === "disabled" ? "This account is switched off" : "You are not on this workspace yet"}
       </h1>
-      <p className="mt-2 text-[13px] leading-relaxed text-mist-400">
+      <p className="mt-2 text-[14px] leading-relaxed text-mist-400">
         {reason === "disabled" ? (
           <>
             <span className="text-mist-200">{email}</span> signed in correctly, but an administrator
@@ -36,14 +36,14 @@ export function SignedOutNotice({
           </>
         )}
       </p>
-      <p className="mt-3 text-[13px] leading-relaxed text-mist-400">
+      <p className="mt-3 text-[14px] leading-relaxed text-mist-400">
         Ask an administrator to open{" "}
         <span className="text-mist-200">Control centre → People &amp; access</span> and add you.
       </p>
       <form action={signOut}>
         <button
           type="submit"
-          className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl border border-ink-700 bg-ink-850 px-3 py-2.5 text-[13px] font-medium text-mist-100 transition-colors hover:border-ink-600 hover:bg-ink-800"
+          className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl border border-ink-700 bg-ink-850 px-3 py-2.5 text-[14px] font-medium text-mist-100 transition-colors hover:border-ink-600 hover:bg-ink-800"
         >
           <LogOut size={14} />
           Sign out and try another account

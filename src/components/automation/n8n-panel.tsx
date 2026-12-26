@@ -1,5 +1,7 @@
 "use client";
 
+import { fullStamp } from "@/lib/when";
+import { plainError } from "@/lib/plain-error";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -60,9 +62,9 @@ interface Delivery {
 }
 
 const INPUT =
-  "w-full rounded-lg border border-ink-700 bg-ink-850 px-2.5 py-2 text-[12.5px] text-mist-100 outline-none placeholder:text-mist-500 focus:border-brand-500";
+  "w-full rounded-lg border border-ink-700 bg-ink-850 px-2.5 py-2 text-[14px] text-mist-100 outline-none placeholder:text-mist-500 focus:border-brand-500";
 const BUTTON =
-  "flex items-center gap-1.5 rounded-lg border border-ink-700 px-2.5 py-1.5 text-[12px] text-mist-200 hover:border-ink-600 disabled:opacity-50";
+  "flex items-center gap-1.5 rounded-lg border border-ink-700 px-2.5 py-1.5 text-[13px] text-mist-200 hover:border-ink-600 disabled:opacity-50";
 
 function host(url: string): string {
   try {
@@ -73,7 +75,7 @@ function host(url: string): string {
 }
 
 function when(iso?: string): string {
-  return iso ? new Date(iso).toLocaleString() : "never";
+  return iso ? fullStamp(iso) : "never";
 }
 
 /**
@@ -90,14 +92,14 @@ function Field({ label, hint, required, children }: {
   children: React.ReactNode;
 }) {
   return (
-    <div>
-      <div className="mb-1 flex items-baseline gap-1.5">
-        <span className="text-[11.5px] font-medium text-mist-200">{label}</span>
-        {required && <span className="text-[10px] uppercase tracking-wider text-bad-400">required</span>}
-      </div>
-      {hint && <p className="mb-1.5 text-[10.5px] leading-relaxed text-mist-400">{hint}</p>}
+    <label className="block">
+      <span className="mb-1 flex items-baseline gap-1.5">
+        <span className="text-[13px] font-medium text-mist-200">{label}</span>
+        {required && <span className="text-[12px]  text-bad-400">required</span>}
+      </span>
+      {hint && <span className="mb-1.5 block text-[12px] leading-relaxed text-mist-400">{hint}</span>}
       {children}
-    </div>
+    </label>
   );
 }
 
@@ -274,32 +276,32 @@ function ConnectionHalf({
         <div className="rounded-xl border border-ink-700 p-3.5">
           <div className="mb-2 flex items-center gap-2">
             <ArrowDownToLine size={14} className="text-mist-400" />
-            <span className="text-[12.5px] font-medium text-mist-100">Automation → Glentree</span>
+            <span className="text-[14px] font-medium text-mist-100">Automation → PROPREAL 360</span>
             <Badge tone={inboundSecretConfigured ? "good" : "bad"}>
               {inboundSecretConfigured ? "secret set" : "secret not set"}
             </Badge>
           </div>
-          <p className="mb-2.5 text-[11px] leading-relaxed text-mist-400">
+          <p className="mb-2.5 text-[12px] leading-relaxed text-mist-400">
             Point an HTTP Request node at this URL to create a lead, book a site visit or queue a
             message. Authenticate it with the header below — the value lives in the server environment
             and is never displayed here.
           </p>
-          <dl className="space-y-1.5 text-[11px]">
+          <dl className="space-y-1.5 text-[12px]">
             <div>
               <dt className="text-mist-400">URL</dt>
-              <dd className="mt-0.5 break-all rounded-lg bg-ink-850 px-2 py-1.5 font-mono text-[11px] text-mist-200">
+              <dd className="mt-0.5 break-all rounded-lg bg-ink-850 px-2 py-1.5 font-mono text-[12px] text-mist-200">
                 POST {inboundUrl}
               </dd>
             </div>
             <div>
               <dt className="text-mist-400">Header</dt>
-              <dd className="mt-0.5 rounded-lg bg-ink-850 px-2 py-1.5 font-mono text-[11px] text-mist-200">
+              <dd className="mt-0.5 rounded-lg bg-ink-850 px-2 py-1.5 font-mono text-[12px] text-mist-200">
                 {INBOUND_SECRET_HEADER}: &lt;inbound webhook secret&gt;
               </dd>
             </div>
           </dl>
           {!inboundSecretConfigured && (
-            <p className="mt-2 rounded-lg bg-bad-500/10 px-2 py-1.5 text-[11px] text-bad-400">
+            <p className="mt-2 rounded-lg bg-bad-500/10 px-2 py-1.5 text-[12px] text-bad-400">
               The inbound webhook secret is not set, so this endpoint refuses every request rather
               than accepting unauthenticated writes. Ask an administrator to configure it.
             </p>
@@ -310,11 +312,11 @@ function ConnectionHalf({
         <div className="rounded-xl border border-ink-700 p-3.5">
           <div className="mb-2 flex items-center gap-2">
             <ArrowUpFromLine size={14} className="text-mist-400" />
-            <span className="text-[12.5px] font-medium text-mist-100">Glentree → Automation</span>
+            <span className="text-[14px] font-medium text-mist-100">PROPREAL 360 → Automation</span>
           </div>
 
           {denied ? (
-            <p className="rounded-lg bg-ink-850 px-2.5 py-2 text-[11.5px] text-mist-400">{denied}</p>
+            <p className="rounded-lg bg-ink-850 px-2.5 py-2 text-[13px] text-mist-400">{denied}</p>
           ) : (
             <form onSubmit={register} className="space-y-2.5">
               <input
@@ -337,7 +339,7 @@ function ConnectionHalf({
                     type="button"
                     onClick={() => toggleEvent(name)}
                     className={clsx(
-                      "rounded-lg border px-2 py-1 text-[10.5px]",
+                      "rounded-lg border px-2 py-1 text-[12px]",
                       chosen.includes(name)
                         ? "border-brand-500 bg-brand-500/12 text-mist-100"
                         : "border-ink-700 text-mist-400 hover:border-ink-600",
@@ -347,7 +349,7 @@ function ConnectionHalf({
                   </button>
                 ))}
               </div>
-              <p className="text-[10.5px] leading-relaxed text-mist-400">
+              <p className="text-[12px] leading-relaxed text-mist-400">
                 Deliveries are signed HMAC-SHA256 over the raw body and sent as{" "}
                 <code className="rounded bg-ink-800 px-1">x-glentree-signature</code>. The secret is stored
                 write-only — nothing can read it back, so keep your copy.
@@ -361,17 +363,17 @@ function ConnectionHalf({
         </div>
       </div>
 
-      {error && <p className="mt-3 rounded-lg bg-bad-500/10 px-3 py-2 text-[12px] text-bad-400">{error}</p>}
-      {note && <p className="mt-3 rounded-lg bg-good-500/10 px-3 py-2 text-[12px] text-good-400">{note}</p>}
+      {error && <p className="mt-3 rounded-lg bg-bad-500/10 px-3 py-2 text-[13px] text-bad-400">{error}</p>}
+      {note && <p className="mt-3 rounded-lg bg-good-500/10 px-3 py-2 text-[13px] text-good-400">{note}</p>}
 
       {!denied && (
         <>
           <div className="mt-5">
             <SectionTitle title="Registered workflows" />
             {loading ? (
-              <p className="py-6 text-center text-[12px] text-mist-400">Loading…</p>
+              <p className="py-6 text-center text-[13px] text-mist-400">Loading…</p>
             ) : !subscribers.length ? (
-              <p className="py-6 text-center text-[12px] text-mist-400">
+              <p className="py-6 text-center text-[13px] text-mist-400">
                 No workflow is registered, so no event leaves this system yet.
               </p>
             ) : (
@@ -380,7 +382,7 @@ function ConnectionHalf({
                   <div key={s.id} className="flex flex-wrap items-center gap-2.5 rounded-xl border border-ink-700 p-3">
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
-                        <span className="truncate text-[12.5px] text-mist-100">{host(s.url)}</span>
+                        <span className="truncate text-[14px] text-mist-100">{host(s.url)}</span>
                         <Badge tone={s.consecutiveFailures > 0 ? "bad" : s.lastSuccessAt ? "good" : "neutral"}>
                           {s.consecutiveFailures > 0
                             ? `${s.consecutiveFailures} failing`
@@ -391,12 +393,12 @@ function ConnectionHalf({
                       </div>
                       <div className="mt-0.5 flex flex-wrap gap-1">
                         {s.events.map((e) => (
-                          <span key={e} className="rounded bg-ink-800 px-1.5 py-0.5 text-[9.5px] text-mist-400">
+                          <span key={e} className="rounded bg-ink-800 px-1.5 py-0.5 text-[11px] text-mist-400">
                             {e === "*" ? "every event" : e}
                           </span>
                         ))}
                       </div>
-                      <div className="mt-0.5 text-[10.5px] text-mist-400">
+                      <div className="mt-0.5 text-[12px] text-mist-400">
                         Added {when(s.createdAt)} by {s.createdBy} · last success {when(s.lastSuccessAt)}
                       </div>
                     </div>
@@ -407,7 +409,7 @@ function ConnectionHalf({
                     <button
                       onClick={() => remove(s.id)}
                       disabled={busy === s.id}
-                      className="flex items-center gap-1.5 rounded-lg border border-ink-700 px-2.5 py-1.5 text-[12px] text-mist-400 hover:border-bad-500/50 hover:text-bad-400 disabled:opacity-50"
+                      className="flex items-center gap-1.5 rounded-lg border border-ink-700 px-2.5 py-1.5 text-[13px] text-mist-400 hover:border-bad-500/50 hover:text-bad-400 disabled:opacity-50"
                     >
                       <Trash2 size={13} /> Remove
                     </button>
@@ -415,7 +417,7 @@ function ConnectionHalf({
                 ))}
               </div>
             )}
-            <p className="mt-2 text-[10.5px] leading-relaxed text-mist-400">
+            <p className="mt-2 text-[12px] leading-relaxed text-mist-400">
               A test event carries <code className="rounded bg-ink-800 px-1">{`{ "test": true }`}</code> as
               its data and nothing else — no invented booking — and is signed and retried exactly like a
               real one. Branch on that flag in your workflow.
@@ -425,14 +427,14 @@ function ConnectionHalf({
           <div className="mt-5">
             <SectionTitle title="Recent deliveries" hint="What was actually sent, and what came back" />
             {!deliveries.length ? (
-              <p className="py-6 text-center text-[12px] text-mist-400">
+              <p className="py-6 text-center text-[13px] text-mist-400">
                 Nothing has been delivered yet.
               </p>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[620px] text-[11.5px]">
+                <table className="w-full min-w-[620px] text-[13px]">
                   <thead>
-                    <tr className="border-b border-ink-800 text-left text-[10px] uppercase tracking-wider text-mist-400">
+                    <tr className="border-b border-ink-800 text-left text-[12px]  text-mist-400">
                       <th className="py-1.5 font-medium">When</th>
                       <th className="py-1.5 font-medium">Event</th>
                       <th className="py-1.5 font-medium">Endpoint</th>
@@ -451,8 +453,8 @@ function ConnectionHalf({
                           <Badge tone={d.ok ? "good" : "bad"}>{d.status ?? (d.ok ? "ok" : "no reply")}</Badge>
                         </td>
                         <td className="tnum py-1.5 text-right text-mist-300">{d.attempts}</td>
-                        <td className="max-w-[240px] truncate py-1.5 text-bad-400" title={d.error}>
-                          {d.error ?? ""}
+                        <td className="max-w-[240px] truncate py-1.5 text-bad-400" >
+                          {d.error ? plainError(d.error, "The other system", "update") : ""}
                         </td>
                       </tr>
                     ))}
@@ -536,7 +538,7 @@ function VideoPostHalf({ formUrlProblem }: { formUrlProblem: string | null }) {
         setNote("Workflow URL updated successfully.");
         router.refresh();
       } else {
-        setError(data.error || "Could not save workflow URL.");
+        setError(data.error || "That address could not be saved.");
       }
     } catch {
       setError("Failed to save workflow URL.");
@@ -598,22 +600,17 @@ function VideoPostHalf({ formUrlProblem }: { formUrlProblem: string | null }) {
     <Card>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
         <div>
-          <h2 className="text-[15px] font-bold text-mist-100">Publish Video to Channels</h2>
-          <p className="text-[12px] text-mist-400 mt-0.5">
-            Dispatches video, thumbnail and metadata to your multi-channel automation workflow.
+          <h2 className="text-[16px] font-bold text-mist-100">Publish a video</h2>
+          <p className="text-[13px] text-mist-400 mt-0.5">
+            Send one video, its thumbnail and its text to every channel you pick below.
           </p>
         </div>
         <div className="flex items-center gap-2">
-          {activeUrl && (
-            <span className="text-[11px] font-mono text-mist-400 max-w-[220px] truncate" title={activeUrl}>
-              {activeUrl}
-            </span>
-          )}
           <button
             type="button"
             onClick={testConnection}
             disabled={testing}
-            className="flex items-center gap-1.5 text-[11.5px] rounded-lg border border-ink-700 bg-ink-850 px-2.5 py-1 text-mist-300 hover:text-mist-100 hover:border-ink-600 transition-colors disabled:opacity-50"
+            className="flex items-center gap-1.5 text-[13px] rounded-lg border border-ink-700 bg-ink-850 px-2.5 py-1 text-mist-300 hover:text-mist-100 hover:border-ink-600 transition-colors disabled:opacity-50"
           >
             {testing ? <Loader2 size={12} className="animate-spin" /> : <Radio size={12} />}
             Test connection
@@ -621,9 +618,9 @@ function VideoPostHalf({ formUrlProblem }: { formUrlProblem: string | null }) {
           <button
             type="button"
             onClick={() => setShowEditUrl((v) => !v)}
-            className="text-[11.5px] rounded-lg border border-ink-700 bg-ink-850 px-2.5 py-1 text-mist-300 hover:text-mist-100 hover:border-ink-600 transition-colors"
+            className="text-[13px] rounded-lg border border-ink-700 bg-ink-850 px-2.5 py-1 text-mist-300 hover:text-mist-100 hover:border-ink-600 transition-colors"
           >
-            {showEditUrl ? "Close" : "Configure Endpoint"}
+            {showEditUrl ? "Close" : "Change address"}
           </button>
         </div>
       </div>
@@ -631,7 +628,7 @@ function VideoPostHalf({ formUrlProblem }: { formUrlProblem: string | null }) {
       {probe && (
         <p
           className={clsx(
-            "mb-4 flex items-start gap-2 rounded-lg px-3 py-2 text-[12px]",
+            "mb-4 flex items-start gap-2 rounded-lg px-3 py-2 text-[13px]",
             probe.state === "active" ? "bg-good-500/10 text-good-400" : "bg-bad-500/10 text-bad-400",
           )}
         >
@@ -645,8 +642,8 @@ function VideoPostHalf({ formUrlProblem }: { formUrlProblem: string | null }) {
 
       {showEditUrl && (
         <div className="mb-4 rounded-xl border border-brand-500/30 bg-ink-900/70 p-3.5 space-y-2">
-          <p className="text-[11.5px] text-mist-300 font-medium">
-            Automation Workflow URL (Form or Webhook):
+          <p className="text-[13px] text-mist-300 font-medium">
+            Publishing form address
           </p>
           <div className="flex gap-2">
             <input
@@ -654,25 +651,25 @@ function VideoPostHalf({ formUrlProblem }: { formUrlProblem: string | null }) {
               value={editUrl}
               onChange={(e) => setEditUrl(e.target.value)}
               placeholder="https://your-workflow-host/form/..."
-              className="flex-1 rounded-xl border border-ink-700 bg-ink-950 px-3 py-1.5 text-[12px] text-mist-100 outline-none focus:border-brand-500/50 font-mono"
+              className="flex-1 rounded-xl border border-ink-700 bg-ink-950 px-3 py-1.5 text-[13px] text-mist-100 outline-none focus:border-brand-500/50 font-mono"
             />
             <button
               type="button"
               onClick={handleSaveUrl}
               disabled={savingUrl || !editUrl.trim()}
-              className="rounded-xl border border-brand-500/40 bg-brand-500/20 px-3.5 py-1.5 text-[12px] font-semibold text-brand-300 hover:bg-brand-500/30 disabled:opacity-50"
+              className="rounded-xl border border-brand-500/40 bg-brand-500/20 px-3.5 py-1.5 text-[13px] font-semibold text-brand-300 hover:bg-brand-500/30 disabled:opacity-50"
             >
-              {savingUrl ? "Saving…" : "Save URL"}
+              {savingUrl ? "Saving…" : "Save address"}
             </button>
           </div>
-          <p className="text-[10.5px] text-mist-400 leading-relaxed">
-            In your publishing workflow, open the <strong>On form submission</strong> (or Webhook) node, copy the <strong>Production URL</strong> (or Test URL), and paste it above.
+          <p className="text-[12px] text-mist-400 leading-relaxed">
+            Whoever set up your video publishing can give you this address. Paste it here.
           </p>
         </div>
       )}
 
       {formUrlProblem && !activeUrl && (
-        <p className="mb-4 flex items-start gap-2 rounded-lg bg-bad-500/10 px-3 py-2 text-[12px] text-bad-400">
+        <p className="mb-4 flex items-start gap-2 rounded-lg bg-bad-500/10 px-3 py-2 text-[13px] text-bad-400">
           <AlertTriangle size={14} className="mt-0.5 shrink-0" />
           <span>{formUrlProblem}</span>
         </p>
@@ -731,7 +728,7 @@ function VideoPostHalf({ formUrlProblem }: { formUrlProblem: string | null }) {
                 type="button"
                 onClick={() => togglePlatform(p)}
                 className={clsx(
-                  "flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[12px]",
+                  "flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[13px]",
                   platforms.includes(p)
                     ? "border-brand-500 bg-brand-500/12 text-mist-100"
                     : "border-ink-700 text-mist-300 hover:border-ink-600",
@@ -771,20 +768,20 @@ function VideoPostHalf({ formUrlProblem }: { formUrlProblem: string | null }) {
           <input name={FIELDS.telegramChatId} className={INPUT} />
         </Field>
 
-        {error && <p className="rounded-lg bg-bad-500/10 px-3 py-2 text-[12px] text-bad-400">{error}</p>}
-        {note && <p className="rounded-lg bg-good-500/10 px-3 py-2 text-[12px] text-good-400">{note}</p>}
+        {error && <p className="rounded-lg bg-bad-500/10 px-3 py-2 text-[13px] text-bad-400">{error}</p>}
+        {note && <p className="rounded-lg bg-good-500/10 px-3 py-2 text-[13px] text-good-400">{note}</p>}
 
         <div className="flex items-center gap-3">
           <button
             type="submit"
             disabled={sending}
-            className="flex items-center gap-1.5 rounded-lg bg-brand-500 px-3.5 py-2 text-[12.5px] font-medium text-[var(--a-on)] hover:bg-brand-600 disabled:opacity-50"
+            className="flex items-center gap-1.5 rounded-lg bg-brand-500 px-3.5 py-2 text-[14px] font-medium text-[var(--a-on)] hover:bg-brand-600 disabled:opacity-50"
           >
             {sending ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
             {sending ? "Sending…" : "Submit"}
           </button>
           {sending && (
-            <span className="text-[11px] text-mist-400">
+            <span className="text-[12px] text-mist-400">
               The whole file is uploaded twice — to here, then to the publishing workflow. Leave this tab open.
             </span>
           )}
@@ -818,7 +815,7 @@ function Timeline({ s }: { s: N8nSubmission }) {
     forwarded
       ? { label: "forwarded", tone: "good", detail: `accepted${s.n8nStatus ? ` (${s.n8nStatus})` : ""} · ${elapsed(s.elapsedMs)}` }
       : receivedButErrored
-        ? { label: "received, workflow error", tone: "bad", detail: `${s.n8nStatus ?? ""} · ${elapsed(s.elapsedMs)}` }
+        ? { label: "received, then failed", tone: "bad", detail: `${s.n8nStatus ?? ""} · ${elapsed(s.elapsedMs)}` }
         : s.status === "failed"
           ? { label: "not forwarded", tone: "bad", detail: elapsed(s.elapsedMs) }
           : { label: "forwarding…", tone: "warn" },
@@ -831,7 +828,7 @@ function Timeline({ s }: { s: N8nSubmission }) {
           ? { label: `${p}: awaiting result`, tone: "neutral" }
           : r.status === "published"
             ? { label: `${p}: published`, tone: "good", detail: when(r.at), href: r.externalUrl }
-            : { label: `${p}: failed`, tone: "bad", detail: r.error ?? when(r.at) },
+            : { label: `${p}: failed`, tone: "bad", detail: r.error ? plainError(r.error, p) : when(r.at) },
       );
     }
   }
@@ -842,7 +839,7 @@ function Timeline({ s }: { s: N8nSubmission }) {
           {i > 0 && <span className="text-mist-500">→</span>}
           <Badge tone={st.tone}>{st.label}</Badge>
           {st.detail && (
-            <span className="max-w-[220px] truncate text-[10.5px] text-mist-400" title={st.detail}>
+            <span className="max-w-[220px] truncate text-[12px] text-mist-400" title={st.detail}>
               {st.href ? (
                 <a href={st.href} target="_blank" rel="noreferrer" className="underline decoration-dotted hover:text-mist-200">
                   open
@@ -861,28 +858,27 @@ function Timeline({ s }: { s: N8nSubmission }) {
 function SubmissionHistory({ rows }: { rows: N8nSubmission[] }) {
   return (
     <Card>
-      <SectionTitle title="Submitted videos" hint="Every hand-off to the publishing workflow, and what it reported back" />
+      <SectionTitle title="Submitted videos" hint="Every video sent from here, and how it went" />
       {!rows.length ? (
-        <p className="py-8 text-center text-[12.5px] text-mist-400">
-          No video has been sent to the publishing workflow from here yet. Submissions made in the
-          workflow&apos;s own form are not visible to this app, so this list only shows what went through this screen.
+        <p className="py-8 text-center text-[14px] text-mist-400">
+          Nothing has been sent from here yet. Only videos sent from this screen.
         </p>
       ) : (
         <div className="space-y-2">
           {rows.map((s) => (
             <div key={s.id} className="rounded-xl border border-ink-700 p-3">
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-                <span className="max-w-[320px] truncate text-[12.5px] text-mist-100">{s.title}</span>
-                <span className="text-[10.5px] text-mist-400">{s.platforms.join(", ")}</span>
-                <span className="text-[10.5px] text-mist-400">by {s.by}</span>
-                <span className="ml-auto font-mono text-[10px] text-mist-500" title="Submission ID">{s.id}</span>
+                <span className="max-w-[320px] truncate text-[14px] text-mist-100">{s.title}</span>
+                <span className="text-[12px] text-mist-400">{s.platforms.join(", ")}</span>
+                <span className="text-[12px] text-mist-400">by {s.by}</span>
+                <span className="ml-auto font-mono text-[12px] text-mist-500" title="Submission ID">{s.id}</span>
               </div>
               <div className="mt-2">
                 <Timeline s={s} />
               </div>
               {s.error && (
-                <p className="mt-2 rounded-lg bg-bad-500/10 px-2.5 py-1.5 text-[11px] leading-relaxed text-bad-400">
-                  {s.error}
+                <p className="mt-2 rounded-lg bg-bad-500/10 px-2.5 py-1.5 text-[12px] leading-relaxed text-bad-400">
+                  {plainError(s.error, "The publishing service")}
                 </p>
               )}
             </div>

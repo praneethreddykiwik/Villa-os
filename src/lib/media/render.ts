@@ -29,12 +29,16 @@ export function aspectForFormat(format: PostFormat): keyof typeof ASPECTS {
   return "16:9";
 }
 
+let ffmpeg: boolean | undefined;
+
+/** Asked once per server: starting the program takes ~80ms and stops everything else meanwhile. */
 export function hasFfmpeg(): boolean {
+  if (ffmpeg !== undefined) return ffmpeg;
   try {
     const { status } = require("node:child_process").spawnSync("ffmpeg", ["-version"], { stdio: "ignore" });
-    return status === 0;
+    return (ffmpeg = status === 0);
   } catch {
-    return false;
+    return (ffmpeg = false);
   }
 }
 

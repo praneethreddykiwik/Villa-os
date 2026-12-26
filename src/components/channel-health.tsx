@@ -1,5 +1,6 @@
 "use client";
 
+import { dayMonthYear, stamp } from "@/lib/when";
 import { useCallback, useEffect, useState } from "react";
 import { Card, SectionTitle, Badge, Button } from "./ui";
 
@@ -56,7 +57,7 @@ function when(iso?: string): string {
   if (!iso) return "never";
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "never";
-  return d.toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  return stamp(d);
 }
 
 export function ChannelHealthPanel({
@@ -127,7 +128,7 @@ export function ChannelHealthPanel({
           title="Does each one actually work?"
           hint={
             checkedAt
-              ? `Answered by the platforms themselves, ${when(checkedAt)}`
+              ? `Checked with each network, ${when(checkedAt)}`
               : "Showing the last saved state \u2014 asking each platform now"
           }
         />
@@ -138,13 +139,13 @@ export function ChannelHealthPanel({
 
       {note && (
         <Card className="border-warn-500/30 bg-warn-500/[0.05]">
-          <div className="text-[12.5px] text-warn-400">{note}</div>
+          <div className="text-[14px] text-warn-400">{note}</div>
         </Card>
       )}
 
       {broken > 0 && (
         <Card className="border-bad-500/30 bg-bad-500/[0.04]">
-          <div className="text-[12.5px] font-medium text-bad-400">
+          <div className="text-[14px] font-medium text-bad-400">
             {broken} channel{broken === 1 ? "" : "s"} cannot be used right now. Anything scheduled for
             {broken === 1 ? " it" : " them"} will wait rather than fail.
           </div>
@@ -153,7 +154,7 @@ export function ChannelHealthPanel({
 
       {rows.length === 0 ? (
         <Card>
-          <div className="text-[12.5px] text-mist-400">
+          <div className="text-[14px] text-mist-400">
             No channels are connected yet. Use the panel above to connect one.
           </div>
         </Card>
@@ -163,23 +164,23 @@ export function ChannelHealthPanel({
             <Card key={r.channel + r.handle} className="card-hover">
               <div className="flex items-start gap-3">
                 <span
-                  className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-[13px] font-bold text-white"
+                  className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-[14px] font-bold text-white"
                   style={{ background: r.color }}
                 >
                   {r.label[0]}
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="truncate text-[13px] font-medium text-mist-100">{r.label}</span>
+                    <span className="truncate text-[14px] font-medium text-mist-100">{r.label}</span>
                     <Badge tone={TONE[r.state]}>{WORD[r.state]}</Badge>
                   </div>
-                  {r.handle && <div className="truncate text-[11px] text-mist-400">{r.handle}</div>}
+                  {r.handle && <div className="truncate text-[12px] text-mist-400">{r.handle}</div>}
                 </div>
               </div>
 
-              <p className="mt-2.5 text-[11.5px] leading-relaxed text-mist-300">{r.detail}</p>
+              <p className="mt-2.5 text-[13px] leading-relaxed text-mist-300">{r.detail}</p>
 
-              <div className="mt-2.5 space-y-0.5 border-t border-ink-800 pt-2 text-[10.5px] text-mist-400">
+              <div className="mt-2.5 space-y-0.5 border-t border-ink-800 pt-2 text-[12px] text-mist-400">
                 {r.identity && (
                   <div>
                     Confirmed id <span className="text-mist-300">{r.identity}</span>
@@ -192,7 +193,7 @@ export function ChannelHealthPanel({
                       new Date(r.tokenExpiresAt).getTime() - Date.now() < 14 * 864e5 ? "text-warn-400" : ""
                     }
                   >
-                    Access expires {new Date(r.tokenExpiresAt).toLocaleDateString()}
+                    Access expires {dayMonthYear(r.tokenExpiresAt)}
                   </div>
                 )}
               </div>
@@ -210,11 +211,11 @@ export function ChannelHealthPanel({
           {hooks.map((h) => (
             <Card key={h.path}>
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[13px] font-medium text-mist-100">{h.name}</span>
+                <span className="text-[14px] font-medium text-mist-100">{h.name}</span>
                 <Badge tone={h.configured ? "good" : "warn"}>{h.configured ? "Ready" : "Not set up"}</Badge>
               </div>
-              <p className="mt-1.5 text-[11px] text-mist-400">{h.carries}</p>
-              <p className="mt-2 break-words text-[10.5px] leading-relaxed text-mist-300">{h.detail}</p>
+              <p className="mt-1.5 text-[12px] text-mist-400">{h.carries}</p>
+              <p className="mt-2 break-words text-[12px] leading-relaxed text-mist-300">{h.detail}</p>
             </Card>
           ))}
         </div>

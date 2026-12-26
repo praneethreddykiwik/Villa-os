@@ -1,5 +1,7 @@
 "use client";
 
+import { clock as istClock, dayMonth, fullStamp } from "@/lib/when";
+import { readError } from "@/lib/plain-error";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ChevronDown, ChevronRight, ExternalLink, Eye, Film, Heart,
@@ -39,7 +41,7 @@ interface InstagramStudioResponse {
 const POLL_MS = 30_000; // 30s live polling
 
 function clock(d: Date): string {
-  return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  return istClock(d, true);
 }
 
 function relative(iso: string): string {
@@ -49,7 +51,7 @@ function relative(iso: string): string {
   if (s < 60) return "just now";
   if (s < 3600) return `${Math.floor(s / 60)}m ago`;
   if (s < 86400) return `${Math.floor(s / 3600)}h ago`;
-  return new Date(t).toLocaleDateString("en", { month: "short", day: "numeric" });
+  return dayMonth(t);
 }
 
 export function InstagramStudio({ brandId }: { brandId: string }) {
@@ -127,7 +129,7 @@ export function InstagramStudio({ brandId }: { brandId: string }) {
                 <h2 className="text-lg font-bold tracking-tight text-mist-100">
                   {profile?.displayName || "Instagram Studio"}
                 </h2>
-                <Badge tone="good" className="text-[10px]">
+                <Badge tone="good" className="text-[12px]">
                   <CheckCircle2 size={10} className="mr-0.5" /> Studio Connected
                 </Badge>
               </div>
@@ -143,10 +145,10 @@ export function InstagramStudio({ brandId }: { brandId: string }) {
 
           <div className="flex items-center gap-3">
             {/* Live Indicator */}
-            <div className="flex items-center gap-2 rounded-full border border-ink-800 bg-ink-900/70 px-3 py-1 text-[11px] backdrop-blur-md">
+            <div className="flex items-center gap-2 rounded-lg border border-ink-800 bg-ink-900/70 px-3 py-1 text-[12px] backdrop-blur-md">
               <span className="beacon-dot bg-good-400" />
               <span className="font-medium text-good-400">Live</span>
-              <span className="tnum text-[10px] text-mist-500">
+              <span className="tnum text-[12px] text-mist-500">
                 {lastUpdated ? `updated ${clock(lastUpdated)}` : "connecting…"}
               </span>
               <button
@@ -157,7 +159,7 @@ export function InstagramStudio({ brandId }: { brandId: string }) {
                 className="ml-1 inline-flex items-center gap-1 text-mist-400 transition-colors hover:text-mist-100 disabled:opacity-60"
               >
                 <RefreshCw size={11} className={refreshing ? "animate-spin text-brand-300" : ""} />
-                <span className="text-[10.5px] font-medium">Refresh</span>
+                <span className="text-[12px] font-medium">Refresh</span>
               </button>
             </div>
 
@@ -166,7 +168,7 @@ export function InstagramStudio({ brandId }: { brandId: string }) {
                 href={profile.url}
                 target="_blank"
                 rel="noreferrer"
-                className="liquid-glass-button inline-flex items-center gap-1.5 px-3 py-1.5 text-[11.5px] font-medium text-mist-200 hover:text-mist-100"
+                className="liquid-glass-button inline-flex items-center gap-1.5 px-3 py-1.5 text-[13px] font-medium text-mist-200 hover:text-mist-100"
               >
                 <Instagram size={13} className="text-[#E1306C]" />
                 <span>Open Instagram</span>
@@ -180,11 +182,11 @@ export function InstagramStudio({ brandId }: { brandId: string }) {
         <div className="mt-5 grid grid-cols-2 gap-3 border-t border-ink-800/60 pt-4 sm:grid-cols-5">
           {profile && totals ? (
             <>
-              <StudioStatCard icon={Users} label="Followers" value={fmt.full(profile.followers)} tone="text-purple-400" />
-              <StudioStatCard icon={Globe2} label="Unique Reach" value={fmt.n(totals.reach ?? totals.views)} tone="text-emerald-400" />
-              <StudioStatCard icon={Eye} label="Reel Views" value={fmt.n(totals.views)} tone="text-blue-400" />
-              <StudioStatCard icon={Heart} label="Total Likes" value={fmt.n(totals.likes)} tone="text-rose-400" />
-              <StudioStatCard icon={MessageCircle} label="Total Comments" value={fmt.n(totals.comments)} tone="text-amber-400" />
+              <StudioStatCard icon={Users} label="Followers" value={fmt.full(profile.followers)} tone="text-brand-400" />
+              <StudioStatCard icon={Globe2} label="Unique Reach" value={fmt.n(totals.reach ?? totals.views)} tone="text-good-400" />
+              <StudioStatCard icon={Eye} label="Reel Views" value={fmt.n(totals.views)} tone="text-brand-400" />
+              <StudioStatCard icon={Heart} label="Total Likes" value={fmt.n(totals.likes)} tone="text-bad-400" />
+              <StudioStatCard icon={MessageCircle} label="Total Comments" value={fmt.n(totals.comments)} tone="text-warn-400" />
             </>
           ) : (
             Array.from({ length: 5 }, (_, i) => <StatSkeleton key={i} />)
@@ -203,7 +205,7 @@ export function InstagramStudio({ brandId }: { brandId: string }) {
                 href={latest.permalink}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1 text-[11px] text-pink-300 hover:text-pink-200"
+                className="inline-flex items-center gap-1 text-[12px] text-pink-700 dark:text-pink-300 hover:underline"
               >
                 Watch on Instagram <ExternalLink size={10} />
               </a>
@@ -221,10 +223,10 @@ export function InstagramStudio({ brandId }: { brandId: string }) {
                   <Film size={28} />
                 </div>
               )}
-              <span className="absolute bottom-2 left-2 flex items-center gap-1 rounded bg-black/75 px-1.5 py-0.5 text-[10px] font-semibold text-white backdrop-blur-md">
+              <span className="absolute bottom-2 left-2 flex items-center gap-1 rounded bg-black/75 px-1.5 py-0.5 text-[12px] font-semibold text-white backdrop-blur-md">
                 <Play size={9} fill="currentColor" /> Reel
               </span>
-              <span className="absolute bottom-2 right-2 rounded bg-black/75 px-1.5 py-0.5 text-[10px] font-semibold text-white backdrop-blur-md">
+              <span className="absolute bottom-2 right-2 rounded bg-black/75 px-1.5 py-0.5 text-[12px] font-semibold text-white backdrop-blur-md">
                 {latest.duration}s
               </span>
             </div>
@@ -233,60 +235,60 @@ export function InstagramStudio({ brandId }: { brandId: string }) {
             <div className="space-y-4 md:col-span-3">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="rounded-full bg-pink-500/15 px-2 py-0.5 text-[10.5px] font-medium text-pink-300 border border-pink-500/30">
+                  <span className="rounded-lg bg-pink-500/15 px-2 py-0.5 text-[12px] font-medium text-pink-700 dark:text-pink-300 border border-pink-500/30">
                     Ranking by views: 1 of {media.length}
                   </span>
-                  <span className="text-[11px] text-mist-400">Published {relative(latest.publishedAt)}</span>
+                  <span className="text-[12px] text-mist-400">Published {relative(latest.publishedAt)}</span>
                 </div>
-                <h3 className="mt-1.5 text-[15px] font-semibold text-mist-100 line-clamp-2">{latest.title}</h3>
-                <p className="mt-1 text-[12px] text-mist-400 line-clamp-2">{latest.caption}</p>
+                <h3 className="mt-1.5 text-[16px] font-semibold text-mist-100 line-clamp-2">{latest.title}</h3>
+                <p className="mt-1 text-[13px] text-mist-400 line-clamp-2">{latest.caption}</p>
               </div>
 
               {/* 5 Stat Pills */}
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
                 <div className="rounded-xl border border-ink-800 bg-ink-900/60 p-3">
-                  <div className="flex items-center gap-1.5 text-blue-400">
+                  <div className="flex items-center gap-1.5 text-brand-400">
                     <Eye size={13} />
-                    <span className="text-[10px] font-medium uppercase tracking-wider text-mist-500">Views</span>
+                    <span className="text-[12px] font-medium  text-mist-500">Views</span>
                   </div>
                   <p className="tnum mt-1 text-[18px] font-bold text-mist-100">{fmt.full(latest.views)}</p>
-                  <p className="text-[10px] text-mist-400">Reel plays</p>
+                  <p className="text-[12px] text-mist-400">Reel plays</p>
                 </div>
 
                 <div className="rounded-xl border border-ink-800 bg-ink-900/60 p-3">
-                  <div className="flex items-center gap-1.5 text-emerald-400">
+                  <div className="flex items-center gap-1.5 text-good-400">
                     <Globe2 size={13} />
-                    <span className="text-[10px] font-medium uppercase tracking-wider text-mist-500">Reach</span>
+                    <span className="text-[12px] font-medium  text-mist-500">Reach</span>
                   </div>
-                  <p className="tnum mt-1 text-[18px] font-bold text-emerald-400">{fmt.full(latest.reach ?? latest.views)}</p>
-                  <p className="text-[10px] text-mist-400">Unique accounts</p>
+                  <p className="tnum mt-1 text-[18px] font-bold text-good-400">{fmt.full(latest.reach ?? latest.views)}</p>
+                  <p className="text-[12px] text-mist-400">Unique accounts</p>
                 </div>
 
                 <div className="rounded-xl border border-ink-800 bg-ink-900/60 p-3">
-                  <div className="flex items-center gap-1.5 text-rose-400">
+                  <div className="flex items-center gap-1.5 text-bad-400">
                     <Heart size={13} />
-                    <span className="text-[10px] font-medium uppercase tracking-wider text-mist-500">Likes</span>
+                    <span className="text-[12px] font-medium  text-mist-500">Likes</span>
                   </div>
-                  <p className="tnum mt-1 text-[18px] font-bold text-rose-400">{fmt.full(latest.likes)}</p>
-                  <p className="text-[10px] text-mist-400">Organic hearts</p>
+                  <p className="tnum mt-1 text-[18px] font-bold text-bad-400">{fmt.full(latest.likes)}</p>
+                  <p className="text-[12px] text-mist-400">Organic hearts</p>
                 </div>
 
                 <div className="rounded-xl border border-ink-800 bg-ink-900/60 p-3">
-                  <div className="flex items-center gap-1.5 text-amber-400">
+                  <div className="flex items-center gap-1.5 text-warn-400">
                     <MessageCircle size={13} />
-                    <span className="text-[10px] font-medium uppercase tracking-wider text-mist-500">Comments</span>
+                    <span className="text-[12px] font-medium  text-mist-500">Comments</span>
                   </div>
                   <p className="tnum mt-1 text-[18px] font-bold text-mist-100">{fmt.full(latest.comments)}</p>
-                  <p className="text-[10px] text-mist-400">Replies & chat</p>
+                  <p className="text-[12px] text-mist-400">Replies & chat</p>
                 </div>
 
                 <div className="rounded-xl border border-ink-800 bg-ink-900/60 p-3">
-                  <div className="flex items-center gap-1.5 text-purple-400">
+                  <div className="flex items-center gap-1.5 text-brand-400">
                     <Sparkles size={13} />
-                    <span className="text-[10px] font-medium uppercase tracking-wider text-mist-500">Saves</span>
+                    <span className="text-[12px] font-medium  text-mist-500">Saves</span>
                   </div>
-                  <p className="tnum mt-1 text-[18px] font-bold text-purple-400">{fmt.full(latest.saves ?? 0)}</p>
-                  <p className="text-[10px] text-mist-400">Bookmarks</p>
+                  <p className="tnum mt-1 text-[18px] font-bold text-brand-400">{fmt.full(latest.saves ?? 0)}</p>
+                  <p className="text-[12px] text-mist-400">Bookmarks</p>
                 </div>
               </div>
             </div>
@@ -302,20 +304,20 @@ export function InstagramStudio({ brandId }: { brandId: string }) {
         />
 
         {loading ? (
-          <p className="flex items-center justify-center gap-2 py-8 text-[12.5px] text-mist-400">
+          <p className="flex items-center justify-center gap-2 py-8 text-[14px] text-mist-400">
             <Loader2 size={14} className="animate-spin" /> Reading Instagram content…
           </p>
         ) : error ? (
-          <p className="rounded-lg bg-bad-500/10 px-3 py-2 text-[12px] text-bad-400">{error}</p>
+          <p className="rounded-lg bg-bad-500/10 px-3 py-2 text-[13px] text-bad-400">{readError(error, "Instagram")}</p>
         ) : media.length === 0 ? (
-          <p className="py-8 text-center text-[12.5px] text-mist-400">
+          <p className="py-8 text-center text-[14px] text-mist-400">
             No public reels found on this Instagram account yet.
           </p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[680px] text-[11.5px]">
+            <table className="w-full min-w-[680px] text-[13px]">
               <thead>
-                <tr className="border-b border-ink-800 text-left text-[10px] uppercase tracking-wider text-mist-400">
+                <tr className="border-b border-ink-800 text-left text-[12px]  text-mist-400">
                   <th className="py-2.5 font-medium">Reel / Video</th>
                   <th className="py-2.5 font-medium">Format</th>
                   <th className="py-2.5 font-medium">Published</th>
@@ -386,22 +388,22 @@ function InstagramRow({
           </div>
         </td>
         <td className="py-2.5">
-          <span className="inline-flex items-center gap-1 rounded bg-[#E1306C]/10 px-2 py-0.5 text-[10.5px] font-medium text-[#E1306C]">
+          <span className="inline-flex items-center gap-1 rounded bg-[#E1306C]/10 px-2 py-0.5 text-[12px] font-medium text-[#b81d53] dark:text-[#ff7aa6]">
             <Play size={8} fill="currentColor" /> Reel
           </span>
         </td>
         <td className="py-2.5 text-mist-400">
-          <span title={new Date(item.publishedAt).toLocaleString()}>{relative(item.publishedAt)}</span>
+          <span title={fullStamp(item.publishedAt)}>{relative(item.publishedAt)}</span>
         </td>
         <td className="tnum py-2.5 text-right font-semibold text-mist-100">{fmt.full(item.views)}</td>
-        <td className="tnum py-2.5 text-right text-rose-400">{fmt.full(item.likes)}</td>
+        <td className="tnum py-2.5 text-right text-bad-400">{fmt.full(item.likes)}</td>
         <td className="tnum py-2.5 text-right text-mist-300">{fmt.full(item.comments)}</td>
         <td className="py-2.5 text-right">
           <a
             href={item.permalink}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1 rounded-lg border border-ink-700 bg-ink-800 px-2.5 py-1 text-[11px] font-medium text-mist-200 transition-colors hover:border-ink-600 hover:bg-ink-700 hover:text-mist-100"
+            className="inline-flex items-center gap-1 rounded-lg border border-ink-700 bg-ink-800 px-2.5 py-1 text-[12px] font-medium text-mist-200 transition-colors hover:border-ink-600 hover:bg-ink-700 hover:text-mist-100"
           >
             Open <ExternalLink size={10} />
           </a>
@@ -411,20 +413,20 @@ function InstagramRow({
       {expanded && (
         <tr className="border-b border-ink-800/40">
           <td colSpan={7} className="bg-ink-900/30 px-5 py-4">
-            <div className="space-y-3 text-[12px]">
+            <div className="space-y-3 text-[13px]">
               <p className="text-mist-200">{item.caption}</p>
               <div className="grid gap-3 sm:grid-cols-4">
                 <div className="rounded-lg border border-ink-800 bg-ink-900/50 p-2.5">
-                  <span className="text-[10px] uppercase tracking-wider text-mist-500">Duration</span>
+                  <span className="text-[12px]  text-mist-500">Duration</span>
                   <p className="font-semibold text-mist-200">{item.duration}s</p>
                 </div>
                 <div className="rounded-lg border border-ink-800 bg-ink-900/50 p-2.5">
-                  <span className="text-[10px] uppercase tracking-wider text-mist-500">Status</span>
+                  <span className="text-[12px]  text-mist-500">Status</span>
                   <p className="font-semibold text-good-400">Live on Instagram</p>
                 </div>
                 <div className="rounded-lg border border-ink-800 bg-ink-900/50 p-2.5 sm:col-span-2">
-                  <span className="text-[10px] uppercase tracking-wider text-mist-500">Direct Link</span>
-                  <p className="truncate font-semibold text-pink-400">
+                  <span className="text-[12px]  text-mist-500">Direct Link</span>
+                  <p className="truncate font-semibold text-pink-700 dark:text-pink-400">
                     <a href={item.permalink} target="_blank" rel="noreferrer" className="hover:underline">
                       {item.permalink}
                     </a>
@@ -454,7 +456,7 @@ function StudioStatCard({
     <div className="flex flex-col items-center justify-center gap-1 rounded-xl border border-ink-800 bg-ink-900/40 p-3 text-center transition-colors hover:border-ink-700">
       <Icon size={14} className={tone} />
       <span className="tnum text-[17px] font-bold tracking-tight text-mist-100">{value}</span>
-      <span className="text-[9.5px] font-semibold uppercase tracking-wider text-mist-500">{label}</span>
+      <span className="text-[11px] font-semibold  text-mist-500">{label}</span>
     </div>
   );
 }

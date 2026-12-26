@@ -234,7 +234,7 @@ export const USER_ROLE_LABELS: Record<UserRole, string> = {
 };
 
 export const USER_ROLE_BLURBS: Record<UserRole, string> = {
-  super_admin: "Owns the account. Everything, including keys.",
+  super_admin: "Owns the account. Can do everything.",
   sales_director: "Owns the number. Sees every lead and every rep.",
   sales_manager: "Runs a pod. Reassigns leads, closes bookings.",
   property_consultant: "Works their own leads end to end.",
@@ -426,7 +426,7 @@ export const CHANNEL_CATALOGUE: ChannelDef[] = [
   { channel: "whatsapp", label: "WhatsApp broadcast", effect: "Queues the copy for a broadcast list or Status." },
   { channel: "youtube", label: "YouTube Shorts", effect: "Queues the reel script for an editor." },
   { channel: "meta_ads", label: "Meta Ads", effect: "Queues ad copy for someone to paste into Ads Manager." },
-  { channel: "google_ads", label: "Google Ads", effect: "Queues the RSA copy for Google Ads." },
+  { channel: "google_ads", label: "Google Ads", effect: "Queues ad copy for someone to paste into Google Ads." },
   { channel: "email", label: "Email", effect: "Queues the copy for your email tool." },
 ];
 
@@ -475,7 +475,7 @@ export async function channelRows(): Promise<ChannelRow[]> {
     rows.push({
       channel: row.channel,
       label: row.label || row.channel,
-      effect: "Not in this build's catalogue — queued drafts will still record this channel name.",
+      effect: "Drafts for this channel are kept, but it is not used here.",
       enabled: row.enabled,
       credential_status: row.credential_status,
       notes: row.notes,

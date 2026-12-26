@@ -1,6 +1,6 @@
 import { Ban, AlertCircle, CheckCircle, FileText, RefreshCw, AlertTriangle } from "lucide-react";
 import { Badge, Card, PageHeader, SetupNotice, timeAgo, type BadgeTone } from "@/components/osf/ui";
-import { settingLabel, showOperatorDetail } from "@/lib/whitelabel";
+import { showOperatorDetail } from "@/lib/whitelabel";
 import { gatedLoad } from "@/lib/osf/queries";
 import {
   channelRows,
@@ -15,9 +15,9 @@ export const dynamic = "force-dynamic";
 type Search = Record<string, string | string[] | undefined>;
 
 const STATE_LABEL: Record<IntegrationState, string> = {
-  connected: "Credentials present",
-  not_configured: "Not configured",
-  unavailable: "Not built",
+  connected: "Set up",
+  not_configured: "Not set up",
+  unavailable: "Not available",
 };
 
 const STATE_TONE: Record<IntegrationState, BadgeTone> = {
@@ -31,6 +31,20 @@ const STATE_ICON = {
   not_configured: AlertCircle,
   unavailable: Ban,
 } as const;
+
+/** What each service does, in the words of the people who use the dashboard. */
+const PLAIN: Record<string, [name: string, role: string]> = {
+  supabase: ["Your records", "Keeps every lead, message, booking and draft."],
+  whatsapp: ["WhatsApp Business", "Receives customer messages and sends replies."],
+  anthropic: ["Assistant", "Answers customers on WhatsApp."],
+  groq: ["Assistant (practice)", "Used when you try the assistant out."],
+  gemini: ["Caption writer", "Writes captions and posts. Without it, a fixed template is used."],
+  sales_handoff: ["Sales handoff number", "The number that hears about a hot lead."],
+  console_auth: ["Sign-in", "Keeps this dashboard private to your team."],
+  cron: ["Automatic follow-ups", "Sends follow-ups at their set time."],
+  meta_ads: ["Facebook and Instagram ads", "Would bring in ad spend and clicks."],
+  google_ads: ["Google Ads", "Would bring in search ad spend and results."],
+};
 
 /** Category order: what the app cannot run without, then what is optional. */
 const CATEGORY_ORDER = ["Data", "AI", "Messaging", "Security", "Automation", "Advertising"];
@@ -46,7 +60,7 @@ export default async function IntegrationsPage({ searchParams }: { searchParams:
   if (!page.ok) {
     return (
       <>
-        <PageHeader title="Integrations" />
+        <PageHeader title="Connected accounts" />
         <SetupNotice missing={page.missing} detail={page.error} />
       </>
     );
@@ -69,8 +83,8 @@ export default async function IntegrationsPage({ searchParams }: { searchParams:
   return (
     <>
       <PageHeader
-        title="Integrations"
-        sub={`${connected} of ${integrations.length} have their credentials in place. Every status on this page is read from the environment on this request — never from a stored boolean.`}
+        title="Connected accounts"
+        sub={`${connected} of ${integrations.length} are set up. This page is checked each time you open it.`}
       />
 
       {error && (
@@ -90,27 +104,22 @@ export default async function IntegrationsPage({ searchParams }: { searchParams:
             <input type="hidden" name="next" value="/inbox/whatsapp/settings/integrations" />
             <button type="submit" className="btn-ghost !py-2 text-xs">
               <RefreshCw size={12} strokeWidth={2} aria-hidden />
-              Rewrite stored records
+              Refresh
             </button>
           </form>
         }
       >
         <ul className="space-y-2.5 text-sm leading-relaxed text-[var(--color-muted)]">
           <li>
-            <span className="text-[var(--color-ink)]">&ldquo;Credentials present&rdquo; is not
-            &ldquo;working&rdquo;.</span> It means every environment variable this integration needs is set
-            to something that is not a placeholder. Whether the key is valid, unexpired, or scoped
-            correctly is decided by the provider on the next call, not here.
+            <span className="text-[var(--color-ink)]">&ldquo;Set up&rdquo; means the details are filled in.</span>{" "}
+            It does not promise the other service is accepting them today.
           </li>
           <li>
-            <span className="text-[var(--color-ink)]">&ldquo;Not built&rdquo; cannot become connected.</span>{" "}
-            There is no client code in this repository for those providers, so no key would change
-            anything.
+            <span className="text-[var(--color-ink)]">&ldquo;Not available&rdquo; means this app cannot connect to it yet.</span>
           </li>
           <li>
-            <span className="text-[var(--color-ink)]">Nothing on this page accepts a secret.</span>{" "}
-            Credentials live in the server configuration, which only an administrator can reach. A
-            form here that took a key would have to store it in a table, which is strictly worse.
+            <span className="text-[var(--color-ink)]">Passwords are never entered on this page.</span>{" "}
+            Your administrator keeps them.
           </li>
         </ul>
 
@@ -118,9 +127,7 @@ export default async function IntegrationsPage({ searchParams }: { searchParams:
           <p className="mt-4 flex items-start gap-2 rounded-xl border border-[var(--color-line)] bg-[var(--color-void)]/50 px-4 py-3 text-sm text-[var(--color-warm)]">
             <AlertTriangle size={14} strokeWidth={2} aria-hidden className="mt-0.5 shrink-0" />
             <span>
-              {stale.length} stored record{stale.length === 1 ? "" : "s"} disagree with the live configuration (
-              {stale.map((s) => s.label).join(", ")}). The environment wins everywhere in this app —
-              &ldquo;Rewrite stored records&rdquo; just makes the table say the same thing.
+              {stale.length} saved status{stale.length === 1 ? " is" : "es are"} out of date. Press Refresh to correct {stale.length === 1 ? "it" : "them"}.
             </span>
           </p>
         )}
@@ -128,7 +135,7 @@ export default async function IntegrationsPage({ searchParams }: { searchParams:
 
       <Card
         title="Publishing channels"
-        hint={`${enabledChannels} of ${channels.length} switched on. Enabling a channel adds it to the picker in the content studio — it does not connect an account, because no posting credential exists for any of them.`}
+        hint={`${enabledChannels} of ${channels.length} switched on. Enabling a channel adds it to the picker in the content studio — it does not connect an account. To post from here, use Connections.`}
       >
         <div className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
           {channels.map((channel) => (
@@ -147,7 +154,7 @@ export default async function IntegrationsPage({ searchParams }: { searchParams:
         </Card>
       ))}
 
-      <Card title="Where the setup steps live" className="mt-5">
+      {showOperatorDetail() && <Card title="Where the setup steps live" className="mt-5">
         <p className="text-sm leading-relaxed text-[var(--color-muted)]">
           Each card names the heading in{" "}
           <code className="rounded bg-[var(--color-raised)] px-1.5 py-0.5 text-xs">SETUP-GUIDE.md</code> that walks
@@ -156,7 +163,7 @@ export default async function IntegrationsPage({ searchParams }: { searchParams:
           not served over HTTP: it is a guide to handling secrets, and this console is reachable by anyone
           holding the shared password.
         </p>
-      </Card>
+      </Card>}
     </>
   );
 }
@@ -200,10 +207,10 @@ function ChannelCard({ channel }: { channel: ChannelRow }) {
 
       <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-[var(--color-line)] pt-3">
         <Badge tone={channel.enabled ? "gold" : "neutral"}>{channel.enabled ? "On" : "Off"}</Badge>
-        <Badge tone="neutral">No posting credential</Badge>
-        {!channel.stored && <Badge tone="info">Never saved</Badge>}
+        <Badge tone="neutral">Copy and paste</Badge>
+        {!channel.stored && <Badge tone="info">New</Badge>}
       </div>
-      {channel.notes && <p className="mt-2 text-[11px] text-[var(--color-faint)]">{channel.notes}</p>}
+      {channel.notes && <p className="mt-2 text-[12px] text-[var(--color-faint)]">{channel.notes}</p>}
     </div>
   );
 }
@@ -215,8 +222,8 @@ function IntegrationCard({ integration }: { integration: IntegrationStatus }) {
     <div className="flex flex-col rounded-xl border border-[var(--color-line)] bg-[var(--color-void)]/40 p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-[var(--color-ink)]">{integration.label}</p>
-          <p className="mt-1 text-xs leading-relaxed text-[var(--color-muted)]">{integration.role}</p>
+          <p className="text-sm font-semibold text-[var(--color-ink)]">{showOperatorDetail() ? integration.label : (PLAIN[integration.provider]?.[0] ?? integration.label)}</p>
+          <p className="mt-1 text-xs leading-relaxed text-[var(--color-muted)]">{showOperatorDetail() ? integration.role : (PLAIN[integration.provider]?.[1] ?? integration.role)}</p>
         </div>
         <span className="flex shrink-0 items-center gap-1.5">
           <Icon
@@ -237,21 +244,21 @@ function IntegrationCard({ integration }: { integration: IntegrationStatus }) {
 
       {/* Each credential reads as what it is for. The raw variable name is
           operator detail and appears only on a vendor deployment. */}
-      {integration.envVars.length > 0 && (
+      {showOperatorDetail() && integration.envVars.length > 0 && (
         <div className="mt-3 flex flex-wrap gap-1.5">
           {integration.envVars.map((name) => {
             const missing = integration.missing.includes(name);
             return (
               <span
                 key={name}
-                className={`rounded px-1.5 py-0.5 text-[11px] ${
+                className={`rounded px-1.5 py-0.5 text-[12px] ${
                   missing
                     ? "bg-[color-mix(in_oklab,var(--c-warn)_12%,transparent)] text-[var(--color-warm)] line-through decoration-[var(--color-warm)]/50"
                     : "bg-[var(--color-raised)] text-[var(--color-muted)]"
                 }`}
                 title={missing ? "Not configured" : "Configured"}
               >
-                {showOperatorDetail() ? name : settingLabel(name)}
+                {name}
               </span>
             );
           })}
@@ -259,20 +266,20 @@ function IntegrationCard({ integration }: { integration: IntegrationStatus }) {
       )}
 
       {integration.unavailable && (
-        <p className="mt-3 rounded-lg border border-[var(--color-line)] bg-[var(--color-surface)] px-3 py-2 text-[11px] leading-relaxed text-[var(--color-muted)]">
-          {integration.unavailable}
+        <p className="mt-3 rounded-lg border border-[var(--color-line)] bg-[var(--color-surface)] px-3 py-2 text-[12px] leading-relaxed text-[var(--color-muted)]">
+          {showOperatorDetail() ? integration.unavailable : "This app cannot connect to it yet."}
         </p>
       )}
 
-      {integration.state === "connected" && integration.caveat && (
-        <p className="mt-3 flex items-start gap-1.5 text-[11px] leading-relaxed text-[var(--color-faint)]">
+      {showOperatorDetail() && integration.state === "connected" && integration.caveat && (
+        <p className="mt-3 flex items-start gap-1.5 text-[12px] leading-relaxed text-[var(--color-faint)]">
           <AlertTriangle size={11} strokeWidth={2} aria-hidden className="mt-0.5 shrink-0" />
           {integration.caveat}
         </p>
       )}
 
-      {integration.stale && (
-        <p className="mt-3 text-[11px] leading-relaxed text-[var(--color-warm)]">
+      {showOperatorDetail() && integration.stale && (
+        <p className="mt-3 text-[12px] leading-relaxed text-[var(--color-warm)]">
           The stored record says{" "}
           <span className="font-semibold">
             {integration.storedConnected ? "connected" : "disconnected"}
@@ -286,7 +293,7 @@ function IntegrationCard({ integration }: { integration: IntegrationStatus }) {
       {/* The setup guide is a file in the vendor's repository, not something a
           client can open — so the pointer only shows on a vendor deployment. */}
       {showOperatorDetail() && (
-        <p className="mt-auto flex items-center gap-1.5 pt-3 text-[11px] text-[var(--color-faint)]">
+        <p className="mt-auto flex items-center gap-1.5 pt-3 text-[12px] text-[var(--color-faint)]">
           <FileText size={11} strokeWidth={1.75} aria-hidden />
           SETUP-GUIDE.md &rarr; <span className="text-[var(--color-muted)]">{integration.guide}</span>
         </p>

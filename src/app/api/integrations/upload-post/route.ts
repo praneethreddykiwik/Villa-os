@@ -1,3 +1,4 @@
+import { readBody } from "@/lib/api-body";
 import { guard } from "@/lib/auth/guard";
 import { apiError, apiFail, apiOk } from "@/lib/auth/http";
 import {
@@ -74,7 +75,7 @@ export async function POST(req: Request) {
     }
 
     // JSON payload
-    const body = (await req.json()) as {
+    const body = ((await readBody(req)) as unknown) as {
       action?: string;
       platforms?: string[];
       video_url?: string;

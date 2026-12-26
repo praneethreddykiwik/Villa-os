@@ -404,7 +404,7 @@ describe("flow 5 — publishing", () => {
       const t = targetOf("post_quota");
       assert.equal(t.attempts, 0, "a deferral is not an attempt — the retry budget is untouched");
       assert.notEqual(t.status, "failed");
-      assert.match(t.error ?? "", /quota/i);
+      assert.match(t.error ?? "", /limit of 25 posts/i);
     } finally {
       adapter.rateLimit = original;
       delete process.env.PUBLIC_BASE_URL;

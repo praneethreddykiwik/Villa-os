@@ -268,7 +268,8 @@ async function tiktokExchange(code: string, redirectUri: string, channel: Channe
   };
 }
 
-async function xExchange(code: string, redirectUri: string, channel: ChannelId): Promise<TokenGrant> {
+async function xExchange(code: string, redirectUri: string, channel: ChannelId, verifier?: string): Promise<TokenGrant> {
+  if (!verifier) throw new ExchangeError("x: this sign-in has expired. Start again.", channel);
   const id = env("X_CLIENT_ID", channel);
   const secret = env("X_CLIENT_SECRET", channel);
   const res = await fetch("https://api.twitter.com/2/oauth2/token", {
@@ -282,9 +283,8 @@ async function xExchange(code: string, redirectUri: string, channel: ChannelId):
       grant_type: "authorization_code",
       code,
       redirect_uri: redirectUri,
-      // Matches the `code_challenge=challenge&code_challenge_method=plain` sent
-      // at authorize time in oauth.ts.
-      code_verifier: "challenge",
+      // The secret half of the challenge sent at authorize time.
+      code_verifier: verifier,
     }).toString(),
     cache: "no-store",
   });
@@ -308,6 +308,57 @@ async function xExchange(code: string, redirectUri: string, channel: ChannelId):
   };
 }
 
+async function threadsExchange(code: string, redirectUri: string, channel: ChannelId): Promise<TokenGrant> {
+  const secret = env("THREADS_APP_SECRET", channel);
+  const short = await postForToken(
+    "https://graph.threads.net/oauth/access_token",
+    { client_id: env("THREADS_APP_ID", channel), client_secret: secret, grant_type: "authorization_code", redirect_uri: redirectUri, code },
+    channel,
+  );
+  const get = async (path: string, params: Record<string, string>) => {
+    const res = await fetch(`https://graph.threads.net/${path}?${new URLSearchParams(params)}`, { cache: "no-store" });
+    const body = (await res.json()) as Record<string, unknown>;
+    if (!res.ok) throw new ExchangeError(`threads: ${(body.error as { message?: string })?.message ?? `HTTP ${res.status}`}`, channel);
+    return body;
+  };
+  const long = await get("access_token", { grant_type: "th_exchange_token", client_secret: secret, access_token: String(short.access_token ?? "") });
+  const accessToken = String(long.access_token ?? "");
+  const me = await get("v1.0/me", { fields: "id,username", access_token: accessToken });
+  return { accessToken, expiresIn: Number(long.expires_in) || undefined, externalId: String(me.id), handle: `@${String(me.username)}` };
+}
+
+export const pinterestAuth = () =>
+  `Basic ${Buffer.from(`${process.env.PINTEREST_APP_ID ?? ""}:${process.env.PINTEREST_APP_SECRET ?? ""}`).toString("base64")}`;
+
+async function pinterestExchange(code: string, redirectUri: string, channel: ChannelId): Promise<TokenGrant> {
+  env("PINTEREST_APP_ID", channel);
+  env("PINTEREST_APP_SECRET", channel);
+  const call = async (path: string, init: RequestInit) => {
+    const res = await fetch(`https://api.pinterest.com/v5/${path}`, { cache: "no-store", ...init });
+    const body = (await res.json()) as Record<string, unknown>;
+    if (!res.ok) throw new ExchangeError(`pinterest: ${String(body.message ?? `HTTP ${res.status}`)}`, channel);
+    return body;
+  };
+  const grant = await call("oauth/token", {
+    method: "POST",
+    headers: { authorization: pinterestAuth(), "content-type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ grant_type: "authorization_code", code, redirect_uri: redirectUri }).toString(),
+  });
+  const accessToken = String(grant.access_token ?? "");
+  const headers = { authorization: `Bearer ${accessToken}` };
+  const boards = ((await call("boards?page_size=100", { headers })).items ?? []) as Array<{ id: string; name: string }>;
+  const wanted = process.env.PINTEREST_BOARD_ID?.trim();
+  const board = wanted ? boards.find((b) => b.id === wanted) : boards[0];
+  if (!board) throw new ExchangeError("pinterest: create a board in Pinterest first, then connect again.", channel);
+  return {
+    accessToken,
+    refreshToken: grant.refresh_token ? String(grant.refresh_token) : undefined,
+    expiresIn: Number(grant.expires_in) || undefined,
+    externalId: board.id,
+    handle: board.name,
+  };
+}
+
 /* -------------------------------------------------------------------------- */
 
 /**
@@ -321,6 +372,7 @@ export async function exchangeCode(
   channel: ChannelId,
   code: string,
   redirectUri: string,
+  verifier?: string,
 ): Promise<TokenGrant> {
   switch (channel) {
     case "instagram":
@@ -337,7 +389,11 @@ export async function exchangeCode(
     case "tiktok":
       return tiktokExchange(code, redirectUri, channel);
     case "x":
-      return xExchange(code, redirectUri, channel);
+      return xExchange(code, redirectUri, channel, verifier);
+    case "threads":
+      return threadsExchange(code, redirectUri, channel);
+    case "pinterest":
+      return pinterestExchange(code, redirectUri, channel);
     default:
       throw new ExchangeError(`${channel}: no connect flow implemented`, channel);
   }

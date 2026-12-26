@@ -67,6 +67,7 @@ const EXEMPT_FILES: Record<string, string> = {
  * Anything not on this list must use a semantic token.
  */
 const ALLOW: Record<string, string> = {
+  "src/components/post-details.tsx:backdrop:bg-black/50": "dims the page behind the dialog in both themes",
   // --- Text on a permanently dark backdrop (photo, render, video, scrim) ---
   "src/components/showcase/cinematic-stage.tsx:text-white":
     "caption sits on a from-black/80 gradient laid over the photograph",
@@ -327,7 +328,7 @@ describe("theme contrast", () => {
     ["liquid button label, rest", "mist-200", 1, "ink-900", 4.5],
     ["liquid button label, hover (was text-white)", "mist-100", 1, "ink-900", 4.5],
     ["nav / segmented pill, active label", "mist-100", 1, "ink-700", 4.5],
-    ["nav / segmented pill, active border", "brand-500", 0.55, "ink-700", 3.0],
+    ["nav / segmented pill, active border", "brand-500", 0.75, "ink-700", 3.0],
     ["nav / segmented pill, hover label", "mist-200", 1, "ink-800", 4.5],
     ["showcase contact link, rest", "mist-200", 1, "ink-900", 4.5],
     ["showcase contact link, hover (was text-white)", "mist-100", 1, "ink-900", 4.5],
@@ -421,7 +422,7 @@ describe("active states are visible in light mode", () => {
     });
 
     test(`${file} marks the active state with the accent border`, () => {
-      assert.match(src, /bg-ink-700 text-mist-100 shadow-sm border border-brand-500\/55/);
+      assert.match(src, /bg-ink-700 text-mist-100 border border-brand-500\/75/);
     });
   }
 });

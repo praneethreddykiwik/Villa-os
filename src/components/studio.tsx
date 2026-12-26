@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Film, Loader2, Plus, Scissors, Sparkles, Terminal, Trash2, Type } from "lucide-react";
+import { Film, Loader2, Plus, Scissors, Sparkles, Trash2, Type } from "lucide-react";
 import clsx from "clsx";
 import type { Brand, MediaAsset, MediaEdit, MediaOverlay, PostFormat } from "@/lib/types";
 import { Badge, Card, SectionTitle } from "./ui";
@@ -136,7 +136,7 @@ export function Studio({
           <MediaUpload canUpload={canUpload} />
         </div>
         {media.length === 0 && (
-          <p className="mb-3 rounded-lg border border-dashed border-ink-600 p-3 text-[11px] leading-relaxed text-mist-400">
+          <p className="mb-3 rounded-lg border border-dashed border-ink-600 p-3 text-[12px] leading-relaxed text-mist-400">
             Upload a clip to start editing. Everything below — trim, framing, captions and the render targets — works on
             the selected clip, so there is nothing to preview until one is here.
           </p>
@@ -153,8 +153,8 @@ export function Studio({
               className={clsx("relative aspect-[9/16] overflow-hidden rounded-lg border-2", m.id === assetId ? "border-brand-500" : "border-ink-700 hover:border-ink-600")}
               style={{ background: `linear-gradient(150deg, ${brand.color}55, #10141f)` }}
             >
-              <span className="absolute left-1 top-1 rounded bg-black/50 px-1 text-[8px] text-white">{m.durationSec}s</span>
-              <span className="absolute inset-x-1 bottom-1 truncate text-left text-[8.5px] text-mist-200">{m.tags[0]}</span>
+              <span className="absolute left-1 top-1 rounded bg-black/50 px-1 text-[11px] text-white">{m.durationSec}s</span>
+              <span className="absolute inset-x-1 bottom-1 truncate text-left text-[11px] text-mist-200">{m.tags[0]}</span>
             </button>
           ))}
         </div>
@@ -198,7 +198,7 @@ export function Studio({
               {edit.captionsEnabled && (
                 <span
                   className={clsx(
-                    "absolute inset-x-3 rounded bg-black/45 px-1 py-0.5 text-center text-[10px] font-semibold text-white",
+                    "absolute inset-x-3 rounded bg-black/45 px-1 py-0.5 text-center text-[12px] font-semibold text-white",
                     edit.captionStyle === "bold-center" ? "top-1/2" : "bottom-6",
                   )}
                 >
@@ -210,7 +210,7 @@ export function Studio({
 
           {/* Trim timeline */}
           <div className="mt-5">
-            <div className="mb-1.5 flex items-center gap-2 text-[11px] text-mist-400">
+            <div className="mb-1.5 flex items-center gap-2 text-[12px] text-mist-400">
               <Scissors size={12} /> Trim
               <span className="tnum ml-auto text-mist-200">
                 {edit.trimStartSec.toFixed(1)}s → {edit.trimEndSec.toFixed(1)}s
@@ -229,13 +229,13 @@ export function Studio({
               ))}
             </div>
             <div className="mt-2 grid grid-cols-2 gap-3">
-              <label className="text-[11px] text-mist-400">
+              <label className="text-[12px] text-mist-400">
                 Start
                 <input type="range" min={0} max={duration} step={0.5} value={edit.trimStartSec}
                   onChange={(e) => set("trimStartSec", Math.min(Number(e.target.value), edit.trimEndSec - 1))}
                   className="mt-1 w-full accent-[var(--color-brand-500)]" />
               </label>
-              <label className="text-[11px] text-mist-400">
+              <label className="text-[12px] text-mist-400">
                 End
                 <input type="range" min={1} max={duration} step={0.5} value={edit.trimEndSec}
                   onChange={(e) => set("trimEndSec", Math.max(Number(e.target.value), edit.trimStartSec + 1))}
@@ -246,7 +246,7 @@ export function Studio({
         </Card>
 
         <Card>
-          <SectionTitle title="Render targets" hint="One file per aspect ratio, cached by edit recipe" />
+          <SectionTitle title="Render targets" hint="One file for each shape" />
           <div className="flex flex-wrap gap-2">
             {TARGETS.map((t) => {
               const on = formats.includes(t.format);
@@ -254,7 +254,7 @@ export function Studio({
                 <button
                   key={t.format}
                   onClick={() => setFormats((f) => (on ? f.filter((x) => x !== t.format) : [...f, t.format]))}
-                  className={clsx("rounded-lg border px-2.5 py-1.5 text-[11.5px]", on ? "border-brand-500 bg-brand-500/12 text-mist-100" : "border-ink-700 text-mist-300 hover:border-ink-600")}
+                  className={clsx("rounded-lg border px-2.5 py-1.5 text-[13px]", on ? "border-brand-500 bg-brand-500/12 text-mist-100" : "border-ink-700 text-mist-300 hover:border-ink-600")}
                 >
                   {t.label} <span className="text-mist-400">· {t.aspect}</span>
                 </button>
@@ -265,7 +265,7 @@ export function Studio({
           <button
             onClick={render}
             disabled={busy || !formats.length}
-            className="mt-3 flex items-center gap-2 rounded-lg bg-brand-500 px-3.5 py-2 text-[12.5px] font-medium text-[var(--a-on)] hover:bg-brand-600 disabled:opacity-40"
+            className="mt-3 flex items-center gap-2 rounded-lg bg-brand-500 px-3.5 py-2 text-[14px] font-medium text-[var(--a-on)] hover:bg-brand-600 disabled:opacity-40"
           >
             {busy ? <Loader2 size={14} className="animate-spin" /> : <Film size={14} />}
             Render {aspects.length} version{aspects.length === 1 ? "" : "s"}
@@ -277,15 +277,9 @@ export function Studio({
                 <div key={r.aspect} className="rounded-lg border border-ink-700 p-2.5">
                   <div className="flex items-center gap-2">
                     <Badge tone={r.ok ? "good" : "bad"}>{r.aspect}</Badge>
-                    <span className="truncate text-[11.5px] text-mist-200">{r.outputPath}</span>
-                    {r.simulated && <Badge tone="warn">ffmpeg not installed — command shown</Badge>}
+                    <span className="truncate text-[13px] text-mist-200">{r.outputPath}</span>
+                    {r.simulated && <Badge tone="warn">Not exported: unavailable on this server</Badge>}
                   </div>
-                  <details className="mt-1.5">
-                    <summary className="flex cursor-pointer items-center gap-1 text-[10.5px] text-mist-400 hover:text-mist-200">
-                      <Terminal size={10} /> show ffmpeg command
-                    </summary>
-                    <pre className="mt-1 overflow-x-auto rounded bg-ink-950 p-2 text-[10px] leading-relaxed text-mist-300">{r.command}</pre>
-                  </details>
                 </div>
               ))}
             </div>
@@ -297,7 +291,7 @@ export function Studio({
       <div className="space-y-5">
         <Card>
           <SectionTitle title="Framing" hint="Where the crop centres when changing aspect" />
-          <div className="space-y-3 text-[11px] text-mist-400">
+          <div className="space-y-3 text-[12px] text-mist-400">
             <label className="block">
               Focal X <span className="tnum float-right text-mist-200">{edit.focalX.toFixed(2)}</span>
               <input type="range" min={0} max={1} step={0.01} value={edit.focalX} onChange={(e) => set("focalX", Number(e.target.value))} className="mt-1 w-full accent-[var(--color-brand-500)]" />
@@ -327,7 +321,7 @@ export function Studio({
 
         <Card>
           <SectionTitle title="Captions" hint="Burned in — most feeds autoplay muted" />
-          <label className="flex items-center gap-2 text-[12px] text-mist-200">
+          <label className="flex items-center gap-2 text-[13px] text-mist-200">
             <input type="checkbox" checked={edit.captionsEnabled} onChange={(e) => set("captionsEnabled", e.target.checked)} className="accent-[var(--color-brand-500)]" />
             Burn captions into the video
           </label>
@@ -337,7 +331,7 @@ export function Studio({
                 <button
                   key={s}
                   onClick={() => set("captionStyle", s)}
-                  className={clsx("rounded-lg border px-2 py-1 text-[11px]", edit.captionStyle === s ? "border-brand-500 bg-brand-500/12" : "border-ink-700 text-mist-300")}
+                  className={clsx("rounded-lg border px-2 py-1 text-[12px]", edit.captionStyle === s ? "border-brand-500 bg-brand-500/12" : "border-ink-700 text-mist-300")}
                 >
                   {s.replace("-", " ")}
                 </button>
@@ -355,7 +349,7 @@ export function Studio({
                 onClick={suggestHooks}
                 disabled={hooksBusy || !edit.overlays[0]?.text?.trim()}
                 title={edit.overlays[0]?.text?.trim() ? "Rewrite the current hook" : "Write a hook in the text overlay first — hooks are rewritten from the line you have"}
-                className="flex items-center gap-1 rounded-lg border border-ink-700 px-2 py-1 text-[11px] text-mist-200 hover:border-ink-600 disabled:opacity-40"
+                className="flex items-center gap-1 rounded-lg border border-ink-700 px-2 py-1 text-[12px] text-mist-200 hover:border-ink-600 disabled:opacity-40"
               >
                 {hooksBusy ? <Loader2 size={11} className="animate-spin" /> : <Sparkles size={11} />} AI hooks
               </button>
@@ -364,7 +358,7 @@ export function Studio({
           {hooks.length > 0 && (
             <div className="mb-3 space-y-1">
               {hooks.map((h) => (
-                <button key={h} onClick={() => addOverlay(h)} className="flex w-full items-center gap-1.5 rounded-lg border border-ink-700 px-2 py-1.5 text-left text-[11.5px] text-mist-200 hover:border-brand-500">
+                <button key={h} onClick={() => addOverlay(h)} className="flex w-full items-center gap-1.5 rounded-lg border border-ink-700 px-2 py-1.5 text-left text-[13px] text-mist-200 hover:border-brand-500">
                   <Plus size={11} className="shrink-0 text-brand-400" /> {h}
                 </button>
               ))}
@@ -379,13 +373,13 @@ export function Studio({
                     value={o.text ?? ""}
                     onChange={(e) => set("overlays", edit.overlays.map((x) => (x.id === o.id ? { ...x, text: e.target.value } : x)))}
                     placeholder="Type the overlay text…"
-                    className="min-w-0 flex-1 bg-transparent text-[11.5px] text-mist-100 outline-none placeholder:text-mist-500"
+                    className="min-w-0 flex-1 bg-transparent text-[13px] text-mist-100 outline-none placeholder:text-mist-500"
                   />
                   <button onClick={() => set("overlays", edit.overlays.filter((x) => x.id !== o.id))} className="text-mist-400 hover:text-bad-400">
                     <Trash2 size={11} />
                   </button>
                 </div>
-                <div className="mt-1.5 grid grid-cols-2 gap-2 text-[10px] text-mist-400">
+                <div className="mt-1.5 grid grid-cols-2 gap-2 text-[12px] text-mist-400">
                   <label>x<input type="range" min={0} max={1} step={0.01} value={o.x} onChange={(e) => set("overlays", edit.overlays.map((x) => (x.id === o.id ? { ...x, x: Number(e.target.value) } : x)))} className="w-full accent-[var(--color-brand-500)]" /></label>
                   <label>y<input type="range" min={0} max={1} step={0.01} value={o.y} onChange={(e) => set("overlays", edit.overlays.map((x) => (x.id === o.id ? { ...x, y: Number(e.target.value) } : x)))} className="w-full accent-[var(--color-brand-500)]" /></label>
                 </div>
@@ -394,7 +388,7 @@ export function Studio({
             {/* Starts empty. A placeholder string here is not a prompt — it is
                 the overlay's real text, and "Your hook here" burns into the
                 rendered video for anyone who does not notice the field. */}
-            <button onClick={() => addOverlay("")} className="flex w-full items-center justify-center gap-1 rounded-lg border border-dashed border-ink-600 py-1.5 text-[11.5px] text-mist-400 hover:border-ink-500 hover:text-mist-200">
+            <button onClick={() => addOverlay("")} className="flex w-full items-center justify-center gap-1 rounded-lg border border-dashed border-ink-600 py-1.5 text-[13px] text-mist-400 hover:border-ink-500 hover:text-mist-200">
               <Plus size={12} /> Add text overlay
             </button>
           </div>

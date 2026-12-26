@@ -1,3 +1,4 @@
+import { readBody } from "@/lib/api-body";
 import { NextResponse } from "next/server";
 import { mutate, read } from "@/lib/db";
 import { sendWhatsApp } from "@/lib/platforms/whatsapp";
@@ -15,7 +16,7 @@ export async function POST(req: Request) {
   const denied = await guard("customers.write");
   if (denied) return denied;
 
-  const body = (await req.json()) as {
+  const body = ((await readBody(req)) as unknown) as {
     conversationId: string;
     text?: string;
     template?: { name: string; language: string; params?: string[] };

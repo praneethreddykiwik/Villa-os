@@ -1,3 +1,4 @@
+import { fromInput, stamp } from "../when";
 import { db } from "./supabase";
 
 /**
@@ -291,20 +292,13 @@ export function dueLabel(iso: string | null | undefined, now = Date.now()): stri
 
 export function formatDateTime(iso: string | null | undefined): string {
   if (!iso) return "—";
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "—";
-  return date.toLocaleString("en-IN", {
-    day: "numeric",
-    month: "short",
-    hour: "numeric",
-    minute: "2-digit",
-  });
+  return stamp(iso) || "—";
 }
 
 /** Returns null for empty, the literal "invalid" for unparseable input. */
 function toIso(value: string | Date | null | undefined): string | null | "invalid" {
   if (value === null || value === undefined || value === "") return null;
-  const date = value instanceof Date ? value : new Date(value);
+  const date = fromInput(value) ?? new Date(NaN);
   if (Number.isNaN(date.getTime())) return "invalid";
   return date.toISOString();
 }

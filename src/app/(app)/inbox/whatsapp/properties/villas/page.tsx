@@ -71,7 +71,7 @@ export default async function VillasPage({
     <>
       <PageHeader
         title="Villas"
-        sub="Every configuration in the knowledge base. Where a price or a bedroom count is missing, that is the record speaking — the agent defers to sales rather than inventing one."
+        sub="Every villa type and its price. If something is blank, the assistant says the sales team will confirm it."
       />
 
       {/* A refused save redirects back with ?error=. Without this the page
@@ -102,7 +102,7 @@ export default async function VillasPage({
         </Card>
       ) : (
         <>
-          <div className="mb-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mb-5 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
             <Stat label="Villa types" value={formatNumber(all.length)} sub={`Across ${projects.length} project${projects.length === 1 ? "" : "s"}`} />
             <Stat label="Entry price" value={entryPrice === null ? "—" : formatInr(entryPrice)} gold />
             <Stat
@@ -182,7 +182,7 @@ function FilterPill({
 function Spec({ icon, label, value }: { icon: ReactNode; label: string; value: string }) {
   return (
     <div className="rounded-lg border border-[var(--color-line)] bg-[var(--color-void)]/40 px-2.5 py-2">
-      <p className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--color-faint)]">
+      <p className="flex items-center gap-1 text-[12px] font-semibold  text-[var(--color-faint)]">
         {icon}
         {label}
       </p>
@@ -321,7 +321,7 @@ function VillaTypeCard({ entry, canEdit }: { entry: CatalogEntry; canEdit: boole
           <>
             <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1">
               {UNIT_STATUSES.filter((status) => units[status] > 0).map((status) => (
-                <span key={status} className="flex items-center gap-1.5 text-[11px] text-[var(--color-muted)]">
+                <span key={status} className="flex items-center gap-1.5 text-[12px] text-[var(--color-muted)]">
                   <span className={`h-2 w-2 rounded-sm ${UNIT_STATUS_DOT[status]}`} aria-hidden />
                   {UNIT_STATUS_LABELS[status]}
                   <span className="tabular-nums text-[var(--color-faint)]">{units[status]}</span>
@@ -329,7 +329,7 @@ function VillaTypeCard({ entry, canEdit }: { entry: CatalogEntry; canEdit: boole
               ))}
             </div>
             <Meter value={absorbed} max={unitTotal} />
-            <p className="mt-1.5 text-[11px] text-[var(--color-muted)]">
+            <p className="mt-1.5 text-[12px] text-[var(--color-muted)]">
               <span className="tabular-nums text-[var(--color-success)]">{formatNumber(units.available)}</span>{" "}
               available of {formatNumber(unitTotal)} loaded
             </p>

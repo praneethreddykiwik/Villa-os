@@ -100,7 +100,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
   const chips: { key: keyof Active; label: string }[] = [];
   if (temp) chips.push({ key: "temp", label: `Temp · ${temp}` });
   if (stage) chips.push({ key: "stage", label: `Stage · ${STAGE_LABELS[stage as keyof typeof STAGE_LABELS] ?? stage}` });
-  if (source) chips.push({ key: "source", label: `Source · ${source}` });
+  if (source) chips.push({ key: "source", label: `Source · ${humanise(source)}` });
   if (rep) {
     chips.push({
       key: "rep",
@@ -116,7 +116,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
         title="Leads"
         sub="Everyone who has messaged, newest activity first. Scores are internal and never shown to the customer."
         actions={
-          <div className="text-right">
+          <div className="sm:text-right">
             <p className="stat text-xl">{formatNumber(leads.length)}</p>
             <p className="label mt-0.5">
               {hot} hot · {unassigned} unassigned
@@ -128,8 +128,8 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
       <Card className="mb-5">
         {/* A GET form, so every filter lives in the URL and the page stays a
             Server Component — no client state to fall out of sync. */}
-        <form method="GET" action="/inbox/whatsapp/crm/leads" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
-          <label className="lg:col-span-2">
+        <form method="GET" action="/inbox/whatsapp/crm/leads" className="grid grid-cols-2 gap-3 lg:grid-cols-4 xl:grid-cols-8">
+          <label className="col-span-2">
             <span className="label mb-1.5 block">Search</span>
             <input
               type="search"
@@ -201,13 +201,13 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
             </select>
           </label>
 
-          <div className="flex items-end gap-2 lg:col-span-5">
+          <div className="flex items-end gap-2">
             <button type="submit" className="btn-gold">
-              Apply filters
+              Apply
             </button>
             {chips.length > 0 && (
               <Link href="/inbox/whatsapp/crm/leads" className="btn-ghost">
-                Clear all
+                Clear
               </Link>
             )}
           </div>
@@ -294,14 +294,14 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
                     <td className="td whitespace-nowrap text-xs">
                       {budgetRange(lead.budget_min_inr, lead.budget_max_inr, formatCr)}
                     </td>
-                    <td className="td text-xs capitalize">{humanise(lead.purchase_timeline)}</td>
+                    <td className="td">{humanise(lead.purchase_timeline)}</td>
                     <td className="td">
                       <Badge tone={STAGE_TONES[lead.pipeline_stage]}>
                         {STAGE_LABELS[lead.pipeline_stage]}
                       </Badge>
                     </td>
                     <td className="td text-xs">
-                      {lead.source}
+                      {humanise(lead.source)}
                       {lead.campaign && (
                         <span className="block text-[var(--color-faint)]">{lead.campaign}</span>
                       )}

@@ -1,15 +1,25 @@
+import { readBody } from "@/lib/api-body";
 import { NextResponse } from "next/server";
 import { mutate, read, resolveBrandId } from "@/lib/db";
 import { uid } from "@/lib/ids";
 import type { CrmTask } from "@/lib/crm/types";
 import { guard } from "@/lib/auth/guard";
-import { getSession } from "@/lib/auth/session";
+import { apiError } from "@/lib/auth/http";
+import { assertBrandAccess, requireSession } from "@/lib/auth/session";
 
 export async function POST(req: Request) {
   const denied = await guard("customers.write");
   if (denied) return denied;
 
-  const body = (await req.json()) as Partial<CrmTask> & { brandId: string; title: string; dueAt: string };
+  const body = ((await readBody(req)) as unknown) as Partial<CrmTask> & { brandId: string; title: string; dueAt: string };
+  if (!body.brandId || !body.title?.trim() || Number.isNaN(Date.parse(body.dueAt ?? ""))) {
+    return NextResponse.json({ ok: false, error: "A task needs a title and a due date." }, { status: 400 });
+  }
+  try {
+    assertBrandAccess(await requireSession(), body.brandId);
+  } catch (error) {
+    return apiError(error);
+  }
   const task: CrmTask = {
     id: uid("task"),
     brandId: body.brandId,
@@ -38,7 +48,7 @@ export async function PATCH(req: Request) {
     const denied = await guard("customers.write");
     if (denied) return denied;
 
-    const body = (await req.json()) as { taskId: string; status?: CrmTask["status"]; dueAt?: string };
+    const body = ((await readBody(req)) as unknown) as { taskId: string; status?: CrmTask["status"]; dueAt?: string };
     if (!body.taskId) {
       return NextResponse.json({ ok: false, error: "taskId is required" }, { status: 400 });
     }
@@ -49,11 +59,7 @@ export async function PATCH(req: Request) {
       return NextResponse.json({ ok: false, error: "task not found" }, { status: 404 });
     }
 
-    const sessionUser = await getSession();
-    const userBrand = dbData.brands.find(b => b.workspaceId === sessionUser?.orgId && b.id === targetTask.brandId);
-    if (!userBrand) {
-      return NextResponse.json({ ok: false, error: "Unauthorized for this brand" }, { status: 403 });
-    }
+    assertBrandAccess(await requireSession(), targetTask.brandId);
 
     const task = mutate((db) => {
       const t = db.crmTasks.find((x) => x.id === body.taskId);
@@ -68,7 +74,7 @@ export async function PATCH(req: Request) {
     if (!task) return NextResponse.json({ ok: false, error: "task not found" }, { status: 404 });
     return NextResponse.json({ ok: true, task });
   } catch (error) {
-    return NextResponse.json({ ok: false, error: "Internal server error" }, { status: 500 });
+    return apiError(error);
   }
 }
 
@@ -79,22 +85,9 @@ export async function GET(req: Request) {
 
     const url = new URL(req.url);
     const db = read();
-    const session = await getSession();
-    const requestedBrandId = url.searchParams.get("brand");
-    const brandId = resolveBrandId(db, requestedBrandId);
-  {
-    const { getSession, assertBrandAccess } = require("@/lib/auth/session");
-    const session = await getSession();
-    if (session) assertBrandAccess(session, brandId);
-  }
+    const brandId = resolveBrandId(db, url.searchParams.get("brand"));
+    assertBrandAccess(await requireSession(), brandId);
     const status = url.searchParams.get("status");
-    
-    if (brandId) {
-      const userBrand = db.brands.find(b => b.workspaceId === session?.orgId && b.id === brandId);
-      if (!userBrand) {
-        return NextResponse.json({ ok: false, error: "Unauthorized for this brand" }, { status: 403 });
-      }
-    }
 
     let tasks = db.crmTasks;
     if (brandId) tasks = tasks.filter((t) => t.brandId === brandId);
@@ -102,7 +95,7 @@ export async function GET(req: Request) {
 
     return NextResponse.json({ ok: true, tasks });
   } catch (error) {
-    return NextResponse.json({ ok: false, error: "Internal server error" }, { status: 500 });
+    return apiError(error);
   }
 }
 

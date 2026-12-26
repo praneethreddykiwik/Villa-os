@@ -97,7 +97,7 @@ export default async function ShowcasePage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const sp = await searchParams;
-  const { db, brandId } = pageContext(sp);
+  const { db, brandId } = await pageContext(sp);
   const link = qs(sp);
   const session = await getSession();
   const canWrite = session?.permissions.has("sales.write") ?? false;
@@ -121,7 +121,7 @@ export default async function ShowcasePage({
             href={SITE}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1 rounded-full border border-ink-700 bg-ink-800/80 px-3 py-1.5 text-xs font-medium text-mist-200 transition hover:border-ink-600 hover:text-mist-100"
+            className="inline-flex items-center gap-1 rounded-lg border border-ink-700 bg-ink-800/80 px-3 py-1.5 text-xs font-medium text-mist-200 transition hover:border-ink-600 hover:text-mist-100"
           >
             <span>Official Site</span>
             <ExternalLink size={11} />
@@ -142,8 +142,8 @@ export default async function ShowcasePage({
               aria-current={project === t.id}
               className={
                 project === t.id
-                  ? "rounded-full bg-mist-100 px-4 py-1.5 text-xs font-semibold text-ink-950"
-                  : "rounded-full px-4 py-1.5 text-xs font-medium text-mist-300 transition hover:bg-ink-800 hover:text-mist-100"
+                  ? "rounded-lg bg-mist-100 px-4 py-1.5 text-xs font-semibold text-ink-950"
+                  : "rounded-lg px-4 py-1.5 text-xs font-medium text-mist-300 transition hover:bg-ink-800 hover:text-mist-100"
               }
             >
               {t.label}
@@ -172,10 +172,10 @@ export default async function ShowcasePage({
                 <div key={s.label} className="rounded-2xl border border-ink-700/60 bg-ink-900/60 p-4">
                   <div className="flex items-center gap-2 text-mist-400">
                     <s.icon size={15} />
-                    <span className="text-[10.5px] font-bold uppercase tracking-wider">{s.label}</span>
+                    <span className="text-[12px] font-bold ">{s.label}</span>
                   </div>
                   <p className="tnum mt-2 text-lg font-bold text-mist-100">{s.value}</p>
-                  <p className="text-[11px] text-mist-400">{s.sub}</p>
+                  <p className="text-[12px] text-mist-400">{s.sub}</p>
                 </div>
               ))}
             </div>
@@ -189,7 +189,7 @@ export default async function ShowcasePage({
                       <h3 className="text-xs font-bold text-mist-100">{g.title}</h3>
                       <ul className="mt-1.5 space-y-1">
                         {g.items.map((it) => (
-                          <li key={it} className="text-[11px] text-mist-400">· {it}</li>
+                          <li key={it} className="text-[12px] text-mist-400">· {it}</li>
                         ))}
                       </ul>
                     </div>
@@ -200,9 +200,9 @@ export default async function ShowcasePage({
               <div className="space-y-6">
                 <Card>
                   <SectionTitle title="Approvals" />
-                  <div className="space-y-2 text-[11.5px]">
+                  <div className="space-y-2 text-[13px]">
                     <div className="flex items-center gap-2 rounded-lg border border-ink-700/60 bg-ink-900/50 px-3 py-2.5">
-                      <ShieldCheck size={14} className="text-emerald-400" />
+                      <ShieldCheck size={14} className="text-good-400" />
                       <span className="text-mist-200">TG-RERA</span>
                       <span className="tnum ml-auto text-mist-100">P02400010707</span>
                     </div>
@@ -215,21 +215,21 @@ export default async function ShowcasePage({
 
                 <Card>
                   <SectionTitle title="Location" />
-                  <div className="space-y-2 text-[11.5px]">
+                  <div className="space-y-2 text-[13px]">
                     <div className="flex items-center gap-2 rounded-lg border border-ink-700/60 bg-ink-900/50 px-3 py-2.5">
-                      <MapPin size={14} className="text-amber-400" />
+                      <MapPin size={14} className="text-warn-400" />
                       <span className="text-mist-200">Nadergul, Hyderabad</span>
                     </div>
                     <div className="flex items-center justify-between rounded-lg border border-ink-700/60 bg-ink-900/50 px-3 py-2.5">
                       <span className="text-mist-200">Outer Ring Road</span>
-                      <span className="tnum font-bold text-amber-400">10 mins</span>
+                      <span className="tnum font-bold text-warn-400">10 mins</span>
                     </div>
                   </div>
                 </Card>
 
                 <Card>
                   <SectionTitle title="Contact" />
-                  <div className="space-y-2 text-[11.5px]">
+                  <div className="space-y-2 text-[13px]">
                     <a href="tel:+919646644644" className="flex items-center gap-2 rounded-lg border border-ink-700/60 bg-ink-900/50 px-3 py-2.5 text-mist-200 hover:text-mist-100">
                       <Phone size={14} /> <span className="tnum">+91 96466 44644</span>
                     </a>

@@ -88,6 +88,7 @@ export function AccessControl({ rows, actions, byRole, roles, protectedRoles, ca
       <button
         type="button"
         role="switch"
+        aria-label={permission.replace(/[._:]/g, " ")}
         aria-checked={on}
         disabled={!canEdit || locked || working}
         onClick={() => void toggle(permission, !on)}
@@ -127,7 +128,7 @@ export function AccessControl({ rows, actions, byRole, roles, protectedRoles, ca
                 }}
                 aria-pressed={active}
                 className={clsx(
-                  "rounded-full border px-3 py-1.5 text-[12px] transition",
+                  "rounded-lg border px-3 py-1.5 text-[13px] transition",
                   active
                     ? "border-[var(--color-gold-300)] bg-[var(--color-gold-300)]/15 text-mist-100"
                     : "border-ink-700 bg-ink-900 text-mist-400 hover:text-mist-200",
@@ -135,36 +136,36 @@ export function AccessControl({ rows, actions, byRole, roles, protectedRoles, ca
               >
                 {r.name}
                 {isProtected(r.key) && <Lock size={10} className="ml-1 inline-block" aria-hidden />}
-                <span className="ml-1.5 text-[10px] text-mist-500">{count}</span>
+                <span className="ml-1.5 text-[12px] text-mist-500">{count}</span>
               </button>
             );
           })}
         </div>
         {current?.description && (
-          <p className="mt-2 text-[12px] text-mist-400">{current.description}</p>
+          <p className="mt-2 text-[13px] text-mist-400">{current.description}</p>
         )}
       </div>
 
       {locked && (
-        <p className="rounded-lg border border-ink-700 bg-ink-900 px-3 py-2 text-[12px] text-mist-400">
+        <p className="rounded-lg border border-ink-700 bg-ink-900 px-3 py-2 text-[13px] text-mist-400">
           <strong className="text-mist-200">{current?.name}</strong> always has full access. It is the account
           that can repair the others, so it cannot be limited from here.
         </p>
       )}
 
       {!canEdit && (
-        <p className="rounded-lg border border-ink-700 bg-ink-900 px-3 py-2 text-[12px] text-mist-400">
+        <p className="rounded-lg border border-ink-700 bg-ink-900 px-3 py-2 text-[13px] text-mist-400">
           You can see who has what, but changing it needs an administrator.
         </p>
       )}
 
-      {error && <p className="text-[12px] text-red-400">{error}</p>}
+      {error && <p className="text-[13px] text-bad-400">{error}</p>}
 
       <section>
-        <h3 className="mb-1 text-[11px] uppercase tracking-wider text-[var(--color-faint)]">
+        <h3 className="mb-1 text-[12px]  text-[var(--color-faint)]">
           Tabs this role can open
         </h3>
-        <p className="mb-3 text-[11.5px] text-mist-500">
+        <p className="mb-3 text-[13px] text-mist-500">
           Turning a tab off removes it from their sidebar and refuses the page and its data if they type the
           address directly. Some tabs open together — those are listed on one row.
         </p>
@@ -172,7 +173,7 @@ export function AccessControl({ rows, actions, byRole, roles, protectedRoles, ca
         <div className="space-y-4">
           {groups.map((group) => (
             <div key={group}>
-              <h4 className="mb-1.5 text-[11.5px] font-medium text-mist-300">{group}</h4>
+              <h4 className="mb-1.5 text-[13px] font-medium text-mist-300">{group}</h4>
               <div className="overflow-hidden rounded-xl border border-ink-700/80">
                 {rows
                   .filter((r) => r.group === group)
@@ -182,11 +183,11 @@ export function AccessControl({ rows, actions, byRole, roles, protectedRoles, ca
                       className="flex items-center gap-3 border-b border-ink-800/70 bg-ink-900/40 px-3 py-2.5 last:border-0"
                     >
                       <div className="min-w-0 flex-1">
-                        <div className="truncate text-[12.5px] text-mist-100">
+                        <div className="truncate text-[14px] text-mist-100">
                           {row.tabs.map((t) => t.label).join(" · ")}
                         </div>
                         {row.tabs.length > 1 && (
-                          <div className="text-[10.5px] text-mist-500">
+                          <div className="text-[12px] text-mist-500">
                             {row.tabs.length} tabs — one decision
                           </div>
                         )}
@@ -201,12 +202,11 @@ export function AccessControl({ rows, actions, byRole, roles, protectedRoles, ca
       </section>
 
       <section>
-        <h3 className="mb-1 text-[11px] uppercase tracking-wider text-[var(--color-faint)]">
+        <h3 className="mb-1 text-[12px]  text-[var(--color-faint)]">
           What they can change
         </h3>
-        <p className="mb-3 text-[11.5px] text-mist-500">
-          Seeing a screen and being able to act on it are separate. These are checked by the endpoints behind
-          the buttons, so turning one off disables the action rather than only hiding it.
+        <p className="mb-3 text-[13px] text-mist-500">
+          Seeing a screen and being able to act on it are separate. Turning one off stops the action, not just the button.
         </p>
         <div className="overflow-hidden rounded-xl border border-ink-700/80">
           {actions.map((a) => (
@@ -215,8 +215,8 @@ export function AccessControl({ rows, actions, byRole, roles, protectedRoles, ca
               className="flex items-center gap-3 border-b border-ink-800/70 bg-ink-900/40 px-3 py-2.5 last:border-0"
             >
               <div className="min-w-0 flex-1">
-                <div className="truncate text-[12.5px] text-mist-100">{a.label}</div>
-                <div className="truncate text-[10.5px] text-mist-500">{a.hint}</div>
+                <div className="truncate text-[14px] text-mist-100">{a.label}</div>
+                <div className="truncate text-[12px] text-mist-500">{a.hint}</div>
               </div>
               <Switch permission={a.key} />
             </div>

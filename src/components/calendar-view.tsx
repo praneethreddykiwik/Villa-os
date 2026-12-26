@@ -1,10 +1,13 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Play, Clock, AlertTriangle, Sparkles } from "lucide-react";
 import clsx from "clsx";
 import type { Post } from "@/lib/types";
 import { Badge } from "./ui";
+import { PostDetails, postStatus } from "./post-details";
 
 /**
  * Publishing calendar.
@@ -24,30 +27,32 @@ export interface CalendarPost {
   status: Post["status"];
   scheduledAt: string;
   autoScheduled: boolean;
-  channels: Array<{ channel: string; label: string; color: string; format: string }>;
+  channels: Array<{
+    channel: string; label: string; color: string; format: string; handle: string; status: string;
+    /** Already public on this account. */
+    out: boolean;
+    link?: string; error?: string; numbers?: string; canEdit: boolean; canRemove: boolean;
+  }>;
   error?: string;
 }
-
-const STATUS_TONE: Record<string, "neutral" | "good" | "warn" | "bad" | "brand"> = {
-  published: "good",
-  scheduled: "brand",
-  needs_approval: "warn",
-  failed: "bad",
-  draft: "neutral",
-  idea: "neutral",
-  approved: "brand",
-  publishing: "warn",
-};
 
 export function CalendarView({
   posts,
   slots,
   brandColor,
+  brandId,
+  canPublish,
+  openPost,
 }: {
   posts: CalendarPost[];
   slots: Array<{ isoTime: string; reason: string; confidence: number }>;
   brandColor: string;
+  brandId: string;
+  canPublish: boolean;
+  openPost?: string;
 }) {
+  const router = useRouter();
+  const [openId, setOpenId] = useState<string | null>(openPost ?? null);
   const [view, setView] = useState<View>("month");
   const [cursor, setCursor] = useState(() => {
     // Start on the month containing the next scheduled post, not today — an empty
@@ -60,6 +65,9 @@ export function CalendarView({
   const [tickResult, setTickResult] = useState<string | null>(null);
   const [dropError, setDropError] = useState<string | null>(null);
   const [local, setLocal] = useState(posts);
+  // The server list is the truth after every refresh.
+  useEffect(() => setLocal(posts), [posts]);
+  const opened = local.find((p) => p.id === openId);
 
   const days = useMemo(() => buildDays(cursor, view), [cursor, view]);
 
@@ -107,19 +115,20 @@ export function CalendarView({
     const previous = local;
     setLocal((list) => list.map((p) => (p.id === post.id ? { ...p, scheduledAt: iso } : p)));
     setDropError(null);
+    const refused = "The post could not be moved, so it stays where it was.";
     const res = await fetch("/api/posts", {
       method: "PATCH",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ postId: post.id, scheduledAt: iso }),
-    });
-    const json = await res.json();
+    }).catch(() => new Response("{}", { status: 503 }));
+    const json = await res.json().catch(() => ({}));
     // The optimistic move has to be rolled back when the server refuses it.
     // Leaving the card on the new day after a 403 from the permission gate
     // showed a schedule the publisher will never act on: the post still goes
     // out at its old time, and the calendar is the only place anyone looks.
     if (!res.ok || !json.ok) {
       setLocal(previous);
-      setDropError(json.error ?? "Could not reschedule that post — it stays where it was.");
+      setDropError(json.error ?? refused);
     }
   }
 
@@ -133,9 +142,16 @@ export function CalendarView({
       const json = await res.json();
       setTickResult(
         json.ok
-          ? `Checked ${json.checked} targets · ${json.published} published · ${json.failed} failed · ${json.deferred} deferred`
+          ? json.busy
+            ? "Posts are already being sent."
+            : json.checked === 0
+              ? "Nothing is due right now."
+              : `${json.published} published${json.failed ? `, ${json.failed} did not go out` : ""}${json.deferred ? `, ${json.deferred} waiting` : ""}`
           : json.error,
       );
+      router.refresh();
+    } catch {
+      setTickResult("The connection dropped. Refresh to see what went out.");
     } finally {
       setRunning(false);
     }
@@ -153,37 +169,38 @@ export function CalendarView({
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex items-center gap-1">
-          <button onClick={() => move(-1)} className="grid h-7 w-7 place-items-center rounded-lg border border-ink-700 text-mist-300 hover:border-ink-600 hover:text-mist-100">
+          <button aria-label="Earlier" onClick={() => move(-1)} className="grid h-7 w-7 place-items-center rounded-lg border border-ink-700 text-mist-300 hover:border-ink-600 hover:text-mist-100">
             <ChevronLeft size={14} />
           </button>
-          <button onClick={() => move(1)} className="grid h-7 w-7 place-items-center rounded-lg border border-ink-700 text-mist-300 hover:border-ink-600 hover:text-mist-100">
+          <button aria-label="Later" onClick={() => move(1)} className="grid h-7 w-7 place-items-center rounded-lg border border-ink-700 text-mist-300 hover:border-ink-600 hover:text-mist-100">
             <ChevronRight size={14} />
           </button>
         </div>
-        <h3 className="text-[14px] font-semibold">
+        <h3 className="text-[15px] font-semibold">
           {view === "day"
             ? cursor.toLocaleDateString("en", { weekday: "long", day: "numeric", month: "long" })
             : cursor.toLocaleDateString("en", { month: "long", year: "numeric" })}
         </h3>
-        <button onClick={() => setCursor(new Date())} className="rounded-lg border border-ink-700 px-2 py-1 text-[11px] text-mist-300 hover:text-mist-100">
+        <button onClick={() => setCursor(new Date())} className="rounded-lg border border-ink-700 px-2 py-1 text-[12px] text-mist-300 hover:text-mist-100">
           Today
         </button>
 
-        <div className="ml-auto flex items-center gap-2">
-          {tickResult && <span className="text-[11px] text-mist-300">{tickResult}</span>}
+        <div className="ml-auto flex flex-wrap items-center gap-2">
+          {tickResult && <span className="text-[12px] text-mist-300">{tickResult}</span>}
+          {canPublish && <Link href={`/compose?brand=${brandId}`} className="rounded-lg bg-brand-500 px-3 py-1.5 text-[13px] font-semibold text-[var(--a-on)] hover:bg-brand-600">Create a post</Link>}
           <button
             onClick={runQueue}
-            disabled={running}
-            className="flex items-center gap-1.5 rounded-lg border border-ink-700 px-2.5 py-1.5 text-[12px] text-mist-200 hover:border-ink-600 disabled:opacity-50"
+            disabled={running || !canPublish}
+            className="flex items-center gap-1.5 rounded-lg border border-ink-700 px-2.5 py-1.5 text-[13px] text-mist-200 hover:border-ink-600 disabled:opacity-50"
           >
-            <Play size={12} /> {running ? "Running…" : "Run queue now"}
+            <Play size={12} /> {running ? "Sending" : "Send due posts"}
           </button>
           <div className="flex overflow-hidden rounded-lg border border-ink-700">
             {(["month", "week", "day"] as View[]).map((v) => (
               <button
                 key={v}
                 onClick={() => setView(v)}
-                className={clsx("px-2.5 py-1.5 text-[12px] capitalize", view === v ? "bg-ink-700 text-mist-100" : "text-mist-400 hover:text-mist-200")}
+                className={clsx("px-2.5 py-1.5 text-[13px] capitalize", view === v ? "bg-ink-700 text-mist-100" : "text-mist-400 hover:text-mist-200")}
               >
                 {v}
               </button>
@@ -193,13 +210,13 @@ export function CalendarView({
       </div>
 
       {dropError && (
-        <p className="rounded-lg border border-bad-500/40 bg-bad-500/[0.06] px-3 py-2 text-[11.5px] text-bad-400">{dropError}</p>
+        <p className="rounded-lg border border-bad-500/40 bg-bad-500/[0.06] px-3 py-2 text-[13px] text-bad-400">{dropError}</p>
       )}
 
       <div className={clsx("grid gap-px overflow-hidden rounded-xl border border-ink-700 bg-ink-700", view === "day" ? "grid-cols-1" : "grid-cols-7")}>
         {view !== "day" &&
           ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => (
-            <div key={d} className="bg-ink-900 px-2 py-1.5 text-center text-[10px] font-semibold uppercase tracking-wider text-mist-400">
+            <div key={d} className="bg-ink-900 px-2 py-1.5 text-center text-[12px] font-semibold  text-mist-400">
               {d}
             </div>
           ))}
@@ -218,44 +235,49 @@ export function CalendarView({
               onDrop={() => drop(key)}
               className={clsx(
                 "min-h-[104px] bg-ink-900 p-1.5 transition-colors",
-                !inMonth && "opacity-40",
+                !inMonth && "bg-ink-950",
                 view === "day" && "min-h-[380px]",
                 dragging && "hover:bg-ink-850",
               )}
             >
               <div className="mb-1 flex items-center gap-1.5 px-0.5">
-                <span className={clsx("tnum text-[11px]", isToday ? "grid h-4.5 w-4.5 place-items-center rounded-full bg-brand-500 px-1 font-semibold text-[var(--a-on)]" : "text-mist-400")}>
+                <span className={clsx("tnum text-[12px]", isToday ? "inline-grid h-5 min-w-5 place-items-center rounded-full bg-brand-500 px-1 font-semibold text-[var(--a-on)]" : "text-mist-400")}>
                   {day.getDate()}
                 </span>
-                {list.length > 0 && <span className="tnum text-[10px] text-mist-500">{list.length}</span>}
+                {list.length > 0 && <span className="tnum text-[12px] text-mist-500">{list.length}</span>}
               </div>
 
               <div className="space-y-1">
                 {list.map((p) => (
                   <div
                     key={p.id}
-                    draggable
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`Open post: ${p.caption.slice(0, 60)}`}
+                    onClick={() => setOpenId(p.id)}
+                    onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setOpenId(p.id); } }}
+                    draggable={canPublish && p.status !== "published"}
                     onDragStart={() => setDragging(p.id)}
                     onDragEnd={() => setDragging(null)}
-                    className="cursor-grab rounded-md border-l-2 bg-ink-800 px-1.5 py-1 active:cursor-grabbing"
+                    className="cursor-pointer rounded-md border-l-2 bg-ink-800 px-1.5 py-1 outline-none hover:bg-ink-700 focus-visible:ring-2 focus-visible:ring-brand-500"
                     style={{ borderLeftColor: p.channels[0]?.color ?? brandColor }}
                     title={p.caption}
                   >
                     <div className="flex items-center gap-1">
-                      <span className="tnum text-[9.5px] font-medium text-mist-400">
+                      <span className="tnum text-[11px] font-medium text-mist-400">
                         {new Date(p.scheduledAt).toLocaleTimeString("en", { hour: "2-digit", minute: "2-digit" })}
                       </span>
                       {p.status === "failed" && <AlertTriangle size={9} className="text-bad-400" />}
                       {p.autoScheduled && <Sparkles size={9} className="text-brand-400" />}
                     </div>
-                    <div className="line-clamp-2 text-[10.5px] leading-tight text-mist-200">{p.caption}</div>
+                    <div className="line-clamp-2 text-[12px] leading-tight text-mist-200">{p.caption}</div>
                     <div className="mt-1 flex flex-wrap gap-0.5">
                       {p.channels.slice(0, 4).map((c, i) => (
                         <span key={i} className="h-1.5 w-1.5 rounded-full" style={{ background: c.color }} title={`${c.label} · ${c.format}`} />
                       ))}
                       <span className="ml-auto">
-                        <Badge tone={STATUS_TONE[p.status] ?? "neutral"} className="!px-1 !py-0 !text-[9px]">
-                          {p.status.replace("_", " ")}
+                        <Badge tone={postStatus(p.status).tone} className="!px-1 !py-0 !text-[11px]">
+                          {postStatus(p.status).label}
                         </Badge>
                       </span>
                     </div>
@@ -265,17 +287,18 @@ export function CalendarView({
                 {/* Ghost slots: the timing engine's recommendation for empty days. */}
                 {list.length === 0 &&
                   daySlots.slice(0, 1).map((s) => (
-                    <div
+                    <Link
                       key={s.isoTime}
-                      className="rounded-md border border-dashed border-brand-500/40 px-1.5 py-1 text-brand-400/90"
+                      href={`/compose?brand=${brandId}&at=${encodeURIComponent(s.isoTime)}`}
+                      className="block rounded-md border border-dashed border-brand-500/40 px-1.5 py-1 text-brand-400"
                       title={s.reason}
                     >
-                      <div className="flex items-center gap-1 text-[9.5px] font-medium">
+                      <div className="flex items-center gap-1 text-[11px] font-medium">
                         <Clock size={9} />
                         {new Date(s.isoTime).toLocaleTimeString("en", { hour: "2-digit", minute: "2-digit" })}
                       </div>
-                      <div className="text-[9.5px] leading-tight opacity-80">best slot</div>
-                    </div>
+                      <div className="text-[11px] leading-tight">Good time to post</div>
+                    </Link>
                   ))}
               </div>
             </div>
@@ -285,16 +308,16 @@ export function CalendarView({
 
       {/* The second sentence is a legend, so it only belongs here when there is
           something on screen to read it against. */}
-      <p className="text-[11px] text-mist-400">
-        Drag any post to another day to reschedule every channel with it.
+      <p className="text-[12px] text-mist-400">
+        Click a post to see or change it. Drag it to another day to move it.
         {ghostDays > 0 && (
           <>
             {" "}
-            Dashed cells are the timing engine&apos;s recommended slots, computed from this
-            account&apos;s own history.
+            Dashed times are when your own past posts did best.
           </>
         )}
       </p>
+      {opened && <PostDetails key={opened.id} post={opened} brandId={brandId} canPublish={canPublish} onClose={() => setOpenId(null)} />}
     </div>
   );
 }

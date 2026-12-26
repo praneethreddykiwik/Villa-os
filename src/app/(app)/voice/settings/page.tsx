@@ -12,7 +12,7 @@ export default async function VoiceSettingsPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const sp = await searchParams;
-  const { db, brand, brandId } = pageContext(sp);
+  const { db, brand, brandId } = await pageContext(sp);
   const config = getConfig(brandId, brand.name);
 
   return (

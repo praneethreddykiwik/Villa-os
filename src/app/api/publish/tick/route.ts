@@ -1,25 +1,45 @@
+import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { runTick } from "@/lib/engine/publisher";
+import { guard } from "@/lib/auth/guard";
 import { requireWorkerSecret } from "@/lib/auth/session";
 import { apiError } from "@/lib/auth/http";
 
 /**
- * The publish tick. Point a cron at this (every 5 minutes is plenty) or hit the
- * "Run queue now" button in the calendar. Protected by a shared secret so a
- * public deployment cannot have its queue driven by strangers.
+ * Send whatever is due. Three callers, each proving itself its own way:
+ * the clock (Authorization: Bearer CRON_SECRET), a worker (WORKER_SECRET), and
+ * a signed-in person pressing "Send due posts now" (marketing.publish).
  */
-export async function POST(req: Request) {
-  // requireWorkerSecret throws 503 when WORKER_SECRET is unset and compares in
-  // constant time. The previous inline check skipped verification entirely when
-  // the variable was missing, so forgetting one env var left the publish queue
-  // open to anonymous callers.
+export const maxDuration = 300;
+
+function fromClock(req: Request): boolean {
+  const secret = process.env.CRON_SECRET?.trim();
+  if (!secret) return false;
+  const digest = (v: string) => crypto.createHash("sha256").update(v).digest();
+  return crypto.timingSafeEqual(digest(req.headers.get("authorization") ?? ""), digest(`Bearer ${secret}`));
+}
+
+async function handle(req: Request, allowSession: boolean) {
+  if (!fromClock(req)) {
+    const claimsWorker = req.headers.has("x-worker-secret") || new URL(req.url).searchParams.has("secret");
+    if (claimsWorker || !allowSession) {
+      try {
+        await requireWorkerSecret(req);
+      } catch (e) {
+        return apiError(e);
+      }
+    } else {
+      const denied = await guard("marketing.publish");
+      if (denied) return denied;
+    }
+  }
   try {
-    await requireWorkerSecret(req);
+    return NextResponse.json({ ok: true, ...(await runTick()) });
   } catch (e) {
     return apiError(e);
   }
-  const result = await runTick();
-  return NextResponse.json({ ok: true, ...result });
 }
 
-export const GET = POST;
+export const POST = (req: Request) => handle(req, true);
+/** No session here: a link someone else sent must not be able to publish. */
+export const GET = (req: Request) => handle(req, false);

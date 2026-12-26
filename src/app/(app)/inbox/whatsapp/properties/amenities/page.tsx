@@ -65,7 +65,7 @@ export default async function AmenitiesPage({
     <>
       <PageHeader
         title="Amenities"
-        sub="What each community actually offers, in the developer's own categories. This is the exact record the AI agent quotes from — if it is not listed here, the agent will not claim it."
+        sub="What each community offers. The assistant only mentions what is listed here."
       />
 
       {schemaError ? (
@@ -87,7 +87,7 @@ export default async function AmenitiesPage({
         </Card>
       ) : (
         <>
-          <div className="mb-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mb-5 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
             <Stat label="Amenities documented" value={formatNumber(totalAmenities)} gold />
             <Stat label="Categories" value={formatNumber(totalCategories)} />
             <Stat
@@ -222,7 +222,7 @@ function ProjectAmenities({ entry }: { entry: AmenityShowcase }) {
                   </span>
                   <h3 className="flex-1 text-sm font-semibold text-[var(--color-ink)]">{category.label}</h3>
                   {leaves > 0 && (
-                    <span className="text-[11px] tabular-nums text-[var(--color-faint)]">{leaves}</span>
+                    <span className="text-[12px] tabular-nums text-[var(--color-faint)]">{leaves}</span>
                   )}
                 </header>
                 {category.node ? (

@@ -11,7 +11,7 @@ export default async function PublishV2Page({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const sp = await searchParams;
-  const { db, brand, brandId } = pageContext(sp);
+  const { db, brand, brandId } = await pageContext(sp);
 
   return (
     <>
@@ -20,7 +20,7 @@ export default async function PublishV2Page({
         brandId={brandId}
         title="Publish a video"
         subtitle={brand.name}
-        right={<Badge tone="good">pipeline active</Badge>}
+        right={<Badge tone="good">Ready</Badge>}
       />
 
       <div className="p-4 sm:p-6 lg:p-7">

@@ -27,11 +27,11 @@ export function NoAccess({
           </span>
           <div>
             <h1 className="text-[16px] font-semibold text-mist-100">This page isn&rsquo;t part of your role</h1>
-            <p className="mt-2 text-[12.5px] leading-relaxed text-mist-300">
+            <p className="mt-2 text-[14px] leading-relaxed text-mist-300">
               You&rsquo;re signed in as <strong>{roles.join(", ").replace(/_/g, " ") || "a user with no role"}</strong>, and
               that role doesn&rsquo;t include <code className="rounded bg-ink-800 px-1">{pathname}</code>.
             </p>
-            <p className="mt-2 text-[12.5px] leading-relaxed text-mist-400">
+            <p className="mt-2 text-[14px] leading-relaxed text-mist-400">
               This isn&rsquo;t an error — access is set per role so that customer and financial information only reaches
               the people who need it. If you need this page for your job, ask an administrator to add
               {required ? <> the <strong className="text-mist-200">{required.replace(".", " ")}</strong> permission</> : " access"} to
@@ -39,7 +39,7 @@ export function NoAccess({
             </p>
             <Link
               href="/ops"
-              className="mt-4 inline-block rounded-lg bg-brand-500 px-3 py-1.5 text-[12.5px] font-medium text-[var(--a-on)] hover:bg-brand-600"
+              className="mt-4 inline-block rounded-lg bg-brand-500 px-3 py-1.5 text-[14px] font-medium text-[var(--a-on)] hover:bg-brand-600"
             >
               Back to my workspace
             </Link>

@@ -28,7 +28,7 @@ export default async function AutomationPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const sp = await searchParams;
-  const { db, brand, brandId } = pageContext(sp);
+  const { db, brand, brandId } = await pageContext(sp);
 
   // Built from the request rather than a configured base URL: this is the
   // address the operator is looking at, which is the one that will work when

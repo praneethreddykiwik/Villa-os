@@ -1,3 +1,4 @@
+import { readBody } from "@/lib/api-body";
 import { read } from "@/lib/db";
 import { authorize } from "@/lib/ops/auth";
 import { handleError, ok } from "@/lib/ops/http";
@@ -103,7 +104,7 @@ export async function GET(req: Request) {
 export async function PATCH(req: Request) {
   try {
     const session = await authorize(req, "config:write");
-    const patch = await req.json();
+    const patch = await readBody<Record<string, any>>(req);
     return ok({ config: updateConfig(session.orgId, patch) });
   } catch (e) {
     return handleError(e);

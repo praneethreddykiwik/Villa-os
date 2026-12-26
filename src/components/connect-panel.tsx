@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Link2, Loader2, Plug, RefreshCw, Unplug, X } from "lucide-react";
+import { Check, Loader2, Plug, RefreshCw, Unplug } from "lucide-react";
 import clsx from "clsx";
 import type { ChannelId } from "@/lib/types";
+import { ConnectForm, canConnectHere } from "./connect-form";
 import { Badge, Card, SectionTitle } from "./ui";
 
 interface SyncSource {
@@ -26,6 +27,9 @@ export interface ConnectRow {
   unlocks: string[];
   notes?: string[];
   envVars: string[];
+  /** False when the network needs a developer app that has not been set up. */
+  ready?: boolean;
+  problem?: string | null;
 }
 
 /**
@@ -46,8 +50,10 @@ export function ConnectPanel({ rows, brandId }: { rows: ConnectRow[]; brandId: s
   // hid that the Upload-Post rows never sync at all.
   const [syncSources, setSyncSources] = useState<SyncSource[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [form, setForm] = useState<ChannelId | null>(null);
 
   async function toggle(channel: ChannelId, connected: boolean) {
+    if (!connected && canConnectHere(channel)) return setForm(form === channel ? null : channel);
     setBusy(channel);
     setError(null);
     try {
@@ -67,6 +73,8 @@ export function ConnectPanel({ rows, brandId }: { rows: ConnectRow[]; brandId: s
         return;
       }
       setState((s) => s.map((r) => (r.channel === channel ? { ...r, connected: !connected, status: json.status } : r)));
+    } catch {
+      setError("The connection dropped. Please try again.");
     } finally {
       setBusy(null);
     }
@@ -94,7 +102,7 @@ export function ConnectPanel({ rows, brandId }: { rows: ConnectRow[]; brandId: s
       const sources: SyncSource[] = json.sources ?? [];
       const t = json.totals;
       setSyncResult(
-        `${t.conversations} new message(s), ${t.reviews} review(s) · ${t.synced ?? 0} synced, ${t.skipped ?? 0} skipped, ${t.errored ?? 0} errored`,
+        `${t.conversations} new comments and messages, ${t.reviews} new reviews. ${t.synced ?? 0} accounts refreshed${t.errored ? `, ${t.errored} had a problem` : ""}.`,
       );
       setSyncSources(sources);
     } finally {
@@ -108,21 +116,21 @@ export function ConnectPanel({ rows, brandId }: { rows: ConnectRow[]; brandId: s
     <Card>
       <SectionTitle
         title="Channels"
-        hint={`${connectedCount} of ${state.length} connected · tokens are stored server-side and never reach the browser`}
+        hint={`${connectedCount} of ${state.length} connected`}
         action={
           <button
             onClick={sync}
             disabled={syncing}
-            className="flex items-center gap-1.5 rounded-lg border border-ink-700 px-2.5 py-1.5 text-[12px] text-mist-200 hover:border-ink-600 disabled:opacity-50"
+            className="flex items-center gap-1.5 rounded-lg border border-ink-700 px-2.5 py-1.5 text-[13px] text-mist-200 hover:border-ink-600 disabled:opacity-50"
           >
-            {syncing ? <Loader2 size={13} className="animate-spin" /> : <RefreshCw size={13} />} Retrieve everything
+            {syncing ? <Loader2 size={13} className="animate-spin" /> : <RefreshCw size={13} />} Refresh all
           </button>
         }
       />
 
-      {syncResult && <p className="mb-3 rounded-lg bg-good-500/10 px-3 py-2 text-[12px] text-good-400">{syncResult}</p>}
+      {syncResult && <p className="mb-3 rounded-lg bg-good-500/10 px-3 py-2 text-[13px] text-good-400">{syncResult}</p>}
       {syncSources.length > 0 && (
-        <ul className="mb-3 space-y-1 rounded-lg border border-ink-700 px-3 py-2 text-[11.5px]">
+        <ul className="mb-3 space-y-1 rounded-lg border border-ink-700 px-3 py-2 text-[13px]">
           {syncSources.map((s) => (
             <li key={s.channel + s.handle} className="flex flex-wrap items-baseline gap-2">
               <Badge tone={s.status === "synced" ? "good" : s.status === "error" ? "bad" : "neutral"}>{s.status}</Badge>
@@ -133,7 +141,7 @@ export function ConnectPanel({ rows, brandId }: { rows: ConnectRow[]; brandId: s
           ))}
         </ul>
       )}
-      {error && <p className="mb-3 rounded-lg bg-bad-500/10 px-3 py-2 text-[12px] text-bad-400">{error}</p>}
+      {error && <p className="mb-3 rounded-lg bg-bad-500/10 px-3 py-2 text-[13px] text-bad-400">{error}</p>}
 
       <div className="space-y-2">
         {state.map((r) => {
@@ -141,30 +149,30 @@ export function ConnectPanel({ rows, brandId }: { rows: ConnectRow[]; brandId: s
           return (
             <div key={r.channel} className="rounded-xl border border-ink-700">
               <div className="flex flex-wrap items-center gap-3 p-3">
-                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-[12px] font-bold text-white" style={{ background: r.color }}>
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-[13px] font-bold text-white" style={{ background: r.color }}>
                   {r.label[0]}
                 </span>
-                <div className="min-w-0 flex-1">
+                <div className="min-w-0 basis-[calc(100%-3.5rem)] sm:flex-1 sm:basis-0">
                   <div className="flex items-center gap-2">
-                    <span className="truncate text-[13px] font-medium text-mist-100">{r.label}</span>
+                    <span className="truncate text-[14px] font-medium text-mist-100">{r.label}</span>
                     {r.connected ? (
                       <Badge tone={r.status === "expired" || r.status === "error" ? "bad" : "good"}>{r.status ?? "connected"}</Badge>
                     ) : (
                       <Badge tone="neutral">not connected</Badge>
                     )}
                   </div>
-                  <div className="truncate text-[11px] text-mist-400">{r.handle ?? r.unlocks[0]}</div>
+                  <div className="truncate text-[12px] text-mist-400">{r.handle ?? r.unlocks[0]}</div>
                 </div>
 
-                <button onClick={() => setExpanded(open ? null : r.channel)} className="text-[11.5px] text-mist-400 hover:text-mist-200">
-                  {open ? "Hide" : "What it unlocks"}
+                <button onClick={() => setExpanded(open ? null : r.channel)} aria-label={`${open ? "Hide" : "Show"} ${r.label} details`} className="ml-auto text-[13px] text-mist-400 hover:text-mist-200">
+                  {open ? "Hide" : "Details"}
                 </button>
 
                 <button
                   onClick={() => toggle(r.channel, r.connected)}
                   disabled={busy === r.channel}
                   className={clsx(
-                    "flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-medium transition-colors disabled:opacity-50",
+                    "flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[13px] font-medium transition-colors disabled:opacity-50",
                     r.connected
                       ? "border border-ink-700 text-mist-300 hover:border-bad-500/50 hover:text-bad-400"
                       : "bg-brand-500 text-[var(--a-on)] hover:bg-brand-600",
@@ -181,10 +189,20 @@ export function ConnectPanel({ rows, brandId }: { rows: ConnectRow[]; brandId: s
                 </button>
               </div>
 
+              {form === r.channel && (
+                <ConnectForm
+                  channel={r.channel} brandId={brandId}
+                  onDone={(handle) => {
+                    setForm(null);
+                    setState((s) => s.map((x) => (x.channel === r.channel ? { ...x, connected: true, status: "connected", handle } : x)));
+                  }}
+                />
+              )}
+
               {open && (
-                <div className="space-y-3 border-t border-ink-800 px-3 py-3 text-[11.5px]">
+                <div className="space-y-3 border-t border-ink-800 px-3 py-3 text-[13px]">
                   <div>
-                    <div className="mb-1 font-medium text-mist-200">Unlocks</div>
+                    <div className="mb-1 font-medium text-mist-200">What you can do</div>
                     <ul className="space-y-0.5 text-mist-400">
                       {r.unlocks.map((u) => (
                         <li key={u} className="flex gap-1.5">
@@ -192,14 +210,6 @@ export function ConnectPanel({ rows, brandId }: { rows: ConnectRow[]; brandId: s
                         </li>
                       ))}
                     </ul>
-                  </div>
-                  <div>
-                    <div className="mb-1 font-medium text-mist-200">Permissions requested</div>
-                    <div className="flex flex-wrap gap-1">
-                      {r.scopes.map((s) => (
-                        <code key={s} className="rounded bg-ink-800 px-1.5 py-0.5 text-[10px] text-mist-300">{s}</code>
-                      ))}
-                    </div>
                   </div>
                   {r.notes?.length ? (
                     <div>
@@ -209,11 +219,9 @@ export function ConnectPanel({ rows, brandId }: { rows: ConnectRow[]; brandId: s
                       </ul>
                     </div>
                   ) : null}
-                  {/* Already plain-language unless the server is a vendor
-                      deployment — see `envVars` in the connections page. */}
-                  <div className="flex items-center gap-1.5 text-mist-500">
-                    <Link2 size={11} /> Needs: {r.envVars.map((v) => <span key={v} className="mx-0.5 rounded bg-ink-800 px-1 py-0.5 text-[10px]">{v}</span>)}
-                  </div>
+                  {r.ready === false && !canConnectHere(r.channel) && (
+                    <p className="text-warn-400">{r.label} has to approve your company before posts can go out. Your administrator sets this up once.</p>
+                  )}
                 </div>
               )}
             </div>

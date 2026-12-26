@@ -12,7 +12,7 @@ export default async function BoardPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const sp = await searchParams;
-  const { db, brand, brandId } = pageContext(sp);
+  const { db, brand, brandId } = await pageContext(sp);
 
   // Boards are created lazily rather than at bootstrap, so a brand added at any
   // point still gets one on its first visit here.

@@ -1,3 +1,4 @@
+import { dayMonthYear } from "@/lib/when";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { pageContext, qs } from "@/lib/page-context";
@@ -26,7 +27,7 @@ export default async function ChannelsIndexPage({
   const sp = await searchParams;
   // Rows older than ten minutes kick a background refresh; the page renders the
   // store as it stands and RefreshOnce pulls the new numbers in a moment later.
-  const { db, brand, brandId, range, prev, days } = pageContext(sp);
+  const { db, brand, brandId, range, prev, days } = await pageContext(sp);
   // Kicked, never awaited: the render does not wait on YouTube/connector APIs.
   await ensureFreshStats(brandId);
   const link = qs(sp);
@@ -62,9 +63,9 @@ export default async function ChannelsIndexPage({
               }
             />
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[720px] text-[12px]">
+              <table className="w-full min-w-[720px] text-[13px]">
                 <thead>
-                  <tr className="border-b border-ink-800 text-left text-[10px] uppercase tracking-wider text-mist-400">
+                  <tr className="border-b border-ink-800 text-left text-[12px]  text-mist-400">
                     <th className="py-2 font-medium">Channel</th>
                     <th className="py-2 font-medium">Handle</th>
                     <th className="py-2 text-right font-medium">Followers</th>
@@ -73,7 +74,7 @@ export default async function ChannelsIndexPage({
                     <th className="py-2 text-right font-medium">Reach</th>
                     <th className="py-2 text-right font-medium">Eng. rate</th>
                     <th className="py-2 text-right font-medium">Posts</th>
-                    <th className="py-2 font-medium">Last synced</th>
+                    <th className="py-2 pl-6 font-medium">Last synced</th>
                     <th className="py-2" />
                   </tr>
                 </thead>
@@ -83,7 +84,7 @@ export default async function ChannelsIndexPage({
                     return (
                       <tr key={s.channel} className="border-b border-ink-800/60 last:border-0 hover:bg-ink-850/40">
                         <td className="py-2">
-                          <Link href={`/channels/${s.channel}${link}`} className="flex items-center gap-1.5 text-mist-100 hover:underline">
+                          <Link href={`/channels/${s.channel}${link}`} aria-label={`Open ${s.channel}`} className="flex items-center gap-1.5 text-mist-100 hover:underline">
                             <Dot color={s.color} />
                             {s.label}
                           </Link>
@@ -102,11 +103,11 @@ export default async function ChannelsIndexPage({
                         <td className="tnum py-2 text-right">{r ? fmt.n(r.reach) : "—"}</td>
                         <td className="tnum py-2 text-right">{r ? fmt.pct(r.engagementRate, 2) : "—"}</td>
                         <td className="tnum py-2 text-right text-mist-300">{s.posts.length}</td>
-                        <td className="py-2 text-[11px] text-mist-400">
-                          {s.lastSyncedAt ? new Date(s.lastSyncedAt).toLocaleDateString() : "never"}
+                        <td className="py-2 pl-6 text-[12px] text-mist-400">
+                          {s.lastSyncedAt ? dayMonthYear(s.lastSyncedAt) : "never"}
                         </td>
                         <td className="py-2 text-right">
-                          <Link href={`/channels/${s.channel}${link}`} className="inline-flex items-center text-mist-400 hover:text-mist-100">
+                          <Link href={`/channels/${s.channel}${link}`} aria-label={`Open ${s.channel}`} className="inline-flex items-center text-mist-400 hover:text-mist-100">
                             <ChevronRight size={14} />
                           </Link>
                         </td>
@@ -132,17 +133,17 @@ export default async function ChannelsIndexPage({
                 <Link key={s.channel} href={`/channels/${s.channel}${link}`} className="card card-hover p-4">
                   <div className="flex items-center gap-2">
                     <span
-                      className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-[13px] font-bold text-white"
+                      className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-[14px] font-bold text-white"
                       style={{ background: meta.color }}
                     >
                       {meta.label[0]}
                     </span>
-                    <span className="truncate text-[13px] font-medium text-mist-100">{meta.label}</span>
+                    <span className="truncate text-[14px] font-medium text-mist-100">{meta.label}</span>
                     <Badge tone={live ? "good" : "neutral"} className="ml-auto">
                       {s.connections.length === 0 ? "not connected" : live ? "connected" : "needs attention"}
                     </Badge>
                   </div>
-                  <div className="mt-3 text-[11.5px] text-mist-400">
+                  <div className="mt-3 text-[13px] text-mist-400">
                     {s.connections.length === 0
                       ? `No ${meta.label} account on ${brand.name}.`
                       : hasSignal(s)
@@ -158,14 +159,14 @@ export default async function ChannelsIndexPage({
         {missing.length > 0 && (
           <Card>
             <SectionTitle title="Not connected" hint="These tabs stay empty until the account is linked" />
-            <p className="text-[12.5px] leading-relaxed text-mist-400">
+            <p className="text-[14px] leading-relaxed text-mist-400">
               {missing.map((s) => s.label).join(", ")} {missing.length === 1 ? "has" : "have"} no account on{" "}
               {brand.name}. Nothing is estimated for a channel that is not connected — the tab reports
               what the platform reports, or it reports nothing.
             </p>
             <Link
               href={`/connections${link}`}
-              className="mt-3 inline-block rounded-lg border border-ink-700 px-3 py-1.5 text-[12px] text-mist-200 hover:border-ink-600"
+              className="mt-3 inline-block rounded-lg border border-ink-700 px-3 py-1.5 text-[13px] text-mist-200 hover:border-ink-600"
             >
               Go to connections
             </Link>

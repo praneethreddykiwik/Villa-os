@@ -89,7 +89,7 @@ export function CaseControls({
   return (
     <Card className="space-y-3">
       <div className="flex flex-wrap items-center gap-3">
-        <label className="text-[11px] text-mist-400">
+        <label className="text-[12px] text-mist-400">
           Status
           <select
             value={current}
@@ -98,7 +98,7 @@ export function CaseControls({
               setCurrent(next);
               await post({ action: "setStatus", status: next }, "status");
             }}
-            className="ml-2 rounded-lg border border-ink-700 bg-ink-850 px-2 py-1.5 text-[12px] text-mist-100 outline-none"
+            className="ml-2 rounded-lg border border-ink-700 bg-ink-850 px-2 py-1.5 text-[13px] text-mist-100 outline-none"
           >
             {LOAN_STATUSES.map((s) => (
               <option key={s} value={s}>{s.replace(/_/g, " ")}</option>
@@ -106,7 +106,7 @@ export function CaseControls({
           </select>
         </label>
 
-        <label className="text-[11px] text-mist-400">
+        <label className="text-[12px] text-mist-400">
           Officer
           <select
             value={owner}
@@ -114,7 +114,7 @@ export function CaseControls({
               setOwner(e.target.value);
               await post({ action: "reassign", assigneeId: e.target.value, customerId, note: "Manual reassignment" }, "owner");
             }}
-            className="ml-2 rounded-lg border border-ink-700 bg-ink-850 px-2 py-1.5 text-[12px] text-mist-100 outline-none"
+            className="ml-2 rounded-lg border border-ink-700 bg-ink-850 px-2 py-1.5 text-[13px] text-mist-100 outline-none"
           >
             <option value="">Unassigned</option>
             {officers.map((o) => (
@@ -126,7 +126,7 @@ export function CaseControls({
         <button
           onClick={toggleControl}
           disabled={busy === "control"}
-          className={`flex items-center gap-2 rounded-lg border px-3 py-1.5 text-[12px] ${
+          className={`flex items-center gap-2 rounded-lg border px-3 py-1.5 text-[13px] ${
             control === "AI_ACTIVE"
               ? "border-good-500/40 bg-good-500/10 text-good-400"
               : "border-warn-500/40 bg-warn-500/10 text-warn-400"
@@ -142,7 +142,7 @@ export function CaseControls({
           value={note}
           onChange={(e) => setNote(e.target.value)}
           placeholder="Add a case note…"
-          className="min-w-[220px] flex-1 rounded-lg border border-ink-700 bg-ink-850 px-2.5 py-1.5 text-[12px] outline-none focus:border-brand-500"
+          className="min-w-[220px] flex-1 rounded-lg border border-ink-700 bg-ink-850 px-2.5 py-1.5 text-[13px] outline-none focus:border-brand-500"
         />
         <button
           disabled={!note.trim() || busy !== null}
@@ -153,14 +153,14 @@ export function CaseControls({
               setMessage("Note added.");
             }
           }}
-          className="rounded-lg border border-ink-700 px-2.5 py-1.5 text-[12px] text-mist-200 hover:border-ink-600 disabled:opacity-40"
+          className="rounded-lg border border-ink-700 px-2.5 py-1.5 text-[13px] text-mist-200 hover:border-ink-600 disabled:opacity-40"
         >
           Add note
         </button>
       </div>
 
-      {error && <p className="text-[11.5px] text-bad-400">{error}</p>}
-      {message && <p className="text-[11.5px] text-good-400">{message}</p>}
+      {error && <p className="text-[13px] text-bad-400">{error}</p>}
+      {message && <p className="text-[13px] text-good-400">{message}</p>}
     </Card>
   );
 }

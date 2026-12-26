@@ -1,3 +1,4 @@
+import { readBody } from "@/lib/api-body";
 import { read } from "@/lib/db";
 import { assertCustomerAccess, authorize } from "@/lib/ops/auth";
 import { fail, handleError, ok } from "@/lib/ops/http";
@@ -33,7 +34,7 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   try {
     const session = await authorize(req, "sales:write");
-    const body = (await req.json()) as {
+    const body = ((await readBody(req)) as unknown) as {
       action:
         | "updateTask"
         | "logCall"

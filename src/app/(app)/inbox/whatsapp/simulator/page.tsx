@@ -86,8 +86,7 @@ export default function SimulatorPage() {
       <header className="mb-6">
         <h1 className="text-2xl font-semibold tracking-tight">Simulator</h1>
         <p className="mt-1 text-sm text-[var(--color-muted)]">
-          Talk to the agent exactly as a WhatsApp customer would. Same prompt, same tools, same
-          CRM writes — nothing is sent to Meta. Everything here shows up as a real lead.
+          Talk to the agent exactly as a WhatsApp customer would. Nothing is sent to a customer, but the chat is saved as a lead.
         </p>
       </header>
 
@@ -98,6 +97,7 @@ export default function SimulatorPage() {
               <div className="flex items-center gap-2 text-sm">
                 <span className="text-[var(--color-muted)]">Test number</span>
                 <input
+                  aria-label="Test phone number"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))}
                   className="w-40 rounded-md border border-[var(--color-line)] px-2 py-1 font-mono text-xs"
@@ -192,7 +192,7 @@ export default function SimulatorPage() {
                   key={o}
                   onClick={() => void send(o)}
                   disabled={busy}
-                  className="rounded-full border border-[var(--color-line)] px-3 py-1 text-left text-xs hover:bg-[var(--color-raised)] disabled:opacity-40"
+                  className="rounded-lg border border-[var(--color-line)] px-3 py-1 text-left text-xs hover:bg-[var(--color-raised)] disabled:opacity-40"
                 >
                   {o}
                 </button>
@@ -211,10 +211,10 @@ export default function SimulatorPage() {
                 <Row k="Lead score" v={`${meta.leadScore}/100`} />
                 <Row k="Temperature" v={meta.temperature} />
                 <Row k="Tools called" v={meta.toolsUsed.length ? meta.toolsUsed.join(", ") : "none"} />
-                <Row k="Input tokens" v={meta.usage.input.toLocaleString()} />
-                <Row k="Output tokens" v={meta.usage.output.toLocaleString()} />
-                <Row k="Cache read" v={meta.usage.cacheRead.toLocaleString()} />
-                <Row k="Cache write" v={meta.usage.cacheWrite.toLocaleString()} />
+                <Row k="Input tokens" v={meta.usage.input.toLocaleString("en-IN")} />
+                <Row k="Output tokens" v={meta.usage.output.toLocaleString("en-IN")} />
+                <Row k="Cache read" v={meta.usage.cacheRead.toLocaleString("en-IN")} />
+                <Row k="Cache write" v={meta.usage.cacheWrite.toLocaleString("en-IN")} />
               </dl>
               <p className="mt-3 border-t border-[var(--color-line)] pt-3 text-xs text-[var(--color-muted)]">
                 Cache read should climb after the first message. If it stays at zero, the prompt

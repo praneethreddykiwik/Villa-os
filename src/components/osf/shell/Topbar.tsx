@@ -50,8 +50,8 @@ export default function Topbar({
             aria-hidden
             className="shrink-0 text-[var(--color-faint)] transition-colors group-hover:text-[var(--color-muted)]"
           />
-          <span className="min-w-0 flex-1 truncate text-[13px] text-[var(--color-faint)]">Search pages…</span>
-          <kbd className="hidden shrink-0 rounded-md border border-[var(--color-line)] bg-[var(--color-surface)] px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-[var(--color-faint)] sm:block">
+          <span className="min-w-0 flex-1 truncate text-[14px] text-[var(--color-faint)]">Search pages…</span>
+          <kbd className="hidden shrink-0 rounded-md border border-[var(--color-line)] bg-[var(--color-surface)] px-1.5 py-0.5 text-[12px] font-medium tabular-nums text-[var(--color-faint)] sm:block">
             {hint}
           </kbd>
         </button>

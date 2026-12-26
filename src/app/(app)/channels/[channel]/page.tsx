@@ -1,3 +1,5 @@
+import { fullStamp } from "@/lib/when";
+import { plainError } from "@/lib/plain-error";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, PlugZap } from "lucide-react";
@@ -41,7 +43,7 @@ export default async function ChannelPage({
   // be empty by construction.
   if (!channel || !isChannelTab(channel)) notFound();
 
-  const { db, brand, brandId, range, prev, days } = pageContext(sp);
+  const { db, brand, brandId, range, prev, days } = await pageContext(sp);
   const link = qs(sp);
   const meta = channelMeta(channel);
   const snap = snapshotFor(db, brandId, channel, range, prev);
@@ -62,7 +64,7 @@ export default async function ChannelPage({
       />
 
       <div className="space-y-6 p-4 sm:p-6 lg:p-7">
-        <Link href={`/channels${link}`} className="inline-flex items-center gap-1.5 text-[12px] text-mist-400 hover:text-mist-100">
+        <Link href={`/channels${link}`} className="inline-flex items-center gap-1.5 text-[13px] text-mist-400 hover:text-mist-100">
           <ArrowLeft size={13} /> All channels
         </Link>
 
@@ -73,15 +75,15 @@ export default async function ChannelPage({
                 <PlugZap size={14} />
               </span>
               <div className="min-w-0">
-                <h2 className="text-[13px] font-semibold text-mist-100">{meta.label} is not connected</h2>
-                <p className="mt-1 max-w-xl text-[12.5px] leading-relaxed text-mist-400">
+                <h2 className="text-[14px] font-semibold text-mist-100">{meta.label} is not connected</h2>
+                <p className="mt-1 max-w-xl text-[14px] leading-relaxed text-mist-400">
                   {brand.name} has no {meta.label} account on this workspace, so there is no handle, no
                   follower count and no metric for this tab to report. Connect the account and the figures
                   below fill in from {meta.label}&apos;s own reporting.
                 </p>
                 <Link
                   href={`/connections${link}`}
-                  className="mt-3 inline-block rounded-lg border border-ink-700 px-3 py-1.5 text-[12px] text-mist-200 hover:border-ink-600"
+                  className="mt-3 inline-block rounded-lg border border-ink-700 px-3 py-1.5 text-[13px] text-mist-200 hover:border-ink-600"
                 >
                   Connect {meta.label}
                 </Link>
@@ -92,9 +94,9 @@ export default async function ChannelPage({
           <Card>
             <SectionTitle
               title="Account"
-              hint="Handle, follower level and sync state as the connector last reported them"
+              hint="The connected account and its followers"
               action={
-                <Link href={`/connections${link}`} className="text-[11px] text-mist-400 hover:text-mist-100">
+                <Link href={`/connections${link}`} className="text-[12px] text-mist-400 hover:text-mist-100">
                   Manage
                 </Link>
               }
@@ -104,24 +106,24 @@ export default async function ChannelPage({
                 <div key={c.id} className="rounded-xl border border-ink-800 p-3">
                   <div className="flex items-center gap-2">
                     <Dot color={meta.color} />
-                    <span className="truncate text-[13px] font-medium text-mist-100">{c.handle}</span>
+                    <span className="truncate text-[14px] font-medium text-mist-100">{c.handle}</span>
                     <Badge tone={c.status === "connected" ? "good" : "bad"} className="ml-auto">{c.status}</Badge>
                   </div>
                   <div className="tnum mt-2 text-[19px] font-semibold tracking-tight text-mist-100">
                     {fmt.full(c.followers)}
                   </div>
-                  <div className="text-[11px] text-mist-400">followers reported by {meta.label}</div>
-                  <div className="mt-2 text-[10.5px] text-mist-400">
-                    Last synced {c.lastSyncedAt ? new Date(c.lastSyncedAt).toLocaleString() : "never"}
+                  <div className="text-[12px] text-mist-400">followers reported by {meta.label}</div>
+                  <div className="mt-2 text-[12px] text-mist-400">
+                    Last synced {c.lastSyncedAt ? fullStamp(c.lastSyncedAt) : "never"}
                   </div>
                   {c.lastError && (
-                    <p className="mt-2 rounded-lg bg-bad-500/10 px-2 py-1.5 text-[11px] text-bad-400">{c.lastError}</p>
+                    <p className="mt-2 rounded-lg bg-bad-500/10 px-2 py-1.5 text-[12px] text-bad-400">{plainError(c.lastError, meta.label, "account")}</p>
                   )}
                 </div>
               ))}
             </div>
             {snap.supportedFormats.length > 0 && (
-              <p className="mt-3 text-[10.5px] text-mist-400">
+              <p className="mt-3 text-[12px] text-mist-400">
                 Publishable formats on {meta.label}: {snap.supportedFormats.join(", ")}.
               </p>
             )}
@@ -202,10 +204,10 @@ export default async function ChannelPage({
                     />
                     <div className="mb-2 flex items-baseline gap-2">
                       <span className="tnum text-2xl font-semibold tracking-tight text-mist-100">{fmt.n(r.followers)}</span>
-                      <span className={`tnum text-[12px] font-semibold ${r.followerDelta >= 0 ? "text-good-400" : "text-bad-400"}`}>
+                      <span className={`tnum text-[13px] font-semibold ${r.followerDelta >= 0 ? "text-good-400" : "text-bad-400"}`}>
                         {r.followerDelta >= 0 ? "+" : ""}{fmt.full(r.followerDelta)}
                       </span>
-                      <span className="text-[11px] text-mist-400">over {days} days</span>
+                      <span className="text-[12px] text-mist-400">over {days} days</span>
                     </div>
                     <TrendArea
                       data={snap.series}
@@ -219,7 +221,7 @@ export default async function ChannelPage({
 
             {!r && (
               <Card>
-                <p className="py-6 text-center text-[12.5px] text-mist-400">
+                <p className="py-6 text-center text-[14px] text-mist-400">
                   Posts published to {meta.label} in this period are listed below, but {meta.label} has
                   reported no daily account figures for it — so followers, impressions and reach have
                   nothing behind them and are left out rather than shown as zero.
@@ -234,7 +236,7 @@ export default async function ChannelPage({
                   hint={`Only the formats ${meta.label} accepts, averaged over posts published this period`}
                 />
                 {snap.posts.length === 0 ? (
-                  <p className="py-6 text-center text-[12.5px] text-mist-400">
+                  <p className="py-6 text-center text-[14px] text-mist-400">
                     Nothing has been published to {meta.label} in the last {days} days, so there is no
                     format to compare.
                   </p>
@@ -242,7 +244,7 @@ export default async function ChannelPage({
                   <div className="space-y-3">
                     {snap.formats.map((f) => (
                       <div key={f.format}>
-                        <div className="mb-1 flex items-center gap-2 text-[11.5px]">
+                        <div className="mb-1 flex items-center gap-2 text-[13px]">
                           <span className="w-16 capitalize text-mist-300">{f.format}</span>
                           <span className="tnum text-mist-400">{f.posts} posts</span>
                           <span className="tnum ml-auto text-mist-100">{f.posts ? `${fmt.n(f.reach)} reach` : "—"}</span>
@@ -261,14 +263,14 @@ export default async function ChannelPage({
                   hint="Ranked by reach. Platforms report one metric set per post, so a post cross-published elsewhere shows its combined figures."
                 />
                 {snap.posts.length === 0 ? (
-                  <p className="py-6 text-center text-[12.5px] text-mist-400">
+                  <p className="py-6 text-center text-[14px] text-mist-400">
                     No post has gone out to {meta.label} in the last {days} days.
                   </p>
                 ) : (
                   <div className="overflow-x-auto">
-                    <table className="w-full min-w-[560px] text-[11.5px]">
+                    <table className="w-full min-w-[560px] text-[13px]">
                       <thead>
-                        <tr className="border-b border-ink-800 text-left text-[10px] uppercase tracking-wider text-mist-400">
+                        <tr className="border-b border-ink-800 text-left text-[12px]  text-mist-400">
                           <th className="py-2 font-medium">Post</th>
                           <th className="py-2 font-medium">Format</th>
                           <th className="py-2 text-right font-medium">Reach</th>

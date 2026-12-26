@@ -1,3 +1,4 @@
+import { stamp, dayMonthYear } from "@/lib/when";
 import Link from "next/link";
 import {
   FileText,
@@ -110,7 +111,7 @@ export function ConversationList({
                     {lead?.name?.trim() || (lead ? `+${lead.phone}` : "Unknown contact")}
                   </p>
                 </div>
-                <span className="shrink-0 text-[11px] tabular-nums text-[var(--color-faint)]">
+                <span className="shrink-0 text-[12px] tabular-nums text-[var(--color-faint)]">
                   {timeAgo(conversation.last_message_at)}
                 </span>
               </div>
@@ -159,12 +160,7 @@ const ROLE_LABELS: Record<MessageRole, string> = {
 };
 
 function messageTime(iso: string): string {
-  return new Date(iso).toLocaleString("en-IN", {
-    day: "numeric",
-    month: "short",
-    hour: "numeric",
-    minute: "2-digit",
-  });
+  return stamp(iso);
 }
 
 /**
@@ -234,7 +230,7 @@ function MessageBubble({ message }: { message: ThreadMessage }) {
       <div className={`max-w-[78%] ${system ? "max-w-full" : ""}`}>
         <div className={`rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${BUBBLE_STYLES[message.role]}`}>
           {template && (
-            <p className="mb-1 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--color-gold-300)]">
+            <p className="mb-1 flex items-center gap-1.5 text-[12px] font-semibold  text-[var(--color-gold-300)]">
               <FileText size={11} strokeWidth={2} aria-hidden />
               Approved template
             </p>
@@ -253,7 +249,7 @@ function MessageBubble({ message }: { message: ThreadMessage }) {
         </div>
 
         <p
-          className={`mt-1 px-1 text-[10px] tabular-nums text-[var(--color-faint)] ${
+          className={`mt-1 px-1 text-[12px] tabular-nums text-[var(--color-faint)] ${
             system ? "text-center" : outbound ? "text-right" : ""
           }`}
         >
@@ -272,11 +268,7 @@ export function MessageThread({ messages }: { messages: ThreadMessage[] }) {
 
   const days: Array<{ day: string; items: ThreadMessage[] }> = [];
   for (const message of messages) {
-    const day = new Date(message.created_at).toLocaleDateString("en-IN", {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-    });
+    const day = dayMonthYear(message.created_at);
     const last = days[days.length - 1];
     if (last && last.day === day) last.items.push(message);
     else days.push({ day, items: [message] });

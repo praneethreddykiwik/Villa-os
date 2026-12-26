@@ -1,5 +1,6 @@
 "use client";
 
+import { clock, stamp, weekdayDay } from "@/lib/when";
 import { useMemo, useState } from "react";
 import {
   AlertTriangle, CalendarDays, CalendarPlus, Check, Clock, Loader2, MessageCircle, Phone, RefreshCw, UserRound, X,
@@ -27,11 +28,11 @@ function label(status: AppointmentStatus): string {
 }
 
 function timeOf(iso: string): string {
-  return new Date(iso).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+  return clock(iso);
 }
 
 function dayHeading(iso: string): string {
-  return new Date(iso).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "short" });
+  return weekdayDay(iso);
 }
 
 interface ApiEnvelope {
@@ -310,14 +311,14 @@ export function AppointmentsView({
   function slotPicker() {
     if (loadingSlots) {
       return (
-        <div className="flex items-center gap-2 rounded-xl border border-ink-700 p-3 text-[12px] text-mist-400">
+        <div className="flex items-center gap-2 rounded-xl border border-ink-700 p-3 text-[13px] text-mist-400">
           <Loader2 size={13} className="animate-spin" /> Loading open slots…
         </div>
       );
     }
     if (!slotDays.length) {
       return (
-        <p className="rounded-xl border border-ink-700 p-3 text-[12px] text-mist-400">
+        <p className="rounded-xl border border-ink-700 p-3 text-[13px] text-mist-400">
           No open slots in the next 14 days.
         </p>
       );
@@ -327,8 +328,8 @@ export function AppointmentsView({
         {slotDays.map(([day, list]) => (
           <div key={day}>
             <div className="mb-1.5 flex items-center gap-2">
-              <h3 className="text-[11px] font-semibold uppercase tracking-wider text-mist-400">{dayHeading(day)}</h3>
-              <span className="text-[10.5px] text-mist-500">{relativeDay(new Date(day).toISOString())}</span>
+              <h3 className="text-[12px] font-semibold  text-mist-400">{dayHeading(day)}</h3>
+              <span className="text-[12px] text-mist-500">{relativeDay(new Date(day).toISOString())}</span>
               <span className="h-px flex-1 bg-ink-700" />
             </div>
             <div className="flex flex-wrap gap-1.5">
@@ -337,11 +338,11 @@ export function AppointmentsView({
                   key={s.startsAt}
                   onClick={() => pickSlot(s.startsAt)}
                   disabled={busy !== null}
-                  className="tnum rounded-lg border border-ink-700 px-2 py-1 text-[11.5px] text-mist-200 hover:border-brand-500 hover:text-mist-100 disabled:opacity-40"
+                  className="tnum rounded-lg border border-ink-700 px-2 py-1 text-[13px] text-mist-200 hover:border-brand-500 hover:text-mist-100 disabled:opacity-40"
                   title={`${s.remaining} place(s) left`}
                 >
                   {timeOf(s.startsAt)}
-                  <span className="ml-1 text-[10px] text-mist-500">·{s.remaining}</span>
+                  <span className="ml-1 text-[12px] text-mist-500">·{s.remaining}</span>
                 </button>
               ))}
             </div>
@@ -356,12 +357,10 @@ export function AppointmentsView({
     const sent = notifications
       .filter((n) => n.entityId === a.id)
       .sort((x, y) => y.createdAt.localeCompare(x.createdAt));
-    const stamp = (iso: string) =>
-      new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-    return (
-      <div className="mt-2 grid gap-3 rounded-lg border border-ink-700 bg-ink-900/40 p-2.5 text-[10.5px] md:grid-cols-3">
+        return (
+      <div className="mt-2 grid gap-3 rounded-lg border border-ink-700 bg-ink-900/40 p-2.5 text-[12px] md:grid-cols-3">
         <div>
-          <div className="mb-1 font-semibold uppercase tracking-wider text-mist-500">Source</div>
+          <div className="mb-1 font-semibold  text-mist-500">Source</div>
           <div className="text-mist-300">{a.channel.replace("_", " ")}</div>
           <div className="text-mist-500">by {a.createdBy} · {stamp(a.createdAt)}</div>
           <a
@@ -372,7 +371,7 @@ export function AppointmentsView({
           </a>
         </div>
         <div>
-          <div className="mb-1 font-semibold uppercase tracking-wider text-mist-500">History</div>
+          <div className="mb-1 font-semibold  text-mist-500">History</div>
           <ul className="space-y-0.5">
             {a.history.map((h, i) => (
               <li key={i} className="text-mist-400">
@@ -384,7 +383,7 @@ export function AppointmentsView({
           </ul>
         </div>
         <div>
-          <div className="mb-1 font-semibold uppercase tracking-wider text-mist-500">Notifications</div>
+          <div className="mb-1 font-semibold  text-mist-500">Notifications</div>
           {sent.length ? (
             <ul className="space-y-0.5">
               {sent.map((n) => (
@@ -419,13 +418,13 @@ export function AppointmentsView({
         )}
       >
         <div className="flex flex-wrap items-center gap-2.5">
-          <span className="tnum flex shrink-0 items-center gap-1 text-[12px] text-mist-200">
+          <span className="tnum flex shrink-0 items-center gap-1 text-[13px] text-mist-200">
             <Clock size={11} className="text-mist-400" /> {timeOf(a.startsAt)}
           </span>
 
           <div className="min-w-0 flex-1">
-            <div className="text-[12.5px] text-mist-100">{a.customerName}</div>
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10.5px] text-mist-400">
+            <div className="text-[14px] text-mist-100">{a.customerName}</div>
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px] text-mist-400">
               <span className="tnum flex items-center gap-1">
                 {a.channel === "whatsapp" ? <MessageCircle size={9} /> : <Phone size={9} />} {a.customerPhone}
               </span>
@@ -435,13 +434,13 @@ export function AppointmentsView({
               </span>
               <span>· {a.durationMinutes}m</span>
             </div>
-            {a.notes && <p className="mt-1 text-[10.5px] leading-relaxed text-mist-500">{a.notes}</p>}
+            {a.notes && <p className="mt-1 text-[12px] leading-relaxed text-mist-500">{a.notes}</p>}
             {a.cancelledReason && (
-              <p className="mt-1 text-[10.5px] leading-relaxed text-mist-500">Reason: {a.cancelledReason}</p>
+              <p className="mt-1 text-[12px] leading-relaxed text-mist-500">Reason: {a.cancelledReason}</p>
             )}
             <button
               onClick={() => setOpen((o) => (o === a.id ? null : a.id))}
-              className="mt-1 text-[10.5px] text-mist-500 underline-offset-2 hover:text-mist-300 hover:underline"
+              className="mt-1 text-[12px] text-mist-500 underline-offset-2 hover:text-mist-300 hover:underline"
             >
               {open === a.id ? "Hide details" : "Details"}
             </button>
@@ -457,7 +456,7 @@ export function AppointmentsView({
                 <button
                   onClick={() => void close(a.id, "confirmed")}
                   disabled={busy !== null}
-                  className="rounded-lg border border-ink-700 px-2 py-1 text-[10.5px] text-mist-300 hover:border-good-500/50 hover:text-good-400 disabled:opacity-40"
+                  className="rounded-lg border border-ink-700 px-2 py-1 text-[12px] text-mist-300 hover:border-good-500/50 hover:text-good-400 disabled:opacity-40"
                 >
                   Confirm
                 </button>
@@ -466,7 +465,7 @@ export function AppointmentsView({
                 <button
                   onClick={() => void close(a.id, "completed")}
                   disabled={busy !== null}
-                  className="flex items-center gap-1 rounded-lg border border-ink-700 px-2 py-1 text-[10.5px] text-mist-300 hover:border-good-500/50 hover:text-good-400 disabled:opacity-40"
+                  className="flex items-center gap-1 rounded-lg border border-ink-700 px-2 py-1 text-[12px] text-mist-300 hover:border-good-500/50 hover:text-good-400 disabled:opacity-40"
                 >
                   <Check size={10} /> Completed
                 </button>
@@ -475,7 +474,7 @@ export function AppointmentsView({
                 <button
                   onClick={() => { setPending({ id: a.id, to: "no_show" }); setReason(""); }}
                   disabled={busy !== null}
-                  className="rounded-lg border border-ink-700 px-2 py-1 text-[10.5px] text-mist-300 hover:border-bad-500/50 hover:text-bad-400 disabled:opacity-40"
+                  className="rounded-lg border border-ink-700 px-2 py-1 text-[12px] text-mist-300 hover:border-bad-500/50 hover:text-bad-400 disabled:opacity-40"
                 >
                   No-show
                 </button>
@@ -484,7 +483,7 @@ export function AppointmentsView({
                 <button
                   onClick={() => void loadSlots(a.id)}
                   disabled={busy !== null}
-                  className="flex items-center gap-1 rounded-lg border border-ink-700 px-2 py-1 text-[10.5px] text-mist-300 hover:border-ink-600 hover:text-mist-100 disabled:opacity-40"
+                  className="flex items-center gap-1 rounded-lg border border-ink-700 px-2 py-1 text-[12px] text-mist-300 hover:border-ink-600 hover:text-mist-100 disabled:opacity-40"
                 >
                   <RefreshCw size={10} /> Reschedule
                 </button>
@@ -492,7 +491,7 @@ export function AppointmentsView({
               <button
                 onClick={() => { setPending({ id: a.id, to: "cancelled" }); setReason(""); }}
                 disabled={busy !== null}
-                className="rounded-lg border border-ink-700 px-2 py-1 text-[10.5px] text-mist-400 hover:border-bad-500/50 hover:text-bad-400 disabled:opacity-40"
+                className="rounded-lg border border-ink-700 px-2 py-1 text-[12px] text-mist-400 hover:border-bad-500/50 hover:text-bad-400 disabled:opacity-40"
               >
                 Cancel
               </button>
@@ -502,24 +501,24 @@ export function AppointmentsView({
 
         {pending?.id === a.id && (
           <div className="mt-2 flex flex-wrap items-center gap-2 rounded-lg border border-ink-700 bg-ink-850 p-2">
-            <span className="text-[11px] text-mist-300">Why {label(pending.to)}?</span>
+            <span className="text-[12px] text-mist-300">Why {label(pending.to)}?</span>
             <input
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               autoFocus
               placeholder={pending.to === "no_show" ? "Did not arrive, phone unanswered…" : "Buyer postponed indefinitely…"}
-              className="min-w-[200px] flex-1 rounded-lg border border-ink-700 bg-ink-900 px-2 py-1 text-[11.5px] outline-none focus:border-brand-500"
+              className="min-w-[200px] flex-1 rounded-lg border border-ink-700 bg-ink-900 px-2 py-1 text-[13px] outline-none focus:border-brand-500"
             />
             <button
               onClick={() => void close(a.id, pending.to, reason)}
               disabled={busy !== null || !reason.trim()}
-              className="rounded-lg bg-brand-500 px-2.5 py-1 text-[11px] font-medium text-[var(--a-on)] hover:bg-brand-600 disabled:opacity-40"
+              className="rounded-lg bg-brand-500 px-2.5 py-1 text-[12px] font-medium text-[var(--a-on)] hover:bg-brand-600 disabled:opacity-40"
             >
               Save
             </button>
             <button
               onClick={() => { setPending(null); setReason(""); }}
-              className="rounded-lg border border-ink-700 px-2 py-1 text-[11px] text-mist-400 hover:text-mist-100"
+              className="rounded-lg border border-ink-700 px-2 py-1 text-[12px] text-mist-400 hover:text-mist-100"
             >
               Cancel
             </button>
@@ -528,7 +527,7 @@ export function AppointmentsView({
 
         {slotTarget === a.id && (
           <div className="mt-2 space-y-2">
-            <div className="flex items-center gap-2 text-[11px] text-mist-400">
+            <div className="flex items-center gap-2 text-[12px] text-mist-400">
               <span>Pick a new time — the current one stays free for this booking.</span>
               <button onClick={() => setSlotTarget(null)} className="ml-auto text-mist-400 hover:text-mist-100">
                 <X size={12} />
@@ -546,19 +545,19 @@ export function AppointmentsView({
       {(error || notice) && (
         <div className="space-y-2">
           {error && (
-            <div className="flex items-start gap-2 rounded-xl border border-bad-500/35 bg-bad-500/[0.06] p-3 text-[12px] text-bad-400">
+            <div className="flex items-start gap-2 rounded-xl border border-bad-500/35 bg-bad-500/[0.06] p-3 text-[13px] text-bad-400">
               <AlertTriangle size={13} className="mt-0.5 shrink-0" />
               <div>
                 <p>{error}</p>
                 {alternatives.length > 0 && (
                   <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                    <span className="text-[11px] text-mist-400">Still open:</span>
+                    <span className="text-[12px] text-mist-400">Still open:</span>
                     {alternatives.map((s) => (
                       <button
                         key={s.startsAt}
                         onClick={() => pickSlot(s.startsAt)}
                         disabled={busy !== null}
-                        className="tnum rounded-lg border border-ink-700 px-2 py-1 text-[11px] text-mist-200 hover:border-brand-500 hover:text-mist-100 disabled:opacity-40"
+                        className="tnum rounded-lg border border-ink-700 px-2 py-1 text-[12px] text-mist-200 hover:border-brand-500 hover:text-mist-100 disabled:opacity-40"
                       >
                         {dayHeading(s.startsAt)}, {timeOf(s.startsAt)}
                       </button>
@@ -572,7 +571,7 @@ export function AppointmentsView({
             </div>
           )}
           {notice && (
-            <div className="flex items-center gap-2 rounded-xl border border-good-500/30 bg-good-500/[0.06] p-3 text-[12px] text-good-400">
+            <div className="flex items-center gap-2 rounded-xl border border-good-500/30 bg-good-500/[0.06] p-3 text-[13px] text-good-400">
               <Check size={13} /> {notice}
               <button onClick={() => setNotice(null)} className="ml-auto hover:text-mist-100">
                 <X size={12} />
@@ -589,7 +588,7 @@ export function AppointmentsView({
           action={
             <button
               onClick={() => (slotTarget === "new" ? setSlotTarget(null) : void loadSlots("new"))}
-              className="flex items-center gap-1.5 rounded-lg border border-ink-700 px-2.5 py-1.5 text-[12px] text-mist-200 hover:border-ink-600"
+              className="flex items-center gap-1.5 rounded-lg border border-ink-700 px-2.5 py-1.5 text-[13px] text-mist-200 hover:border-ink-600"
             >
               <CalendarPlus size={13} /> {slotTarget === "new" ? "Close" : "New visit"}
             </button>
@@ -599,7 +598,7 @@ export function AppointmentsView({
         {slotTarget === "new" ? (
           <div className="space-y-3">
             <div className="grid gap-2 md:grid-cols-2">
-              <label className="text-[11px] text-mist-400">
+              <label className="text-[12px] text-mist-400">
                 Existing lead
                 <select
                   value={form.leadId}
@@ -614,7 +613,7 @@ export function AppointmentsView({
                       customerPhone: lead?.phone ?? f.customerPhone,
                     }));
                   }}
-                  className="mt-1 w-full rounded-lg border border-ink-700 bg-ink-850 px-2 py-1.5 text-[12px] text-mist-100 outline-none focus:border-brand-500"
+                  className="mt-1 w-full rounded-lg border border-ink-700 bg-ink-850 px-2 py-1.5 text-[13px] text-mist-100 outline-none focus:border-brand-500"
                 >
                   <option value="">Not linked to a lead</option>
                   {leads.map((l) => (
@@ -623,12 +622,12 @@ export function AppointmentsView({
                 </select>
               </label>
 
-              <label className="text-[11px] text-mist-400">
+              <label className="text-[12px] text-mist-400">
                 Assigned to
                 <select
                   value={form.assignedTo}
                   onChange={(e) => setForm((f) => ({ ...f, assignedTo: e.target.value }))}
-                  className="mt-1 w-full rounded-lg border border-ink-700 bg-ink-850 px-2 py-1.5 text-[12px] text-mist-100 outline-none focus:border-brand-500"
+                  className="mt-1 w-full rounded-lg border border-ink-700 bg-ink-850 px-2 py-1.5 text-[13px] text-mist-100 outline-none focus:border-brand-500"
                 >
                   <option value="">Unassigned — the desk will fill it in</option>
                   {staff.map((s) => (
@@ -637,32 +636,32 @@ export function AppointmentsView({
                 </select>
               </label>
 
-              <label className="text-[11px] text-mist-400">
+              <label className="text-[12px] text-mist-400">
                 Name
                 <input
                   value={form.customerName}
                   onChange={(e) => setForm((f) => ({ ...f, customerName: e.target.value }))}
                   placeholder="Who is coming"
-                  className="mt-1 w-full rounded-lg border border-ink-700 bg-ink-850 px-2 py-1.5 text-[12px] outline-none focus:border-brand-500"
+                  className="mt-1 w-full rounded-lg border border-ink-700 bg-ink-850 px-2 py-1.5 text-[13px] outline-none focus:border-brand-500"
                 />
               </label>
 
-              <label className="text-[11px] text-mist-400">
+              <label className="text-[12px] text-mist-400">
                 Phone
                 <input
                   value={form.customerPhone}
                   onChange={(e) => setForm((f) => ({ ...f, customerPhone: e.target.value }))}
                   placeholder="+91…"
-                  className="mt-1 w-full rounded-lg border border-ink-700 bg-ink-850 px-2 py-1.5 text-[12px] outline-none focus:border-brand-500"
+                  className="mt-1 w-full rounded-lg border border-ink-700 bg-ink-850 px-2 py-1.5 text-[13px] outline-none focus:border-brand-500"
                 />
               </label>
 
-              <label className="text-[11px] text-mist-400">
+              <label className="text-[12px] text-mist-400">
                 Came in via
                 <select
                   value={form.channel}
                   onChange={(e) => setForm((f) => ({ ...f, channel: e.target.value as AppointmentChannel }))}
-                  className="mt-1 w-full rounded-lg border border-ink-700 bg-ink-850 px-2 py-1.5 text-[12px] text-mist-100 outline-none focus:border-brand-500"
+                  className="mt-1 w-full rounded-lg border border-ink-700 bg-ink-850 px-2 py-1.5 text-[13px] text-mist-100 outline-none focus:border-brand-500"
                 >
                   {CHANNELS.map((c) => (
                     <option key={c} value={c}>{c.replace("_", " ")}</option>
@@ -670,22 +669,22 @@ export function AppointmentsView({
                 </select>
               </label>
 
-              <label className="text-[11px] text-mist-400">
+              <label className="text-[12px] text-mist-400">
                 Notes
                 <input
                   value={form.notes}
                   onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))}
                   placeholder="Bringing family, wants the corner plot…"
-                  className="mt-1 w-full rounded-lg border border-ink-700 bg-ink-850 px-2 py-1.5 text-[12px] outline-none focus:border-brand-500"
+                  className="mt-1 w-full rounded-lg border border-ink-700 bg-ink-850 px-2 py-1.5 text-[13px] outline-none focus:border-brand-500"
                 />
               </label>
             </div>
 
-            <p className="text-[11px] text-mist-400">Pick a time to book — the visit is created the moment you choose.</p>
+            <p className="text-[12px] text-mist-400">Pick a time to book — the visit is created the moment you choose.</p>
             {slotPicker()}
           </div>
         ) : (
-          <p className="text-[12px] text-mist-400">
+          <p className="text-[13px] text-mist-400">
             {buckets.live.length
               ? `${buckets.live.length} visit(s) currently holding a slot for ${brandName}.`
               : `Nothing booked for ${brandName} yet.`}
@@ -712,7 +711,7 @@ export function AppointmentsView({
             {buckets.today.map((a) => row(a))}
           </div>
         ) : (
-          <p className="py-6 text-center text-[12px] text-mist-400">Nothing left on today&rsquo;s plan.</p>
+          <p className="py-6 text-center text-[13px] text-mist-400">Nothing left on today&rsquo;s plan.</p>
         )}
       </Card>
 
@@ -723,8 +722,8 @@ export function AppointmentsView({
             {buckets.upcoming.map(([day, list]) => (
               <div key={day}>
                 <div className="mb-1.5 flex items-center gap-2">
-                  <h3 className="text-[11px] font-semibold uppercase tracking-wider text-mist-400">{dayHeading(day)}</h3>
-                  <span className="text-[10.5px] text-mist-500">{relativeDay(new Date(day).toISOString())}</span>
+                  <h3 className="text-[12px] font-semibold  text-mist-400">{dayHeading(day)}</h3>
+                  <span className="text-[12px] text-mist-500">{relativeDay(new Date(day).toISOString())}</span>
                   <span className="h-px flex-1 bg-ink-700" />
                 </div>
                 <div className="space-y-1.5">
@@ -739,7 +738,7 @@ export function AppointmentsView({
             hint={`Nothing is on the calendar for ${brandName}. Book one above — the times offered are the ones the team is actually open for.`}
           />
         ) : (
-          <p className="py-6 text-center text-[12px] text-mist-400">Nothing after today.</p>
+          <p className="py-6 text-center text-[13px] text-mist-400">Nothing after today.</p>
         )}
       </Card>
 

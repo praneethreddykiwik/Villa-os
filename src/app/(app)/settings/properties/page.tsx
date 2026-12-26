@@ -49,7 +49,7 @@ export default async function VillaPropertiesPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const sp = await searchParams;
-  const { db, brand, brandId } = pageContext(sp);
+  const { db, brand, brandId } = await pageContext(sp);
 
   // The same bundle the agents read, so the counts here are the agents' view
   // rather than a second query that could disagree with it.
@@ -73,9 +73,9 @@ export default async function VillaPropertiesPage({
               ].map((c) => (
                 <div key={c.label} className="rounded-lg border border-ink-700 p-3">
                   <div className="text-[20px] font-medium text-mist-100">{c.n}</div>
-                  <div className="text-[11.5px] text-mist-400">{c.label}</div>
+                  <div className="text-[13px] text-mist-400">{c.label}</div>
                   {c.n === 0 && (
-                    <div className="mt-1 text-[11px] text-amber-400">
+                    <div className="mt-1 text-[12px] text-warn-400">
                       Nothing here — the agents cannot answer questions about this.
                     </div>
                   )}
@@ -83,7 +83,7 @@ export default async function VillaPropertiesPage({
               ))}
             </div>
           ) : (
-            <p className="text-[12px] text-amber-400">
+            <p className="text-[13px] text-warn-400">
               The property records could not be read just now. The agents fall back to their written instructions
               until this recovers.
             </p>
@@ -97,10 +97,10 @@ export default async function VillaPropertiesPage({
               <li key={s.href}>
                 <Link href={s.href} className="flex items-start justify-between gap-4 py-3 hover:opacity-80">
                   <div className="min-w-0">
-                    <div className="text-[12.5px] font-medium text-mist-100">{s.label}</div>
-                    <div className="mt-0.5 text-[11.5px] text-mist-400">{s.detail}</div>
+                    <div className="text-[14px] font-medium text-mist-100">{s.label}</div>
+                    <div className="mt-0.5 text-[13px] text-mist-400">{s.detail}</div>
                   </div>
-                  <span className="shrink-0 text-[11.5px] text-[var(--color-gold-300)]">Open</span>
+                  <span className="shrink-0 text-[13px] text-[var(--color-gold-300)]">Open</span>
                 </Link>
               </li>
             ))}
@@ -108,9 +108,9 @@ export default async function VillaPropertiesPage({
         </Card>
 
         <Card>
-          <SectionTitle title="The assistant's own wording" hint="Tone and phrasing, as opposed to the facts above" />
-          <Link href="/inbox/whatsapp/training" className="btn-ghost !py-2 text-xs">
-            Open training
+          <SectionTitle title="What the assistant says" hint="Your own questions and answers for WhatsApp" />
+          <Link href="/settings/whatsapp" className="btn-ghost !py-2 text-xs">
+            Edit answers
           </Link>
         </Card>
       </div>

@@ -219,7 +219,7 @@ export function buildBriefing(customerId: string): Briefing {
     "Main Concerns": objections.length ? objections.join("; ") : "None recorded",
     "Important Questions": questions.length ? questions.join(" | ") : "None recorded",
     "Last Conversation": lastInbound
-      ? `${new Date(lastInbound.createdAt).toLocaleString()} — "${lastInbound.body.slice(0, 120)}"`
+      ? `${new Date(lastInbound.createdAt).toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" })} — "${lastInbound.body.slice(0, 120)}"`
       : "No inbound messages",
   };
 

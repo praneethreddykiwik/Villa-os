@@ -30,7 +30,7 @@ export async function GET(
     return NextResponse.json({ error: "bad path" }, { status: 400 });
   }
 
-  const url = await signInboundMedia(objectPath);
+  const url = await signInboundMedia(objectPath).catch(() => null);
   if (!url) return NextResponse.json({ error: "not found" }, { status: 404 });
 
   // Redirect rather than proxy: the bytes go straight from storage to the

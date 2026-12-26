@@ -1,5 +1,6 @@
 import { createHmac } from "node:crypto";
 import { isIP } from "node:net";
+import { keepAlive } from "../background";
 import { mutate, read } from "../db";
 import { uid } from "../ids";
 
@@ -611,7 +612,7 @@ export async function sendTestEvent(subscriberId: string): Promise<WebhookDelive
  */
 export function emit(event: GlentreeEvent, data: Record<string, unknown>): void {
   try {
-    void dispatch(event, data).catch(() => {});
+    keepAlive(dispatch(event, data));
   } catch {
     /* never let an emit reach the caller */
   }

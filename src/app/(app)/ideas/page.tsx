@@ -18,7 +18,7 @@ export default async function IdeasPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const sp = await searchParams;
-  const { db, brand, brandId } = pageContext(sp);
+  const { db, brand, brandId } = await pageContext(sp);
   const link = qs(sp);
   const ideas = db.ideas.filter((i) => i.brandId === brandId).sort((a, b) => b.score - a.score);
 
@@ -49,12 +49,12 @@ export default async function IdeasPage({
                   <span className="grid h-6 w-6 place-items-center rounded-lg bg-warn-500/12 text-warn-400"><Lightbulb size={12} /></span>
                   <Badge tone="neutral">{i.format}</Badge>
                   <Badge tone="neutral">{i.angle}</Badge>
-                  <span className="tnum ml-auto text-[11px] font-semibold text-mist-200">{i.score}</span>
+                  <span className="tnum ml-auto text-[12px] font-semibold text-mist-200">{i.score}</span>
                 </div>
-                <h3 className="text-[13.5px] font-semibold leading-snug text-mist-100">{i.title}</h3>
-                <p className="mt-1.5 text-[12px] italic leading-relaxed text-mist-300">&ldquo;{i.hook}&rdquo;</p>
+                <h3 className="text-[14px] font-semibold leading-snug text-mist-100">{i.title}</h3>
+                <p className="mt-1.5 text-[13px] italic leading-relaxed text-mist-300">&ldquo;{i.hook}&rdquo;</p>
 
-                <ol className="mt-3 space-y-1 text-[11.5px] text-mist-400">
+                <ol className="mt-3 space-y-1 text-[13px] text-mist-400">
                   {i.outline.map((step, n) => (
                     <li key={n} className="flex gap-2">
                       <span className="tnum text-mist-500">{n + 1}.</span>
@@ -64,13 +64,13 @@ export default async function IdeasPage({
                 </ol>
 
                 <div className="mt-3 rounded-lg border border-ink-700 bg-ink-850/60 px-2.5 py-2">
-                  <div className="text-[10px] font-medium uppercase tracking-wider text-mist-400">Why now</div>
-                  <p className="mt-0.5 text-[11.5px] leading-relaxed text-mist-300">{i.reason}</p>
+                  <div className="text-[12px] font-medium  text-mist-400">Why now</div>
+                  <p className="mt-0.5 text-[13px] leading-relaxed text-mist-300">{i.reason}</p>
                 </div>
 
                 <Link
                   href={`/board${link}`}
-                  className="mt-3 rounded-lg bg-brand-500 px-3 py-1.5 text-center text-[12px] font-medium text-[var(--a-on)] hover:bg-brand-600"
+                  className="mt-3 rounded-lg bg-brand-500 px-3 py-1.5 text-center text-[13px] font-medium text-[var(--a-on)] hover:bg-brand-600"
                 >
                   Plan it on the board
                 </Link>

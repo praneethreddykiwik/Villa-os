@@ -50,6 +50,7 @@ export const TAB_CATALOGUE: TabGroup[] = [
     group: "Create & publish",
     items: [
       { href: "/showcase", label: "Project Showcase" },
+      { href: "/compose", label: "Create a post" },
       { href: "/publish-v2", label: "Publish a video" },
       { href: "/board", label: "Board" },
       { href: "/calendar", label: "Calendar" },

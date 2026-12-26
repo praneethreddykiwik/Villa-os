@@ -71,7 +71,7 @@ export default async function InventoryPage({
     <>
       <PageHeader
         title="Inventory"
-        sub="Live plot-by-plot availability, counted from the same rows the AI agent reads before it tells a customer what is left."
+        sub="Which villas are still available. The assistant tells customers the same numbers."
         actions={
           <div className="text-right">
             <p className="stat text-xl tabular-nums">{formatNumber(counts.available)}</p>
@@ -92,7 +92,7 @@ export default async function InventoryPage({
           and are still true — the deployment is just behind the migration. */}
       {schemaError && <SetupNotice missing={[]} detail={schemaError} />}
 
-      <div className="mb-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mb-5 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <Stat label="Units loaded" value={total > 0 ? formatNumber(total) : "—"} sub={`${projects.length} project${projects.length === 1 ? "" : "s"}`} />
         <Stat label="Available" value={formatNumber(counts.available)} gold />
         <Stat
@@ -169,7 +169,7 @@ function Legend({ className = "" }: { className?: string }) {
           {UNIT_STATUS_LABELS[status]}
         </span>
       ))}
-      <span className="ml-auto text-[11px] text-[var(--color-faint)]">
+      <span className="ml-auto text-[12px] text-[var(--color-faint)]">
         Select a tile to change its status
       </span>
     </div>
@@ -180,13 +180,13 @@ function CountStrip({ counts, total }: { counts: StatusCounts; total: number }) 
   return (
     <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1">
       {UNIT_STATUSES.filter((status) => counts[status] > 0).map((status) => (
-        <span key={status} className="flex items-center gap-1.5 text-[11px] text-[var(--color-muted)]">
+        <span key={status} className="flex items-center gap-1.5 text-[12px] text-[var(--color-muted)]">
           <span className={`h-2 w-2 rounded-sm ${UNIT_STATUS_DOT[status]}`} aria-hidden />
           {UNIT_STATUS_LABELS[status]}
           <span className="tabular-nums text-[var(--color-ink)]">{counts[status]}</span>
         </span>
       ))}
-      {total === 0 && <span className="text-[11px] text-[var(--color-faint)]">No units loaded</span>}
+      {total === 0 && <span className="text-[12px] text-[var(--color-faint)]">No units loaded</span>}
     </div>
   );
 }
@@ -216,7 +216,7 @@ function ProjectSection({ project, selectedId }: { project: ProjectBoard; select
         <div className="mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
           <CountStrip counts={project.counts} total={project.total} />
           <div className="min-w-[180px] flex-1">
-            <div className="mb-1 flex items-baseline justify-between text-[11px]">
+            <div className="mb-1 flex items-baseline justify-between text-[12px]">
               <span className="text-[var(--color-faint)]">Absorption</span>
               <span className="tabular-nums text-[var(--color-gold-300)]">{formatPercent(pct, 0)}</span>
             </div>
@@ -248,24 +248,24 @@ function TypeSection({ type, selectedId }: { type: TypeBoard; selectedId?: strin
       <header className="mb-2.5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1.5 border-b border-[var(--color-line)] pb-2">
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <h3 className="text-sm font-semibold text-[var(--color-ink)]">{type.name}</h3>
-          <span className="text-[11px] tabular-nums text-[var(--color-muted)]">
+          <span className="text-[12px] tabular-nums text-[var(--color-muted)]">
             {type.plotAreaSqyd ? `${formatNumber(type.plotAreaSqyd)} yd²` : null}
             {type.plotAreaSqyd && type.builtUpSft ? " · " : null}
             {type.builtUpSft ? `${formatNumber(type.builtUpSft)} sft` : null}
           </span>
           {type.priceInr !== null ? (
-            <span className="text-[11px] tabular-nums text-[var(--color-gold-300)]">
+            <span className="text-[12px] tabular-nums text-[var(--color-gold-300)]">
               {formatInr(type.priceInr)}
             </span>
           ) : (
-            <span className="text-[11px] text-[var(--color-warm)]">Price confirmed by sales</span>
+            <span className="text-[12px] text-[var(--color-warm)]">Price confirmed by sales</span>
           )}
         </div>
         <CountStrip counts={type.counts} total={type.total} />
       </header>
 
       {type.verificationNote && (
-        <p className="mb-2.5 text-[11px] leading-relaxed text-[var(--color-warm)]">{type.verificationNote}</p>
+        <p className="mb-2.5 text-[12px] leading-relaxed text-[var(--color-warm)]">{type.verificationNote}</p>
       )}
 
       {type.units.length === 0 ? (
@@ -309,7 +309,7 @@ function UnitTile({ unit, selected }: { unit: UnitRow; selected: boolean }) {
           UNIT_STATUS_TILE[status]
         } ${selected ? "ring-2 ring-[var(--color-gold-500)] ring-offset-2 ring-offset-[var(--color-canvas)]" : ""}`}
       >
-        <span className="max-w-full truncate px-1 text-[11px] font-semibold tabular-nums">
+        <span className="max-w-full truncate px-1 text-[12px] font-semibold tabular-nums">
           {unit.unit_number}
         </span>
         {unit.is_corner && (
@@ -409,7 +409,7 @@ function UnitInspector({
           <button type="submit" className="btn-gold w-full justify-center">
             Save status
           </button>
-          <p className="text-[11px] leading-relaxed text-[var(--color-muted)]">
+          <p className="text-[12px] leading-relaxed text-[var(--color-muted)]">
             This changes what the agent tells the next customer who asks, so the change is written to
             the activity log with who made it.
           </p>

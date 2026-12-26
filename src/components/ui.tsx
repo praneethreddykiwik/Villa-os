@@ -27,7 +27,7 @@ export function Card({
       className={clsx(
         baseClass,
         interactive && (variant === "liquid" ? "liquid-glass-interactive" : "card-interactive"),
-        "p-5.5",
+        "min-w-0 p-4 sm:p-5.5",
         className,
       )}
     >
@@ -48,8 +48,8 @@ export function SectionTitle({
   return (
     <div className="mb-4 flex items-start justify-between gap-4">
       <div>
-        <h2 className="text-[15.5px] font-semibold tracking-tight text-mist-100">{title}</h2>
-        {hint && <p className="mt-0.5 text-xs text-mist-400">{hint}</p>}
+        <h2 className="text-[17px] font-semibold tracking-tight text-mist-100">{title}</h2>
+        {hint && <p className="mt-0.5 text-[13px] text-mist-400">{hint}</p>}
       </div>
       {action}
     </div>
@@ -71,31 +71,21 @@ export function Stat({
   invertDelta?: boolean;
   sparkProgress?: number;
 }) {
-  const good = delta === undefined ? null : invertDelta ? delta < 0 : delta > 0;
+  // No change is neither good nor bad, so it gets no colour and no arrow.
+  const flat = delta === undefined || Math.abs(delta) < 0.05;
+  const good = invertDelta ? (delta ?? 0) < 0 : (delta ?? 0) > 0;
   return (
-    <div className="liquid-glass-card liquid-glass-interactive p-4.5">
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-mist-400">{label}</span>
-        {delta !== undefined && (
-          <span
-            className={clsx(
-              "tnum inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[10.5px] font-semibold tracking-tight border",
-              good === null
-                ? "border-ink-700 text-mist-400"
-                : good
-                ? "border-good-500/25 bg-good-500/10 text-good-400"
-                : "border-bad-500/25 bg-bad-500/10 text-bad-400",
-            )}
-          >
-            {delta >= 0 ? "↑ " : "↓ "}
-            {Math.abs(delta).toFixed(1)}%
+    <div className="card p-4.5">
+      <div className="text-[13px] font-medium text-mist-400">{label}</div>
+      <div className="mt-2 flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+        <span className="tnum text-[26px] font-semibold leading-tight tracking-tight text-mist-100">{value}</span>
+        {!flat && (
+          <span className={clsx("tnum text-[13px] font-medium", good ? "text-good-400" : "text-bad-400")}>
+            {delta! > 0 ? "↑" : "↓"} {Math.abs(delta!).toFixed(Math.abs(delta!) < 10 ? 1 : 0)}%
           </span>
         )}
       </div>
-      <div className="mt-2.5">
-        <div className="tnum text-2xl font-bold tracking-tight text-mist-100">{value}</div>
-      </div>
-      {sub && <div className="mt-1.5 text-[11px] text-mist-400">{sub}</div>}
+      {sub && <div className="mt-1 text-[13px] text-mist-400">{sub}</div>}
       {sparkProgress !== undefined && (
         <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-ink-800/80">
           <div
@@ -125,7 +115,7 @@ export function Badge({
     warn: "border-warn-500/30 bg-warn-500/15 text-warn-400",
     bad: "border-bad-500/30 bg-bad-500/15 text-bad-400",
     brand: "border-brand-500/35 bg-brand-500/15 text-brand-300",
-    holographic: "holographic-sheen font-semibold text-white",
+    holographic: "holographic-sheen font-semibold",
   };
   const dotTones = {
     neutral: "bg-mist-400",
@@ -133,12 +123,12 @@ export function Badge({
     warn: "bg-warn-400",
     bad: "bg-bad-400",
     brand: "bg-brand-400",
-    holographic: "bg-white",
+    holographic: "bg-[var(--a-on)]",
   };
   return (
     <span
       className={clsx(
-        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium tracking-tight shadow-sm transition-all",
+        "inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[12px] font-medium",
         tones[tone],
         className,
       )}
@@ -161,26 +151,26 @@ export function Button({
 }) {
   const variants = {
     primary:
-      "relative overflow-hidden bg-gradient-to-b from-brand-400 to-brand-500 text-[var(--a-on)] font-medium shadow-md shadow-brand-500/15 hover:from-brand-300 hover:to-brand-400 active:scale-[0.98] border border-white/10 rounded-full",
+      "bg-brand-500 text-[var(--a-on)] font-semibold hover:bg-brand-600 rounded-[9px]",
     secondary:
-      "bg-ink-800 border border-ink-700 text-mist-200 hover:bg-ink-700 hover:text-mist-100 hover:border-ink-600 active:scale-[0.98] rounded-full",
+      "bg-ink-800 border border-ink-700 text-mist-200 hover:bg-ink-700 hover:text-mist-100 hover:border-ink-600 rounded-[9px]",
     glass:
-      "glass-card border-ink-700/80 text-mist-200 hover:text-mist-100 hover:border-ink-600 active:scale-[0.98] shadow-sm rounded-full",
+      "glass-card border-ink-700/80 text-mist-200 hover:text-mist-100 hover:border-ink-600 rounded-[9px]",
     liquid:
       /* hover:text-white here was white-on-white in light mode: the liquid pill
          is a translucent white surface, so the hover state erased the label. */
-      "liquid-glass-button text-mist-200 hover:text-mist-100 active:scale-[0.97] rounded-full",
+      "liquid-glass-button text-mist-200 hover:text-mist-100 rounded-[9px]",
     holographic:
-      "holographic-sheen text-white font-semibold rounded-full shadow-lg shadow-purple-500/25 active:scale-[0.96]",
+      "holographic-sheen font-semibold rounded-[9px]",
     ghost:
-      "text-mist-400 hover:text-mist-100 hover:bg-ink-800/60 active:scale-[0.98] rounded-full",
+      "text-mist-400 hover:text-mist-100 hover:bg-ink-800/60 rounded-[9px]",
     danger:
-      "bg-bad-500/12 border border-bad-500/30 text-bad-400 hover:bg-bad-500/20 active:scale-[0.98] rounded-full",
+      "bg-bad-500/12 border border-bad-500/30 text-bad-400 hover:bg-bad-500/20 rounded-[9px]",
   };
   const sizes = {
-    sm: "px-3 py-1 text-[11.5px] gap-1.5",
-    md: "px-4 py-1.5 text-[12.5px] gap-2",
-    lg: "px-5 py-2.5 text-[14px] gap-2.5",
+    sm: "px-3 py-1.5 text-[13px] gap-1.5",
+    md: "px-4 py-2 text-[14px] gap-2",
+    lg: "px-5 py-2.5 text-[15px] gap-2.5",
   };
   return (
     <button
@@ -212,7 +202,7 @@ export function LiquidSegmentedControl<T extends string>({
   return (
     <div
       className={clsx(
-        "inline-flex items-center gap-1 rounded-full border border-ink-800/80 bg-ink-950/40 p-1 backdrop-blur-2xl shadow-sm",
+        "inline-flex items-center gap-1 rounded-[10px] border border-ink-700 bg-ink-850 p-1",
         className,
       )}
     >
@@ -224,17 +214,17 @@ export function LiquidSegmentedControl<T extends string>({
             type="button"
             onClick={() => onChange(opt.id)}
             className={clsx(
-              "relative flex items-center gap-1.5 rounded-full px-3.5 py-1 text-[12px] font-medium transition-all duration-200 outline-none",
+              "relative flex items-center gap-1.5 rounded-[7px] px-3 py-1 text-[13px] font-medium transition-colors",
               active
-                ? "bg-ink-700 text-mist-100 shadow-sm border border-brand-500/55"
-                : "text-mist-400 hover:text-mist-200 hover:bg-ink-800/60",
+                ? "bg-ink-700 text-mist-100 border border-brand-500/75"
+                : "border border-transparent text-mist-400 hover:text-mist-200 hover:bg-ink-800/60",
             )}
           >
             <span>{opt.label}</span>
             {opt.count !== undefined && (
               <span
                 className={clsx(
-                  "tnum rounded-full px-1.5 py-0.2 text-[10px]",
+                  "tnum rounded-lg px-1.5 py-0.2 text-[12px]",
                   active ? "bg-ink-700 text-mist-100" : "bg-ink-800 text-mist-400",
                 )}
               >
@@ -273,8 +263,15 @@ export function Bar({ value, max, color }: { value: number; max: number; color?:
 export const fmt = {
   n: (v?: number | null) => (typeof v === "number" && !Number.isNaN(v) ? (Math.abs(v) >= 1000 ? Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(v) : String(Math.round(v))) : "0"),
   full: (v?: number | null) => (typeof v === "number" && !Number.isNaN(v) ? Intl.NumberFormat("en").format(Math.round(v)) : "0"),
-  money: (v?: number | null) => (typeof v === "number" && !Number.isNaN(v) ? `$${Intl.NumberFormat("en", { maximumFractionDigits: v < 100 ? 2 : 0 }).format(v)}` : "$0"),
-  moneyCompact: (v?: number | null) => (typeof v === "number" && !Number.isNaN(v) ? `$${Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(v)}` : "$0"),
+  // Rupees, grouped and shortened the Indian way (lakh, crore). The connected ad
+  // account reports in INR; these were labelled as dollars.
+  money: (v?: number | null) => (typeof v === "number" && !Number.isNaN(v) ? `₹${Intl.NumberFormat("en-IN", { maximumFractionDigits: v < 100 ? 2 : 0 }).format(v)}` : "₹0"),
+  moneyCompact: (v?: number | null) => {
+    if (typeof v !== "number" || Number.isNaN(v)) return "₹0";
+    if (Math.abs(v) >= 1e7) return `₹${(v / 1e7).toFixed(2)} Cr`;
+    if (Math.abs(v) >= 1e5) return `₹${(v / 1e5).toFixed(1)} L`;
+    return `₹${Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 }).format(v)}`;
+  },
   pct: (v?: number | null, d = 1) => (typeof v === "number" && !Number.isNaN(v) ? `${v.toFixed(d)}%` : "0%"),
   x: (v?: number | null) => (typeof v === "number" && !Number.isNaN(v) ? `${v.toFixed(2)}x` : "0x"),
 };

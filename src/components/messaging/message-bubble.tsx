@@ -1,5 +1,6 @@
 "use client";
 
+import { clock } from "@/lib/when";
 import { useEffect, useState } from "react";
 import { Check, CheckCheck, CornerUpLeft, Loader2, Pencil, Play, Smile, Trash2 } from "lucide-react";
 import clsx from "clsx";
@@ -49,20 +50,20 @@ export function MessageBubble({
   const [draft, setDraft] = useState(parsed.type === "text" ? parsed.text : "");
   const mediaUrl = useSignedMedia(parsed.type !== "text" ? parsed.media : undefined, resolveMedia);
 
-  const time = new Date(message.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  const time = clock(message.createdAt);
   const senderName = message.sender?.fullName ?? "Unknown";
 
   return (
     <div className={clsx("group flex gap-2", mine ? "flex-row-reverse" : "flex-row")}>
       {!mine && (
-        <span className="mt-auto grid h-7 w-7 shrink-0 place-items-center rounded-full bg-ink-700 text-[10px] font-semibold text-mist-200">
+        <span className="mt-auto grid h-7 w-7 shrink-0 place-items-center rounded-full bg-ink-700 text-[12px] font-semibold text-mist-200">
           {senderName.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase()}
         </span>
       )}
 
       <div className={clsx("flex min-w-0 max-w-[min(560px,78%)] flex-col", mine ? "items-end" : "items-start")}>
         {showSender && !mine && (
-          <span className="mb-0.5 px-1 text-[10.5px] font-medium text-mist-400">{senderName}</span>
+          <span className="mb-0.5 px-1 text-[12px] font-medium text-mist-400">{senderName}</span>
         )}
 
         <div
@@ -76,7 +77,7 @@ export function MessageBubble({
           {parsed.replyTo && (
             <div
               className={clsx(
-                "mb-1.5 rounded-lg border-l-2 px-2 py-1 text-[11px]",
+                "mb-1.5 rounded-lg border-l-2 px-2 py-1 text-[12px]",
                 mine ? "border-[var(--a-on)]/50 bg-[var(--a-on)]/15" : "border-brand-500 bg-ink-800",
               )}
             >
@@ -95,7 +96,7 @@ export function MessageBubble({
                   <Loader2 size={16} className="animate-spin opacity-60" />
                 </div>
               )}
-              {parsed.caption && <p className="mt-1 text-[13px] leading-relaxed">{parsed.caption}</p>}
+              {parsed.caption && <p className="mt-1 text-[14px] leading-relaxed">{parsed.caption}</p>}
             </div>
           )}
 
@@ -104,12 +105,12 @@ export function MessageBubble({
               {mediaUrl ? (
                 <audio controls src={mediaUrl} className="h-8 max-w-[240px]" />
               ) : (
-                <span className="flex items-center gap-2 text-[12px] opacity-70">
+                <span className="flex items-center gap-2 text-[13px] opacity-70">
                   <Play size={13} /> Loading voice note…
                 </span>
               )}
               {parsed.durationSec ? (
-                <span className="tnum text-[10.5px] opacity-70">{Math.round(parsed.durationSec)}s</span>
+                <span className="tnum text-[12px] opacity-70">{Math.round(parsed.durationSec)}s</span>
               ) : null}
             </div>
           )}
@@ -128,17 +129,17 @@ export function MessageBubble({
                     }
                     if (e.key === "Escape") setEditing(false);
                   }}
-                  className="min-w-[180px] rounded border border-[var(--a-on)]/30 bg-[var(--a-on)]/10 px-2 py-1 text-[13px] outline-none"
+                  className="min-w-[180px] rounded border border-[var(--a-on)]/30 bg-[var(--a-on)]/10 px-2 py-1 text-[14px] outline-none"
                 />
-                <button onClick={() => { onEdit(message.id, draft); setEditing(false); }} className="text-[11px] underline">
+                <button onClick={() => { onEdit(message.id, draft); setEditing(false); }} className="text-[12px] underline">
                   Save
                 </button>
               </div>
             ) : (
-              <p className="whitespace-pre-wrap break-words text-[13px] leading-relaxed">{parsed.text}</p>
+              <p className="whitespace-pre-wrap break-words text-[14px] leading-relaxed">{parsed.text}</p>
             ))}
 
-          <div className={clsx("mt-1 flex items-center gap-1.5 text-[10px]", mine ? "opacity-80" : "text-mist-400")}>
+          <div className={clsx("mt-1 flex items-center gap-1.5 text-[12px]", mine ? "opacity-80" : "text-mist-400")}>
             <span className="tnum">{time}</span>
             {message.editedAt && <span>· edited</span>}
             {mine && (message.isReadByMe ? <CheckCheck size={11} /> : <Check size={11} />)}
@@ -152,7 +153,7 @@ export function MessageBubble({
                   onClick={() => onReact(message.id, emoji)}
                   title={ids.map((id) => profilesById.get(id)?.fullName ?? "Someone").join(", ")}
                   className={clsx(
-                    "rounded-full px-1.5 py-0.5 text-[11px]",
+                    "rounded-lg px-1.5 py-0.5 text-[12px]",
                     mine ? "bg-[var(--a-on)]/20" : "bg-ink-700",
                   )}
                 >
@@ -187,7 +188,7 @@ export function MessageBubble({
                   <button
                     key={e}
                     onClick={() => { onReact(message.id, e); setShowReactions(false); }}
-                    className="rounded px-1 text-[14px] hover:bg-ink-800"
+                    className="rounded px-1 text-[15px] hover:bg-ink-800"
                   >
                     {e}
                   </button>

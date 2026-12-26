@@ -1,4 +1,5 @@
 import { getSession } from "@/lib/auth/session";
+import { showOperatorDetail } from "@/lib/whitelabel";
 import { OpsHome } from "@/components/ops/home";
 
 export const dynamic = "force-dynamic";
@@ -16,6 +17,7 @@ export default async function OpsPage() {
 
   return (
     <OpsHome
+      diagnostics={showOperatorDetail()}
       session={{
         name: session.fullName,
         roles: session.roles,

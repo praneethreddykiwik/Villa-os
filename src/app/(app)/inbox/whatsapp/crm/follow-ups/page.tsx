@@ -1,3 +1,4 @@
+import { dayKey } from "@/lib/when";
 import Link from "next/link";
 import { CheckCircle, Plus, Send, AlertTriangle } from "lucide-react";
 import {
@@ -86,7 +87,7 @@ export default async function FollowUpsPage({
     {
       key: "overdue",
       title: "Overdue",
-      hint: "The scheduled moment has passed and nobody has closed these out.",
+      hint: "These are past their time and still open.",
       rows: overdue,
     },
     { key: "today", title: "Due today", hint: "Still inside today.", rows: today },
@@ -103,7 +104,7 @@ export default async function FollowUpsPage({
     <>
       <PageHeader
         title="Follow-ups"
-        sub="Scheduled nudges, by channel. Nothing here is sent automatically unless an automation owns it — dispatch state is shown per row so a plan is never mistaken for a delivery."
+        sub="Reminders to get back to people. These are for your team; nothing is sent to the customer on its own."
         actions={<RepFilter team={team} active={rep} counts={countByRep(everyFollowUp)} />}
       />
 
@@ -114,7 +115,7 @@ export default async function FollowUpsPage({
         </div>
       )}
 
-      <div className="mb-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mb-5 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <Stat label="Open" value={formatNumber(openOnes.length)} sub={`${formatNumber(followUps.length)} on record`} />
         <Stat
           label="Overdue"
@@ -122,11 +123,11 @@ export default async function FollowUpsPage({
           sub={overdue.length ? "Past the scheduled time" : "Nothing has slipped"}
           gold={overdue.length > 0}
         />
-        <Stat label="Dispatched" value={formatNumber(dispatched)} sub="Actually left the building" />
+        <Stat label="Sent" value={formatNumber(dispatched)} sub="Messages that went out" />
         <Stat
-          label="WhatsApp, no template"
+          label="WhatsApp, own words"
           value={formatNumber(templateless)}
-          sub={`Rejected by Meta if the ${SERVICE_WINDOW_HOURS}h window has closed`}
+          sub={`Only arrives within ${SERVICE_WINDOW_HOURS} hours of their last message`}
         />
       </div>
 
@@ -169,7 +170,7 @@ export default async function FollowUpsPage({
                 title={section.title}
                 hint={section.hint}
                 actions={
-                  <span className="text-[11px] tabular-nums text-[var(--color-faint)]">
+                  <span className="text-[12px] tabular-nums text-[var(--color-faint)]">
                     {formatNumber(section.rows.length)}
                   </span>
                 }
@@ -183,7 +184,7 @@ export default async function FollowUpsPage({
                         <th className="th">Channel</th>
                         <th className="th">Message</th>
                         <th className="th">Owner</th>
-                        <th className="th">Dispatch</th>
+                        <th className="th">Sent</th>
                         <th className="th text-right">Status</th>
                       </tr>
                     </thead>
@@ -203,13 +204,7 @@ export default async function FollowUpsPage({
 }
 
 function isToday(iso: string, now: number): boolean {
-  const at = new Date(iso);
-  const today = new Date(now);
-  return (
-    at.getFullYear() === today.getFullYear() &&
-    at.getMonth() === today.getMonth() &&
-    at.getDate() === today.getDate()
-  );
+  return dayKey(iso) === dayKey(now);
 }
 
 /** Owner id, or the sentinel the filter uses for "nobody owns this". */
@@ -273,14 +268,14 @@ function FollowUpRow({ row, next, now }: { row: CrmFollowUp; next: string; now: 
           <span className="text-[var(--color-faint)]">Lead removed</span>
         )}
         {row.lead?.name && (
-          <span className="mt-0.5 block text-[11px] text-[var(--color-muted)]">+{row.lead.phone}</span>
+          <span className="mt-0.5 block text-[12px] text-[var(--color-muted)]">+{row.lead.phone}</span>
         )}
       </td>
 
       <td className="td whitespace-nowrap">
         <span className="text-sm tabular-nums">{formatDateTime(row.scheduled_at)}</span>
         <span
-          className={`mt-0.5 block text-[11px] ${overdue ? "font-medium text-[var(--color-danger)]" : "text-[var(--color-muted)]"}`}
+          className={`mt-0.5 block text-[12px] ${overdue ? "font-medium text-[var(--color-danger)]" : "text-[var(--color-muted)]"}`}
         >
           {dueLabel(row.scheduled_at, now)}
         </span>
@@ -290,10 +285,10 @@ function FollowUpRow({ row, next, now }: { row: CrmFollowUp; next: string; now: 
 
       <td className="td max-w-sm">
         {row.template_name ? (
-          <span className="font-mono text-[11px] text-[var(--color-gold-300)]">{row.template_name}</span>
+          <span className="font-mono text-[12px] text-[var(--color-gold-300)]">{row.template_name}</span>
         ) : (
-          <span className="text-[11px] text-[var(--color-faint)]">
-            {row.channel === "whatsapp" ? "Free text — no template recorded" : "Free text"}
+          <span className="text-[12px] text-[var(--color-faint)]">
+            {row.channel === "whatsapp" ? "Written by your team" : "Written by your team"}
           </span>
         )}
         {row.message && (
@@ -302,7 +297,7 @@ function FollowUpRow({ row, next, now }: { row: CrmFollowUp; next: string; now: 
           </span>
         )}
         {row.ai_generated && (
-          <span className="mt-1 block text-[10px] uppercase tracking-[0.12em] text-[var(--color-gold-300)]">
+          <span className="mt-1 block text-[12px]  text-[var(--color-gold-300)]">
             AI drafted
           </span>
         )}
@@ -363,7 +358,7 @@ function NewFollowUpForm({
           Schedule a follow-up
         </span>
         <span className="ml-2 text-xs font-normal text-[var(--color-muted)]">
-          Records the intent. Delivery is a separate step.
+          Reminds your team. It does not message the customer.
         </span>
       </summary>
 

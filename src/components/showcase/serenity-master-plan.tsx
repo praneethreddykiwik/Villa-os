@@ -818,7 +818,7 @@ export function SerenityMasterPlan({
                 <div className="flex justify-between">
                   <dt className="text-mist-400">Built-up</dt>
                   <dd className="tnum text-mist-100">
-                    {vt?.exact ? `${vt.totalSqFt.toLocaleString()} sq ft` : "To be confirmed"}
+                    {vt?.exact ? `${vt.totalSqFt.toLocaleString("en-IN")} sq ft` : "To be confirmed"}
                   </dd>
                 </div>
                 {vt && (
@@ -828,10 +828,10 @@ export function SerenityMasterPlan({
                         Nearest published type · indicative
                       </div>
                     )}
-                    <div className="flex justify-between"><dt className="text-mist-400 pl-2">Ground floor</dt><dd className="tnum text-mist-300">{vt.floors.ground.toLocaleString()} sq ft</dd></div>
-                    <div className="flex justify-between"><dt className="text-mist-400 pl-2">First floor</dt><dd className="tnum text-mist-300">{vt.floors.first.toLocaleString()} sq ft</dd></div>
-                    <div className="flex justify-between"><dt className="text-mist-400 pl-2">Second floor</dt><dd className="tnum text-mist-300">{vt.floors.second.toLocaleString()} sq ft</dd></div>
-                    <div className="flex justify-between"><dt className="text-mist-400 pl-2">Total</dt><dd className="tnum text-mist-300">{vt.totalSqFt.toLocaleString()} sq ft</dd></div>
+                    <div className="flex justify-between"><dt className="text-mist-400 pl-2">Ground floor</dt><dd className="tnum text-mist-300">{vt.floors.ground.toLocaleString("en-IN")} sq ft</dd></div>
+                    <div className="flex justify-between"><dt className="text-mist-400 pl-2">First floor</dt><dd className="tnum text-mist-300">{vt.floors.first.toLocaleString("en-IN")} sq ft</dd></div>
+                    <div className="flex justify-between"><dt className="text-mist-400 pl-2">Second floor</dt><dd className="tnum text-mist-300">{vt.floors.second.toLocaleString("en-IN")} sq ft</dd></div>
+                    <div className="flex justify-between"><dt className="text-mist-400 pl-2">Total</dt><dd className="tnum text-mist-300">{vt.totalSqFt.toLocaleString("en-IN")} sq ft</dd></div>
                   </>
                 )}
                 <div className="flex justify-between">

@@ -1,5 +1,6 @@
 "use client";
 
+import { dayMonth } from "@/lib/when";
 import { useMemo, useState } from "react";
 import {
   AlertCircle, Calendar, Check, Clock, Plus, Settings2, Shield, Trash2, User, X, Zap,
@@ -158,20 +159,21 @@ export function BoardView({ board: initialBoard, cards: initialCards }: { board:
             }
           }}
           placeholder={`Quick add to "${board.columns[0]?.name ?? "board"}"...`}
-          className="min-w-0 flex-1 rounded-lg border border-ink-700 bg-ink-850 px-3 py-2 text-[13px] outline-none placeholder:text-mist-500 focus:border-brand-500"
+          className="min-w-0 flex-1 rounded-lg border border-ink-700 bg-ink-850 px-3 py-2 text-[14px] outline-none placeholder:text-mist-500 focus:border-brand-500"
         />
         <button
           onClick={() => {
             if (board.columns[0]) void createCard(board.columns[0].id, quick);
             setQuick("");
           }}
+          aria-label="Add card"
           className="grid h-9 w-9 place-items-center rounded-lg bg-brand-500 text-[var(--a-on)] hover:bg-brand-600"
         >
           <Plus size={16} />
         </button>
         <button
           onClick={() => setSettingsOpen(true)}
-          className="flex items-center gap-1.5 rounded-lg border border-ink-700 px-3 py-2 text-[12.5px] text-mist-200 hover:border-ink-600"
+          className="flex items-center gap-1.5 rounded-lg border border-ink-700 px-3 py-2 text-[14px] text-mist-200 hover:border-ink-600"
         >
           <Settings2 size={14} /> Settings
         </button>
@@ -179,7 +181,7 @@ export function BoardView({ board: initialBoard, cards: initialCards }: { board:
 
       {/* ---- Orphan recovery ---- */}
       {orphans.length > 0 && (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-warn-500/25 bg-warn-500/[0.07] px-4 py-2.5 text-[12.5px]">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-warn-500/25 bg-warn-500/[0.07] px-4 py-2.5 text-[14px]">
           <AlertCircle size={14} className="text-warn-400" />
           <span className="text-mist-200">
             {orphans.length} card(s) belong to deleted columns. Move them to an active column or delete.
@@ -203,7 +205,7 @@ export function BoardView({ board: initialBoard, cards: initialCards }: { board:
 
       {/* ---- HITL block toast ---- */}
       {toast && (
-        <div className="flex items-center gap-3 border-b border-bad-500/25 bg-bad-500/[0.07] px-4 py-2.5 text-[12.5px]">
+        <div className="flex items-center gap-3 border-b border-bad-500/25 bg-bad-500/[0.07] px-4 py-2.5 text-[14px]">
           <Shield size={14} className="text-bad-400" />
           <span className="flex-1 text-mist-200">{toast.text}</span>
           {toast.cardId && (
@@ -222,7 +224,7 @@ export function BoardView({ board: initialBoard, cards: initialCards }: { board:
               </button>
             </>
           )}
-          <button onClick={() => setToast(null)} className="text-mist-400 hover:text-mist-100"><X size={13} /></button>
+          <button aria-label="Dismiss" onClick={() => setToast(null)} className="text-mist-400 hover:text-mist-100"><X size={13} /></button>
         </div>
       )}
 
@@ -251,17 +253,17 @@ export function BoardView({ board: initialBoard, cards: initialCards }: { board:
             >
               <div className="flex items-center gap-2 px-4 py-3.5 border-b border-ink-800/70 bg-ink-900/30 rounded-t-3xl">
                 <span className="h-2.5 w-2.5 shrink-0 rounded-full ring-2 ring-ink-950" style={{ background: col.color }} />
-                <span className="truncate text-[12px] font-bold uppercase tracking-wider text-mist-100">{col.name}</span>
+                <span className="truncate text-[13px] font-bold  text-mist-100">{col.name}</span>
                 {col.hitl && (
-                  <span className="flex items-center gap-1 rounded-full bg-warn-500/15 border border-warn-500/25 px-2 py-0.5 text-[9.5px] font-semibold text-warn-400">
-                    <Shield size={9} /> HITL
+                  <span className="flex items-center gap-1 rounded-lg bg-warn-500/15 border border-warn-500/25 px-2 py-0.5 text-[11px] font-semibold text-warn-400">
+                    <Shield size={9} /> Needs approval
                   </span>
                 )}
-                <span className={clsx("tnum ml-auto rounded-full bg-ink-800/80 px-2 py-0.5 text-[11px] font-semibold", overLimit ? "text-warn-400" : "text-mist-300")}>
+                <span className={clsx("tnum ml-auto rounded-lg bg-ink-800/80 px-2 py-0.5 text-[12px] font-semibold", overLimit ? "text-warn-400" : "text-mist-300")}>
                   {list.length}
                   {col.wipLimit !== undefined && `/${col.wipLimit}`}
                 </span>
-                <button onClick={() => setAddingIn(col.id)} className="rounded-full p-1 text-mist-400 hover:text-mist-100 hover:bg-ink-800 transition-colors"><Plus size={14} /></button>
+                <button onClick={() => setAddingIn(col.id)} aria-label={`Add a card to ${col.name}`} className="rounded-full p-1 text-mist-400 hover:text-mist-100 hover:bg-ink-800 transition-colors"><Plus size={14} /></button>
               </div>
 
               <div className="flex-1 space-y-3 overflow-y-auto p-3 max-h-[calc(100vh-260px)]">
@@ -277,7 +279,7 @@ export function BoardView({ board: initialBoard, cards: initialCards }: { board:
                       }
                       if (e.key === "Escape") setAddingIn(null);
                     }}
-                    className="w-full rounded-xl border border-brand-500 bg-ink-850 px-3 py-2 text-[13px] outline-none shadow-sm"
+                    className="w-full rounded-xl border border-brand-500 bg-ink-850 px-3 py-2 text-[14px] outline-none shadow-sm"
                   />
                 )}
 
@@ -293,38 +295,39 @@ export function BoardView({ board: initialBoard, cards: initialCards }: { board:
                     )}
                   >
                     <div className="flex items-start gap-2">
-                      <h3 className="min-w-0 flex-1 text-[14px] font-semibold leading-snug text-mist-100">{card.title}</h3>
+                      <h3 className="min-w-0 flex-1 text-[15px] font-semibold leading-snug text-mist-100">{card.title}</h3>
                       <button
                         onClick={() => removeCard(card.id)}
-                        className="opacity-0 transition-opacity group-hover:opacity-100 text-mist-400 hover:text-bad-400"
+                        aria-label={`Delete ${card.title}`}
+                        className="opacity-0 transition-opacity focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100 text-mist-400 hover:text-bad-400"
                       >
                         <Trash2 size={13} />
                       </button>
                     </div>
 
                     {f.description && card.description && (
-                      <p className="mt-1 line-clamp-2 text-[12px] text-mist-400">{card.description}</p>
+                      <p className="mt-1 line-clamp-2 text-[13px] text-mist-400">{card.description}</p>
                     )}
 
                     <div className="mt-2 flex flex-wrap items-center gap-1.5">
                       {f.priority && card.priority && (
-                        <span className={clsx("rounded px-1.5 py-0.5 text-[10.5px] font-semibold", PRIORITY_TONE[card.priority])}>
+                        <span className={clsx("rounded px-1.5 py-0.5 text-[12px] font-semibold", PRIORITY_TONE[card.priority])}>
                           {card.priority}
                         </span>
                       )}
                       {f.dueDate && card.dueDate && (
                         <span
                           className={clsx(
-                            "flex items-center gap-1 rounded px-1.5 py-0.5 text-[10.5px]",
+                            "flex items-center gap-1 rounded px-1.5 py-0.5 text-[12px]",
                             new Date(card.dueDate) < new Date() ? "bg-bad-500/12 text-bad-400" : "bg-ink-700 text-mist-300",
                           )}
                         >
                           <Calendar size={9} />
-                          {new Date(card.dueDate).toLocaleDateString("en", { month: "short", day: "numeric" })}
+                          {dayMonth(card.dueDate)}
                         </span>
                       )}
                       {f.assignee && card.assignee && (
-                        <span className="flex items-center gap-1 rounded bg-ink-700 px-1.5 py-0.5 text-[10.5px] text-mist-300">
+                        <span className="flex items-center gap-1 rounded bg-ink-700 px-1.5 py-0.5 text-[12px] text-mist-300">
                           <User size={9} /> {card.assignee}
                         </span>
                       )}
@@ -333,7 +336,7 @@ export function BoardView({ board: initialBoard, cards: initialCards }: { board:
                     {f.tags && card.tags.length > 0 && (
                       <div className="mt-1.5 flex flex-wrap gap-1">
                         {card.tags.map((t) => (
-                          <span key={t} className="rounded bg-brand-500/12 px-1.5 py-0.5 text-[10px] text-brand-400">
+                          <span key={t} className="rounded bg-brand-500/12 px-1.5 py-0.5 text-[12px] text-brand-400">
                             {t}
                           </span>
                         ))}
@@ -341,12 +344,12 @@ export function BoardView({ board: initialBoard, cards: initialCards }: { board:
                     )}
 
                     {f.automationLabel && card.automationLabel && (
-                      <div className="mt-1.5 flex items-center gap-1 text-[10.5px] text-brand-400">
+                      <div className="mt-1.5 flex items-center gap-1 text-[12px] text-brand-400">
                         <Zap size={9} /> {card.automationLabel}
                       </div>
                     )}
 
-                    <footer className="mt-2.5 flex items-center gap-2 border-t border-ink-700/70 pt-2 text-[10.5px]">
+                    <footer className="mt-2.5 flex items-center gap-2 border-t border-ink-700/70 pt-2 text-[12px]">
                       <span className="flex items-center gap-1 text-mist-400">
                         <Clock size={9} /> {daysAgo(card.createdAt)}
                       </span>
@@ -382,7 +385,7 @@ export function BoardView({ board: initialBoard, cards: initialCards }: { board:
                 {list.length === 0 && addingIn !== col.id && (
                   <button
                     onClick={() => setAddingIn(col.id)}
-                    className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-ink-600 py-8 text-[12.5px] text-mist-400 hover:border-ink-500 hover:text-mist-200"
+                    className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-ink-600 py-8 text-[14px] text-mist-400 hover:border-ink-500 hover:text-mist-200"
                   >
                     <Plus size={14} /> Add card
                   </button>
@@ -403,12 +406,12 @@ export function BoardView({ board: initialBoard, cards: initialCards }: { board:
                 if (e.key === "Enter") addColumn((e.target as HTMLInputElement).value || "New column");
                 if (e.key === "Escape") setAddingColumn(false);
               }}
-              className="w-full rounded-xl border border-brand-500 bg-ink-850 px-3 py-2.5 text-[13px] outline-none"
+              className="w-full rounded-xl border border-brand-500 bg-ink-850 px-3 py-2.5 text-[14px] outline-none"
             />
           ) : (
             <button
               onClick={() => setAddingColumn(true)}
-              className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-ink-600 py-3 text-[13px] text-mist-400 hover:border-ink-500 hover:text-mist-200"
+              className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-ink-600 py-3 text-[14px] text-mist-400 hover:border-ink-500 hover:text-mist-200"
             >
               <Plus size={15} /> Add column
             </button>

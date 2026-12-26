@@ -17,22 +17,24 @@ function linkedinHeaders(token: string): Record<string, string> {
 /**
  * Turn a LinkedIn failure into something the person reading the screen can act
  * on. "LinkedIn API error (401)" tells them nothing; which of these it is
- * decides whether they reconnect, fix a URN, or simply wait.
+ * decides whether they reconnect, ask someone, or simply wait.
  */
 function describeFailure(status: number, body: string): { error: string; code: string } {
+  // The reader gets a sentence; whoever maintains this gets the reason.
+  console.warn(`[linkedin] posts read failed: ${status} ${body.slice(0, 160)}`);
   if (status === 401) {
-    return { code: "token_invalid", error: "LinkedIn rejected the access token. It has expired or been revoked — paste a fresh one." };
+    return { code: "token_invalid", error: "LinkedIn needs to be connected again." };
   }
   if (status === 403) {
-    return { code: "forbidden", error: "The token is valid but lacks permission for this page. It needs r_organization_social for the organisation you are reading." };
+    return { code: "forbidden", error: "This LinkedIn account cannot see results for that page. Connect as someone who manages the page." };
   }
   if (status === 426) {
-    return { code: "version_retired", error: `LinkedIn has retired API version ${linkedinVersion()}. Set LINKEDIN_API_VERSION to a current one.` };
+    return { code: "version_retired", error: "LinkedIn has changed how it shares results. Ask your administrator to update this connection." };
   }
   if (status === 429) {
-    return { code: "rate_limited", error: "LinkedIn is rate-limiting this app. The figures will return on their own." };
+    return { code: "rate_limited", error: "LinkedIn is not sending more right now. The figures will return on their own." };
   }
-  return { code: "api_error", error: `LinkedIn returned ${status}. ${body.slice(0, 160)}` };
+  return { code: "api_error", error: "LinkedIn did not answer. Try again in a few minutes." };
 }
 
 export async function GET(req: Request) {
@@ -60,7 +62,7 @@ export async function GET(req: Request) {
   if (!conn || !conn.accessToken) {
     return NextResponse.json({
       ok: false,
-      error: "No LinkedIn connection with access token found",
+      error: "LinkedIn is not connected yet.",
       code: "no_token",
       handle: conn?.handle || "LinkedIn",
     });
@@ -74,7 +76,7 @@ export async function GET(req: Request) {
   if (!authorUrn) {
     return NextResponse.json({
       ok: false,
-      error: "No valid LinkedIn URN found. Please configure your Organization or Author URN.",
+      error: "LinkedIn is connected, but the page ID is missing.",
       code: "no_urn",
       handle: conn.handle,
     });
@@ -174,7 +176,7 @@ export async function POST(req: Request) {
   const { accessToken, authorUrn, handle } = body;
 
   if (!accessToken && !authorUrn) {
-    return NextResponse.json({ ok: false, error: "Please provide an Access Token or Author/Page URN." }, { status: 400 });
+    return NextResponse.json({ ok: false, error: "Enter an access code or a page ID." }, { status: 400 });
   }
 
   /**

@@ -1,5 +1,6 @@
 "use client";
 
+import { clock, dayMonth } from "@/lib/when";
 import { Search, Users } from "lucide-react";
 import clsx from "clsx";
 import { useState } from "react";
@@ -15,8 +16,8 @@ function when(iso?: string): string {
   const d = new Date(iso);
   const today = new Date().toDateString() === d.toDateString();
   return today
-    ? d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-    : d.toLocaleDateString([], { day: "numeric", month: "short" });
+    ? clock(d)
+    : dayMonth(d);
 }
 
 export function ConversationSidebar({
@@ -34,7 +35,7 @@ export function ConversationSidebar({
   const shown = conversations.filter((c) => c.name.toLowerCase().includes(query.toLowerCase()));
 
   return (
-    <div className="flex w-[280px] shrink-0 flex-col border-r border-ink-700">
+    <div className="flex w-full shrink-0 md:w-[280px] flex-col border-r border-ink-700">
       <div className="border-b border-ink-700 p-3">
         <div className="relative">
           <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-mist-400" />
@@ -42,7 +43,7 @@ export function ConversationSidebar({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search people"
-            className="w-full rounded-lg border border-ink-700 bg-ink-850 py-2 pl-8 pr-3 text-[12.5px] outline-none placeholder:text-mist-500 focus:border-brand-500"
+            className="w-full rounded-lg border border-ink-700 bg-ink-850 py-2 pl-8 pr-3 text-[14px] outline-none placeholder:text-mist-500 focus:border-brand-500"
           />
         </div>
       </div>
@@ -63,7 +64,7 @@ export function ConversationSidebar({
               <span className="relative shrink-0">
                 <span
                   className={clsx(
-                    "grid h-9 w-9 place-items-center rounded-full text-[11px] font-semibold",
+                    "grid h-9 w-9 place-items-center rounded-full text-[12px] font-semibold",
                     c.type === "everyone" ? "bg-brand-500/15 text-brand-400" : "bg-ink-700 text-mist-200",
                   )}
                 >
@@ -79,17 +80,17 @@ export function ConversationSidebar({
 
               <span className="min-w-0 flex-1">
                 <span className="flex items-center gap-2">
-                  <span className={clsx("truncate text-[13px]", c.unreadCount ? "font-semibold text-mist-100" : "text-mist-200")}>
+                  <span className={clsx("truncate text-[14px]", c.unreadCount ? "font-semibold text-mist-100" : "text-mist-200")}>
                     {c.name}
                   </span>
-                  <span className="tnum ml-auto shrink-0 text-[10px] text-mist-400">{when(c.lastMessage?.createdAt)}</span>
+                  <span className="tnum ml-auto shrink-0 text-[12px] text-mist-400">{when(c.lastMessage?.createdAt)}</span>
                 </span>
                 <span className="mt-0.5 flex items-center gap-2">
-                  <span className={clsx("truncate text-[11.5px]", c.unreadCount ? "text-mist-200" : "text-mist-400")}>
+                  <span className={clsx("truncate text-[13px]", c.unreadCount ? "text-mist-200" : "text-mist-400")}>
                     {c.lastMessage ? summarise(c.lastMessage.body) : "No messages yet"}
                   </span>
                   {c.unreadCount > 0 && (
-                    <span className="tnum ml-auto shrink-0 rounded-full bg-brand-500 px-1.5 py-0.5 text-[10px] font-semibold text-[var(--a-on)]">
+                    <span className="tnum ml-auto shrink-0 rounded-lg bg-brand-500 px-1.5 py-0.5 text-[12px] font-semibold text-[var(--a-on)]">
                       {c.unreadCount}
                     </span>
                   )}
@@ -98,7 +99,7 @@ export function ConversationSidebar({
             </button>
           );
         })}
-        {!shown.length && <p className="p-4 text-center text-[12px] text-mist-400">No matches.</p>}
+        {!shown.length && <p className="p-4 text-center text-[13px] text-mist-400">No matches.</p>}
       </div>
     </div>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { clock } from "@/lib/when";
 import { useEffect, useState, useTransition } from "react";
 import {
   Instagram,
@@ -149,7 +150,7 @@ export function UploadPostLiveStudio({ brandId, days = 30 }: { brandId?: string;
       const json = await res.json();
       if (json.ok) {
         setData(json);
-        setLastRefreshed(new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
+        setLastRefreshed(clock(Date.now()));
       } else {
         setError(json.error || "Failed to load live data");
       }
@@ -220,34 +221,34 @@ export function UploadPostLiveStudio({ brandId, days = 30 }: { brandId?: string;
         <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-[15px] font-semibold text-mist-100">Total Reach / Views</h2>
+              <h2 className="text-[16px] font-semibold text-mist-100">Total Reach / Views</h2>
 {/* The badge is a claim about the data. When the upstream call fails the
                   numbers are not live, and saying so is the whole point. */}
               {data?.stale || error ? (
-                <span className="flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 text-[10.5px] font-medium text-amber-600 dark:text-amber-400">
+                <span className="flex items-center gap-1 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 text-[12px] font-medium text-warn-400">
                   <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
                   Not synced
                 </span>
               ) : (
-                <span className="flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[10.5px] font-medium text-emerald-600 dark:text-emerald-400">
+                <span className="flex items-center gap-1 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[12px] font-medium text-emerald-600 dark:text-good-400">
                   <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
                   Live synced
                 </span>
               )}
             </div>
-            <p className="mt-0.5 text-[12px] text-mist-400">
+            <p className="mt-0.5 text-[13px] text-mist-400">
               Aggregated across Instagram, Facebook, and connected platforms · {windowLabel(days)}
             </p>
           </div>
 
           <div className="flex items-center gap-3">
             {lastRefreshed && (
-              <span className="text-[11px] text-mist-500">Updated {lastRefreshed}</span>
+              <span className="text-[12px] text-mist-500">Updated {lastRefreshed}</span>
             )}
             <button
               onClick={handleRefresh}
               disabled={loading || isPending}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-ink-700 bg-ink-850 px-3 py-1.5 text-[11.5px] font-medium text-mist-200 transition-colors hover:border-ink-600 hover:text-mist-100 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-ink-700 bg-ink-850 px-3 py-1.5 text-[13px] font-medium text-mist-200 transition-colors hover:border-ink-600 hover:text-mist-100 disabled:opacity-50"
             >
               <RefreshCw size={12} className={loading || isPending ? "animate-spin" : ""} />
               Refresh
@@ -268,8 +269,8 @@ export function UploadPostLiveStudio({ brandId, days = 30 }: { brandId?: string;
               >
                 <defs>
                   <linearGradient id="totalCurveGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#818cf8" stopOpacity={0.4} />
-                    <stop offset="95%" stopColor="#818cf8" stopOpacity={0.0} />
+                    <stop offset="5%" stopColor="var(--a-500)" stopOpacity={0.4} />
+                    <stop offset="95%" stopColor="var(--a-500)" stopOpacity={0.0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--s-border)" />
@@ -292,10 +293,10 @@ export function UploadPostLiveStudio({ brandId, days = 30 }: { brandId?: string;
                     const p = payload[0].payload;
                     return (
                       <div className="rounded-xl border border-ink-600 bg-ink-850/95 px-3.5 py-2.5 shadow-xl backdrop-blur">
-                        <p className="text-[11px] font-medium text-mist-400">{p.date}</p>
-                        <div className="mt-1 flex items-center justify-between gap-4 text-[12px]">
-                          <span className="flex items-center gap-1.5 text-indigo-600 dark:text-indigo-400">
-                            <span className="h-2 w-2 rounded-full bg-indigo-500" /> Total Reach/Views:
+                        <p className="text-[12px] font-medium text-mist-400">{p.date}</p>
+                        <div className="mt-1 flex items-center justify-between gap-4 text-[13px]">
+                          <span className="flex items-center gap-1.5 text-brand-400">
+                            <span className="h-2 w-2 rounded-full bg-brand-500" /> Total Reach/Views:
                           </span>
                           <span className="font-bold text-mist-100">{p.total}</span>
                         </div>
@@ -306,24 +307,24 @@ export function UploadPostLiveStudio({ brandId, days = 30 }: { brandId?: string;
                 <Area
                   type="monotone"
                   dataKey="total"
-                  stroke="#818cf8"
+                  stroke="var(--a-500)"
                   strokeWidth={2.5}
                   fill="url(#totalCurveGrad)"
-                  dot={{ r: 3, fill: "#c7d2fe", stroke: "#818cf8", strokeWidth: 1.5 }}
-                  activeDot={{ r: 6, fill: "#ffffff", stroke: "#6366f1", strokeWidth: 2 }}
+                  dot={{ r: 3, fill: "var(--a-500)", stroke: "var(--a-500)", strokeWidth: 1.5 }}
+                  activeDot={{ r: 6, fill: "var(--a-500)", stroke: "var(--a-500)", strokeWidth: 2 }}
                 />
               </AreaChart>
             </ResponsiveContainer>
           ) : (
-            <div className="flex h-full flex-col items-center justify-center gap-1 px-6 text-center text-[12.5px] text-mist-400">
+            <div className="flex h-full flex-col items-center justify-center gap-1 px-6 text-center text-[14px] text-mist-400">
               {loading ? (
                 "Loading live data…"
               ) : (
                 <>
-                  <span>No timeseries data available</span>
+                  <span>No daily figures yet</span>
                   {(data?.upstreamError || error) && (
-                    <span className="text-[11.5px] text-amber-600 dark:text-amber-400">
-                      {data?.upstreamError || error}
+                    <span className="text-[13px] text-warn-400">
+                      The live figures could not be loaded. Open Connections to check your accounts.
                     </span>
                   )}
                 </>
@@ -341,11 +342,11 @@ export function UploadPostLiveStudio({ brandId, days = 30 }: { brandId?: string;
             <div className="flex h-5 w-5 items-center justify-center rounded-full bg-blue-500 text-white">
               <CheckCircle2 size={13} className="text-white" />
             </div>
-            <span className="text-[15px] font-semibold text-mist-100">
-              {data?.profile || "default"}
+            <span className="text-[16px] font-semibold text-mist-100">
+              {data?.profile && data.profile !== "default" ? data.profile : "Your channels"}
             </span>
           </div>
-          <p className="mt-0.5 text-[11.5px] text-mist-400">Platform performance</p>
+          <p className="mt-0.5 text-[13px] text-mist-400">Platform performance</p>
 
           {/* Platform tabs matching user's reference */}
           <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -355,9 +356,9 @@ export function UploadPostLiveStudio({ brandId, days = 30 }: { brandId?: string;
                 setActivePlatform("instagram");
                 setActiveMetric("views");
               }}
-              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-[12px] font-medium transition-all ${
+              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-[13px] font-medium transition-all ${
                 activePlatform === "instagram"
-                  ? "border border-pink-500/40 bg-pink-500/15 text-pink-600 dark:text-pink-300 shadow-sm"
+                  ? "border border-pink-500/40 bg-pink-500/15 text-pink-700 dark:text-pink-300 shadow-sm"
                   : "border border-ink-700/60 bg-ink-850/50 text-mist-400 hover:border-ink-600 hover:text-mist-200"
               }`}
             >
@@ -371,9 +372,9 @@ export function UploadPostLiveStudio({ brandId, days = 30 }: { brandId?: string;
                 setActivePlatform("facebook");
                 setActiveMetric("impressions");
               }}
-              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-[12px] font-medium transition-all ${
+              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-[13px] font-medium transition-all ${
                 activePlatform === "facebook"
-                  ? "border border-blue-500/40 bg-blue-500/15 text-blue-600 dark:text-blue-300 shadow-sm"
+                  ? "border border-blue-500/40 bg-blue-500/15 text-blue-700 dark:text-blue-300 shadow-sm"
                   : "border border-ink-700/60 bg-ink-850/50 text-mist-400 hover:border-ink-600 hover:text-mist-200"
               }`}
             >
@@ -384,9 +385,9 @@ export function UploadPostLiveStudio({ brandId, days = 30 }: { brandId?: string;
             <button
               id="tab-btn-linkedin"
               onClick={() => setActivePlatform("linkedin")}
-              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-[12px] font-medium transition-all ${
+              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-[13px] font-medium transition-all ${
                 activePlatform === "linkedin"
-                  ? "border border-sky-500/40 bg-sky-500/15 text-sky-600 dark:text-sky-300 shadow-sm"
+                  ? "border border-sky-500/40 bg-sky-500/15 text-sky-700 dark:text-sky-300 shadow-sm"
                   : "border border-ink-700/60 bg-ink-850/50 text-mist-400 hover:border-ink-600 hover:text-mist-200"
               }`}
             >
@@ -397,9 +398,9 @@ export function UploadPostLiveStudio({ brandId, days = 30 }: { brandId?: string;
             <button
               id="tab-btn-youtube"
               onClick={() => setActivePlatform("youtube")}
-              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-[12px] font-medium transition-all ${
+              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-[13px] font-medium transition-all ${
                 activePlatform === "youtube"
-                  ? "border border-red-500/40 bg-red-500/15 text-red-600 dark:text-red-300 shadow-sm"
+                  ? "border border-red-500/40 bg-red-500/15 text-red-700 dark:text-red-300 shadow-sm"
                   : "border border-ink-700/60 bg-ink-850/50 text-mist-400 hover:border-ink-600 hover:text-mist-200"
               }`}
             >
@@ -421,15 +422,15 @@ export function UploadPostLiveStudio({ brandId, days = 30 }: { brandId?: string;
                     <Instagram size={18} />
                   </div>
                   <div>
-                    <h3 className="text-[14px] font-semibold text-mist-100">Instagram</h3>
-                    <p className="text-[12px] text-mist-400">{ig?.handle || "kiwik.one1"}</p>
+                    <h3 className="text-[15px] font-semibold text-mist-100">Instagram</h3>
+                    <p className="text-[13px] text-mist-400">{ig?.handle || "kiwik.one1"}</p>
                   </div>
                 </div>
                 <a
                   href={`https://www.instagram.com/${ig?.handle || "kiwik.one1"}/`}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-[11.5px] text-mist-400 hover:text-mist-100"
+                  className="inline-flex items-center gap-1 text-[13px] text-mist-400 hover:text-mist-100"
                 >
                   View Profile <ExternalLink size={11} />
                 </a>
@@ -438,7 +439,7 @@ export function UploadPostLiveStudio({ brandId, days = 30 }: { brandId?: string;
               {/* Instagram 6 KPI Cards matching user's Image 1 */}
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
                 <MetricPill
-                  label="FOLLOWERS"
+                  label="Followers"
                   value={ig?.followers ?? 0}
                   icon={Users}
                   active={activeMetric === "followers"}
@@ -446,7 +447,7 @@ export function UploadPostLiveStudio({ brandId, days = 30 }: { brandId?: string;
                   info="Total accounts following this Instagram account"
                 />
                 <MetricPill
-                  label="REACH"
+                  label="Reach"
                   value={ig?.reach ?? 101}
                   icon={Radio}
                   active={activeMetric === "reach"}
@@ -454,7 +455,7 @@ export function UploadPostLiveStudio({ brandId, days = 30 }: { brandId?: string;
                   info="Unique accounts that have seen your content"
                 />
                 <MetricPill
-                  label="VIEWS"
+                  label="Views"
                   value={ig?.views ?? 117}
                   icon={Eye}
                   active={activeMetric === "views"}
@@ -463,7 +464,7 @@ export function UploadPostLiveStudio({ brandId, days = 30 }: { brandId?: string;
                   info="Total number of times your reels/posts were viewed"
                 />
                 <MetricPill
-                  label="ACCOUNTS ENGAGED"
+                  label="Accounts engaged"
                   value={ig?.accountsEngaged ?? 14}
                   icon={Users}
                   active={activeMetric === "engaged"}
@@ -471,7 +472,7 @@ export function UploadPostLiveStudio({ brandId, days = 30 }: { brandId?: string;
                   info="Number of accounts that interacted with your content"
                 />
                 <MetricPill
-                  label="LIKES"
+                  label="Likes"
                   value={ig?.likes ?? 12}
                   icon={Heart}
                   active={activeMetric === "likes"}
@@ -479,7 +480,7 @@ export function UploadPostLiveStudio({ brandId, days = 30 }: { brandId?: string;
                   info="Total likes received across recent media"
                 />
                 <MetricPill
-                  label="SAVES"
+                  label="Saves"
                   value={ig?.saves ?? 1}
                   icon={Bookmark}
                   active={activeMetric === "saves"}
@@ -490,7 +491,7 @@ export function UploadPostLiveStudio({ brandId, days = 30 }: { brandId?: string;
 
               {/* Instagram 30-Day Curve Chart */}
               <div className="rounded-xl border border-ink-700/60 bg-ink-950/20 p-5">
-                <h4 className="mb-4 text-center text-[12.5px] font-semibold text-mist-200">
+                <h4 className="mb-4 text-center text-[14px] font-semibold text-mist-200">
                   {activeChartTitle}
                 </h4>
                 <div className="h-56 w-full">
@@ -524,9 +525,9 @@ export function UploadPostLiveStudio({ brandId, days = 30 }: { brandId?: string;
                           if (!active || !payload?.length) return null;
                           const p = payload[0].payload;
                           return (
-                            <div className="rounded-xl border border-ink-600 bg-ink-850/95 px-3 py-2 text-[11.5px] shadow-xl backdrop-blur">
+                            <div className="rounded-xl border border-ink-600 bg-ink-850/95 px-3 py-2 text-[13px] shadow-xl backdrop-blur">
                               <span className="text-mist-400">{p.date}: </span>
-                              <span className="font-bold text-purple-600 dark:text-purple-300">{p.value}</span>
+                              <span className="font-bold text-mist-100">{p.value}</span>
                             </div>
                           );
                         }}
@@ -557,17 +558,17 @@ export function UploadPostLiveStudio({ brandId, days = 30 }: { brandId?: string;
                     <Facebook size={18} />
                   </div>
                   <div>
-                    <h3 className="text-[14px] font-semibold text-mist-100">Facebook</h3>
-                    <p className="text-[12px] text-mist-400">{fb?.managerName || "Praneeth Ramaswamy"}</p>
+                    <h3 className="text-[15px] font-semibold text-mist-100">Facebook</h3>
+                    <p className="text-[13px] text-mist-400">{fb?.managerName || "Praneeth Ramaswamy"}</p>
                   </div>
                 </div>
 
                 {/* SELECT FACEBOOK PAGE DROPDOWN */}
                 <div className="flex items-center gap-2">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-mist-500">
+                  <span className="text-[12px] font-semibold  text-mist-500">
                     Select Facebook Page
                   </span>
-                  <div className="flex items-center gap-1.5 rounded-xl border border-ink-700 bg-ink-850 px-3 py-1.5 text-[12px] text-mist-200">
+                  <div className="flex items-center gap-1.5 rounded-xl border border-ink-700 bg-ink-850 px-3 py-1.5 text-[13px] text-mist-200">
                     <span>{fb?.pageName || "Kiwik.One"}</span>
                     <ChevronDown size={13} className="text-mist-400" />
                   </div>
@@ -577,7 +578,7 @@ export function UploadPostLiveStudio({ brandId, days = 30 }: { brandId?: string;
               {/* Facebook 4 KPI Cards matching user's Image 2 */}
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 <MetricPill
-                  label="FOLLOWERS"
+                  label="Followers"
                   value={fb?.followers ?? 0}
                   icon={Users}
                   active={activeMetric === "followers"}
@@ -585,7 +586,7 @@ export function UploadPostLiveStudio({ brandId, days = 30 }: { brandId?: string;
                   info="Facebook page followers"
                 />
                 <MetricPill
-                  label="REACH"
+                  label="Reach"
                   value={fb?.reach ?? 87}
                   icon={Radio}
                   active={activeMetric === "reach"}
@@ -593,7 +594,7 @@ export function UploadPostLiveStudio({ brandId, days = 30 }: { brandId?: string;
                   info="Unique people who saw any content from your page"
                 />
                 <MetricPill
-                  label="IMPRESSIONS"
+                  label="Impressions"
                   value={fb?.impressions ?? 93}
                   icon={Eye}
                   active={activeMetric === "impressions"}
@@ -602,7 +603,7 @@ export function UploadPostLiveStudio({ brandId, days = 30 }: { brandId?: string;
                   info="Total number of times page posts were displayed"
                 />
                 <MetricPill
-                  label="PROFILE VIEWS"
+                  label="Profile views"
                   value={fb?.profileViews ?? 0}
                   icon={Users}
                   active={activeMetric === "profileViews"}
@@ -613,7 +614,7 @@ export function UploadPostLiveStudio({ brandId, days = 30 }: { brandId?: string;
 
               {/* Facebook 30-Day Curve Chart */}
               <div className="rounded-xl border border-ink-700/60 bg-ink-950/20 p-5">
-                <h4 className="mb-4 text-center text-[12.5px] font-semibold text-mist-200">
+                <h4 className="mb-4 text-center text-[14px] font-semibold text-mist-200">
                   {activeChartTitle}
                 </h4>
                 <div className="h-56 w-full">
@@ -647,9 +648,9 @@ export function UploadPostLiveStudio({ brandId, days = 30 }: { brandId?: string;
                           if (!active || !payload?.length) return null;
                           const p = payload[0].payload;
                           return (
-                            <div className="rounded-xl border border-ink-600 bg-ink-850/95 px-3 py-2 text-[11.5px] shadow-xl backdrop-blur">
+                            <div className="rounded-xl border border-ink-600 bg-ink-850/95 px-3 py-2 text-[13px] shadow-xl backdrop-blur">
                               <span className="text-mist-400">{p.date}: </span>
-                              <span className="font-bold text-blue-600 dark:text-blue-300">{p.value}</span>
+                              <span className="font-bold text-blue-700 dark:text-blue-300">{p.value}</span>
                             </div>
                           );
                         }}
@@ -679,31 +680,31 @@ export function UploadPostLiveStudio({ brandId, days = 30 }: { brandId?: string;
                     <Youtube size={18} />
                   </div>
                   <div>
-                    <h3 className="text-[14px] font-semibold text-mist-100">YouTube</h3>
-                    <p className="text-[12px] text-mist-400">{yt?.displayName || "Kiwik One"} · {yt?.handle || "@kiwik-one"}</p>
+                    <h3 className="text-[15px] font-semibold text-mist-100">YouTube</h3>
+                    <p className="text-[13px] text-mist-400">{yt?.displayName || "Kiwik One"} · {yt?.handle || "@kiwik-one"}</p>
                   </div>
                 </div>
                 <a
                   href={`https://www.youtube.com/${yt?.handle || "@kiwik-one"}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-[11.5px] text-mist-400 hover:text-mist-100"
+                  className="inline-flex items-center gap-1 text-[13px] text-mist-400 hover:text-mist-100"
                 >
                   Open Channel <ExternalLink size={11} />
                 </a>
               </div>
 
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-                <MetricPill label="SUBSCRIBERS" value={yt?.followers ?? 0} icon={Users} />
-                <MetricPill label="VIDEO VIEWS" value={yt?.views ?? 0} icon={Eye} highlight />
-                <MetricPill label="LIKES" value={yt?.likes ?? 0} icon={Heart} />
-                <MetricPill label="COMMENTS" value={yt?.comments ?? 0} icon={Users} />
-                <MetricPill label="WATCH TIME" value={`${yt?.watchTimeMinutes ?? 0}m`} icon={BarChart2} />
-                <MetricPill label="AVG DURATION" value={`${yt?.avgViewDurationSeconds ?? 0}s`} icon={BarChart2} />
+                <MetricPill label="Subscribers" value={yt?.followers ?? 0} icon={Users} />
+                <MetricPill label="Video views" value={yt?.views ?? 0} icon={Eye} highlight />
+                <MetricPill label="Likes" value={yt?.likes ?? 0} icon={Heart} />
+                <MetricPill label="Comments" value={yt?.comments ?? 0} icon={Users} />
+                <MetricPill label="Watch time" value={`${yt?.watchTimeMinutes ?? 0}m`} icon={BarChart2} />
+                <MetricPill label="Avg duration" value={`${yt?.avgViewDurationSeconds ?? 0}s`} icon={BarChart2} />
               </div>
 
               <div className="rounded-xl border border-ink-700/60 bg-ink-950/20 p-5">
-                <h4 className="mb-4 text-center text-[12.5px] font-semibold text-mist-200">
+                <h4 className="mb-4 text-center text-[14px] font-semibold text-mist-200">
                   {activeChartTitle}
                 </h4>
                 <div className="h-56 w-full">
@@ -737,9 +738,9 @@ export function UploadPostLiveStudio({ brandId, days = 30 }: { brandId?: string;
                           if (!active || !payload?.length) return null;
                           const p = payload[0].payload;
                           return (
-                            <div className="rounded-xl border border-ink-600 bg-ink-850/95 px-3 py-2 text-[11.5px] shadow-xl backdrop-blur">
+                            <div className="rounded-xl border border-ink-600 bg-ink-850/95 px-3 py-2 text-[13px] shadow-xl backdrop-blur">
                               <span className="text-mist-400">{p.date}: </span>
-                              <span className="font-bold text-red-600 dark:text-red-300">{p.value}</span>
+                              <span className="font-bold text-red-700 dark:text-red-300">{p.value}</span>
                             </div>
                           );
                         }}
@@ -769,26 +770,26 @@ export function UploadPostLiveStudio({ brandId, days = 30 }: { brandId?: string;
                     <Linkedin size={18} />
                   </div>
                   <div>
-                    <h3 className="text-[14px] font-semibold text-mist-100">LinkedIn</h3>
-                    <p className="text-[12px] text-mist-400">{li?.displayName || "Kiwik.One 1"}</p>
+                    <h3 className="text-[15px] font-semibold text-mist-100">LinkedIn</h3>
+                    <p className="text-[13px] text-mist-400">{li?.displayName || "Kiwik.One 1"}</p>
                   </div>
                 </div>
-                <span className="rounded-full border border-sky-500/30 bg-sky-500/10 px-3 py-1 text-[11px] font-medium text-sky-600 dark:text-sky-300">
+                <span className="rounded-lg border border-sky-500/30 bg-sky-500/10 px-3 py-1 text-[12px] font-medium text-sky-700 dark:text-sky-300">
                   Personal Profile Connected
                 </span>
               </div>
 
               <div className="rounded-xl border border-sky-500/25 bg-sky-500/[0.05] p-5">
                 <div className="flex items-start gap-3">
-                  <Info size={16} className="mt-0.5 shrink-0 text-sky-600 dark:text-sky-400" />
-                  <div className="space-y-1 text-[12px] leading-relaxed text-mist-300">
+                  <Info size={16} className="mt-0.5 shrink-0 text-sky-700 dark:text-sky-400" />
+                  <div className="space-y-1 text-[13px] leading-relaxed text-mist-300">
                     <p className="font-medium text-mist-100">LinkedIn Analytics Policy</p>
                     <p>
                       {li?.note ||
                         "LinkedIn only provides post reach & timeseries analytics for organization/company pages you administer, not personal profiles. This is an official LinkedIn API restriction."}
                     </p>
                     <p className="pt-2 text-mist-400">
-                      You can publish posts, articles, and carousels to your personal profile directly from Villa-OS. To unlock timeseries charts and audience demographics, link a LinkedIn Company Page via the publishing connector.
+                      You can publish posts, articles, and carousels to your personal profile from here. To unlock timeseries charts and audience demographics, link a LinkedIn Company Page via the publishing connector.
                     </p>
                   </div>
                 </div>
@@ -823,13 +824,13 @@ function MetricPill({
       onClick={onClick}
       className={`group relative flex cursor-pointer flex-col justify-between rounded-xl p-4 transition-all ${
         active || highlight
-          ? "border-2 border-indigo-500 bg-indigo-500/10 shadow-sm dark:shadow-[0_0_15px_rgba(99,102,241,0.25)]"
+          ? "border border-brand-500/75 bg-ink-700"
           : "border border-ink-700/60 bg-ink-900/40 hover:border-ink-600 hover:bg-ink-850/70"
       }`}
     >
       <div className="flex items-center justify-between">
-        <span className="flex items-center gap-1.5 text-[9.5px] font-semibold tracking-wider text-mist-400">
-          <Icon size={11} className={active || highlight ? "text-indigo-600 dark:text-indigo-400" : "text-mist-400"} />
+        <span className="flex items-center gap-1.5 text-[11px] font-medium text-mist-400">
+          <Icon size={11} className={active || highlight ? "text-brand-400" : "text-mist-400"} />
           {label}
         </span>
         {info && (

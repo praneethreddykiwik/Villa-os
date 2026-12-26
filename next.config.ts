@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Do not announce what the site is built with.
+  poweredByHeader: false,
   // A production build and a running `next dev` cannot share one output
   // directory: whichever finishes last wins, and the dev server then serves 500s
   // until it is restarted. `npm run build:check` sets this so bundle sizes can be
@@ -10,6 +12,15 @@ const nextConfig: NextConfig = {
   // may hold other lockfiles, and Next otherwise guesses the wrong workspace root.
   // On Vercel, allow the standard build environment to manage outputFileTracingRoot.
   ...(process.env.VERCEL ? {} : { outputFileTracingRoot: __dirname }),
+
+  /** Published project media. A day in the browser, then a week of instant reuse while it re-checks. */
+  async headers() {
+    const value = "public, max-age=86400, stale-while-revalidate=604800";
+    return ["/showcase/:path*.webp", "/showcase/:path*.avif", "/brochures/:path*", "/brand/:path*"].map((source) => ({
+      source,
+      headers: [{ key: "Cache-Control", value }],
+    }));
+  },
 
   experimental: {
     middlewareClientMaxBodySize: "500mb",

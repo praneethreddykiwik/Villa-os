@@ -1,4 +1,5 @@
 import { read, resolveBrandId } from "./db";
+import { hydrate } from "./durable";
 import { lastNDays, previousRange, type Range } from "./metrics/aggregate";
 import type { Database, Brand } from "./types";
 
@@ -16,7 +17,8 @@ export interface PageContext {
  * the brand switcher and the 7/30/90 toggle work identically everywhere without
  * each page reimplementing it.
  */
-export function pageContext(searchParams: Record<string, string | string[] | undefined>): PageContext {
+export async function pageContext(searchParams: Record<string, string | string[] | undefined>): Promise<PageContext> {
+  await hydrate();
   const db = read();
   const brandId = resolveBrandId(db, typeof searchParams.brand === "string" ? searchParams.brand : undefined);
   const days = Number(typeof searchParams.range === "string" ? searchParams.range : 30) || 30;

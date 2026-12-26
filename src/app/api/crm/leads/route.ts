@@ -1,11 +1,13 @@
+import { readBody } from "@/lib/api-body";
 import { NextResponse } from "next/server";
-import { mutate, read } from "@/lib/db";
+import { mutate, read, resolveBrandId } from "@/lib/db";
 import { uid } from "@/lib/ids";
 import { scoreLead } from "@/lib/crm/rules";
 import { logActivity } from "@/lib/engine/publisher";
 import type { Lead, LeadStatus } from "@/lib/crm/types";
 import { guard } from "@/lib/auth/guard";
-import { actorLabel, getSession } from "@/lib/auth/session";
+import { apiError } from "@/lib/auth/http";
+import { actorLabel, assertBrandAccess, getSession, requireSession } from "@/lib/auth/session";
 import { emit } from "@/lib/events/bus";
 
 /**
@@ -46,7 +48,7 @@ export async function PATCH(req: Request) {
 
     const actor = actorLabel(await getSession());
 
-    const body = (await req.json()) as {
+    const body = ((await readBody(req)) as unknown) as {
       leadId: string;
       status?: LeadStatus;
       assignedTo?: string;
@@ -67,11 +69,7 @@ export async function PATCH(req: Request) {
       return NextResponse.json({ ok: false, error: "lead not found" }, { status: 404 });
     }
 
-    const sessionUser = await getSession();
-    const userBrand = dbData.brands.find(b => b.workspaceId === sessionUser?.orgId && b.id === targetLead.brandId);
-    if (!userBrand) {
-      return NextResponse.json({ ok: false, error: "Unauthorized for this brand" }, { status: 403 });
-    }
+    assertBrandAccess(await requireSession(), targetLead.brandId);
 
     const result = mutate((db) => {
       const lead = db.leads.find((l) => l.id === body.leadId);
@@ -106,7 +104,7 @@ export async function PATCH(req: Request) {
     }
     return NextResponse.json({ ok: true, lead: result });
   } catch (error) {
-    return NextResponse.json({ ok: false, error: "Internal server error" }, { status: 500 });
+    return apiError(error);
   }
 }
 
@@ -118,20 +116,14 @@ export async function POST(req: Request) {
 
     const actor = actorLabel(await getSession());
 
-    const body = (await req.json()) as Partial<Lead> & { brandId: string; name: string; phone: string };
+    const body = ((await readBody(req)) as unknown) as Partial<Lead> & { brandId: string; name: string; phone: string };
     
     if (!body.brandId || !body.name || !body.phone) {
       return NextResponse.json({ ok: false, error: "Missing required fields: brandId, name, phone" }, { status: 400 });
     }
     
-    // validate brandId belongs to user
     const dbData = read();
-    const sessionUser = await getSession();
-    // In db.ts, brands have workspaceId. User session has orgId. We must ensure the brand belongs to the user's workspace
-    const userBrand = dbData.brands.find(b => b.workspaceId === sessionUser?.orgId && b.id === body.brandId);
-    if (!userBrand) {
-      return NextResponse.json({ ok: false, error: "Unauthorized for this brand" }, { status: 403 });
-    }
+    assertBrandAccess(await requireSession(), body.brandId);
 
     const now = new Date().toISOString();
 
@@ -165,7 +157,7 @@ export async function POST(req: Request) {
     emit("lead.created", leadEvent(lead));
     return NextResponse.json({ ok: true, lead });
   } catch (error) {
-    return NextResponse.json({ ok: false, error: "Internal server error" }, { status: 500 });
+    return apiError(error);
   }
 }
 
@@ -176,20 +168,11 @@ export async function GET(req: Request) {
 
     const url = new URL(req.url);
     const db = read();
-    const session = await getSession();
-    const brandId = url.searchParams.get("brand") ?? db.brands.find(b => b.workspaceId === session?.orgId)?.id;
-    
-    if (!brandId) {
-      return NextResponse.json({ ok: false, error: "No brand specified or available" }, { status: 400 });
-    }
-    
-    const userBrand = db.brands.find(b => b.workspaceId === session?.orgId && b.id === brandId);
-    if (!userBrand) {
-      return NextResponse.json({ ok: false, error: "Unauthorized for this brand" }, { status: 403 });
-    }
-    
+    const brandId = resolveBrandId(db, url.searchParams.get("brand"));
+    assertBrandAccess(await requireSession(), brandId);
+
     return NextResponse.json({ ok: true, leads: db.leads.filter((l) => l.brandId === brandId) });
   } catch (error) {
-    return NextResponse.json({ ok: false, error: "Internal server error" }, { status: 500 });
+    return apiError(error);
   }
 }

@@ -9,6 +9,7 @@ import { specFor } from "@/lib/platforms/oauth";
 import { logActivity } from "@/lib/engine/publisher";
 import { actorLabel, requirePermission } from "@/lib/auth/session";
 import type { ChannelId } from "@/lib/types";
+import { STATE_COOKIE, VERIFIER_COOKIE } from "@/lib/platforms/connect-cookies";
 
 /**
  * OAUTH CALLBACK
@@ -34,14 +35,13 @@ import type { ChannelId } from "@/lib/types";
  *    intermediary's logs.
  */
 
-export const STATE_COOKIE = "glentree_oauth_state";
-
 /** Redirect back to the Connections screen with a short, safe status message. */
 function back(origin: string, params: Record<string, string>): NextResponse {
   const url = new URL("/connections", origin);
   for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v);
   const res = NextResponse.redirect(url);
   res.cookies.set(STATE_COOKIE, "", { maxAge: 0, path: "/" });
+  res.cookies.set(VERIFIER_COOKIE, "", { maxAge: 0, path: "/" });
   return res;
 }
 
@@ -96,7 +96,7 @@ export async function GET(req: Request) {
   const redirectUri = `${origin}/api/connections/callback?channel=${channel}&brand=${brandId}`;
 
   try {
-    const grant = await exchangeCode(channel, code, redirectUri);
+    const grant = await exchangeCode(channel, code, redirectUri, jar.get(VERIFIER_COOKIE)?.value);
     const meta = channelMeta(channel);
     const db = read();
     const resolvedBrand = db.brands.some((b) => b.id === brandId) ? brandId : (db.brands[0]?.id ?? "");

@@ -9,7 +9,7 @@ import {
   isUploadPostConfigured,
   uploadPostPhotos,
   uploadPostUser,
-  uploadPostVideo,
+  uploadPostText, uploadPostVideo,
   type SocialAccountInfo,
 } from "./client";
 
@@ -114,10 +114,6 @@ export async function publishViaUploadPost(channel: ChannelId, req: PublishReque
   const description = [req.caption, hashtags].filter(Boolean).join("\n\n");
   const title = (req.caption.split("\n")[0] || description).slice(0, 100);
 
-  if (!req.mediaUrls.length) {
-    return { ok: false, error: "The publishing connector needs a video or at least one image — text-only posts are not supported on this path.", retryable: false };
-  }
-
   const loaded = [];
   for (const ref of req.mediaUrls) {
     const m = await loadMedia(ref);
@@ -126,7 +122,9 @@ export async function publishViaUploadPost(channel: ChannelId, req: PublishReque
   }
 
   const video = loaded.find((m) => m.isVideo);
-  const res = video
+  const res = !loaded.length
+    ? await uploadPostText({ platforms: [platform], title: description })
+    : video
     ? await uploadPostVideo({
         platforms: [platform],
         video: video.value,
@@ -145,8 +143,15 @@ export async function publishViaUploadPost(channel: ChannelId, req: PublishReque
   if (!res.ok) {
     const msg = res.error ?? "Publishing connector publish failed";
     // Rate limits and upstream outages are worth another attempt; rejected media is not.
-    const retryable = /429|rate|timeout|5\d\d|temporar/i.test(msg);
+    // An outage may have struck after the post went out; only "slow down" is safe to repeat.
+    const retryable = /\b429\b|rate limit|too many requests/i.test(msg);
     return { ok: false, error: msg, retryable };
+  }
+  // The request as a whole can succeed while this one network refused the post.
+  const answer = (res.data ?? {}) as { success?: boolean; message?: string; results?: Record<string, { success?: boolean; error?: string; message?: string }> };
+  const mine = answer.results?.[platform];
+  if (answer.success === false || mine?.success === false) {
+    return { ok: false, error: mine?.error ?? mine?.message ?? answer.message ?? `${channel} refused the post.`, retryable: false };
   }
   const { externalId, permalink } = pickId(res.data, platform);
   return { ok: true, externalId, permalink };

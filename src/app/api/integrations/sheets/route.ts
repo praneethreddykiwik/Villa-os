@@ -1,3 +1,4 @@
+import { readBody } from "@/lib/api-body";
 import { guard } from "@/lib/auth/guard";
 import { apiError, apiFail, apiOk } from "@/lib/auth/http";
 import { actorLabel, getSession } from "@/lib/auth/session";
@@ -60,7 +61,7 @@ export async function POST(req: Request) {
 
   try {
     const actor = actorLabel(await getSession());
-    const body = (await req.json()) as {
+    const body = ((await readBody(req)) as unknown) as {
       spreadsheetId?: string;
       range?: string;
       brandId?: string;

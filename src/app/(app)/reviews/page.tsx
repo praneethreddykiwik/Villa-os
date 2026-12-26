@@ -12,7 +12,7 @@ export default async function ReviewsPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const sp = await searchParams;
-  const { db, brand, brandId } = pageContext(sp);
+  const { db, brand, brandId } = await pageContext(sp);
   const reviews = db.reviews.filter((r) => r.brandId === brandId).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
   const avg = reviews.reduce((a, r) => a + r.rating, 0) / (reviews.length || 1);
@@ -22,7 +22,7 @@ export default async function ReviewsPage({
   // Rating distribution per month, like the reference dashboard.
   const months = new Map<string, Record<string, number>>();
   for (const r of reviews) {
-    const key = new Date(r.createdAt).toLocaleString("en", { month: "short" });
+    const key = new Date(r.createdAt).toLocaleString("en-IN", { month: "short", timeZone: "Asia/Kolkata" });
     const row = months.get(key) ?? { "5": 0, "4": 0, "3": 0, "2": 0, "1": 0 };
     row[String(r.rating)] = (row[String(r.rating)] ?? 0) + 1;
     months.set(key, row);
@@ -49,7 +49,7 @@ export default async function ReviewsPage({
       <TopBar brands={db.brands} brandId={brandId} title="Reviews" subtitle={`${reviews.length} reviews · ${replyRate.toFixed(0)}% answered · ${brand.name}`} />
 
       <div className="space-y-6 p-4 sm:p-6 lg:p-7">
-        <div className="grid gap-3 md:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           <Stat label="Average rating" value={avg.toFixed(2)} sub={`${reviews.length} total reviews`} />
           <Stat label="Reply rate" value={fmt.pct(replyRate, 0)} sub={`${reviews.length - replied} unanswered`} />
           <Stat label="Negative open" value={String(reviews.filter((r) => r.rating <= 3 && !r.replied).length)} sub="3★ or below, no reply" />
@@ -62,7 +62,7 @@ export default async function ReviewsPage({
             <RatingGauge value={avg} />
             <div className="mt-3 space-y-1.5">
               {dist.map((d) => (
-                <div key={d.star} className="flex items-center gap-2 text-[11px]">
+                <div key={d.star} className="flex items-center gap-2 text-[12px]">
                   <span className="tnum w-6 text-mist-400">{d.star}★</span>
                   <Bar value={d.count} max={maxDist} color={d.star >= 4 ? "#34d399" : d.star === 3 ? "#fbbf24" : "#fb7185"} />
                   <span className="tnum w-6 text-right text-mist-300">{d.count}</span>
@@ -85,10 +85,10 @@ export default async function ReviewsPage({
               height={200}
             />
             <div className="mt-4">
-              <div className="mb-2 text-[11px] font-medium uppercase tracking-wider text-mist-400">What people mention</div>
+              <div className="mb-2 text-[12px] font-medium  text-mist-400">What people mention</div>
               <div className="space-y-1.5">
                 {topicRows.map(([topic, row]) => (
-                  <div key={topic} className="flex items-center gap-2 text-[11.5px]">
+                  <div key={topic} className="flex items-center gap-2 text-[13px]">
                     <span className="w-24 truncate text-mist-300">{topic}</span>
                     <Bar value={row.total} max={Math.max(...topicRows.map(([, r]) => r.total))} color={row.negative > row.total / 2 ? "var(--color-bad-400)" : "var(--color-brand-500)"} />
                     <span className="tnum w-20 text-right text-mist-400">

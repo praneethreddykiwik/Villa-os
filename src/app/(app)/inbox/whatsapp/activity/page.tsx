@@ -25,7 +25,7 @@ export default async function ActivityPage() {
     <>
       <PageHeader
         title="Activity"
-        sub="Everything that has happened across every lead, newest first. Logged as it occurs — nothing here is reconstructed after the fact."
+        sub="Everything that has happened with every lead, newest first."
       />
 
       <Card>

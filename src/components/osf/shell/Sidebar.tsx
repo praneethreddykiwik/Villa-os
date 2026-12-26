@@ -37,14 +37,14 @@ export default function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
     <div className="flex h-full flex-col bg-[var(--color-canvas)]">
       <div className="shrink-0 px-5 pb-4 pt-5">
         <Link href="/inbox/whatsapp" onClick={onNavigate} className="flex items-center gap-2.5">
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-[var(--color-gold-line)] bg-[var(--color-gold-soft)] font-[family-name:var(--font-display)] text-[15px] leading-none text-[var(--color-gold-300)]">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-[var(--color-gold-line)] bg-[var(--color-gold-soft)] font-[family-name:var(--font-display)] text-[16px] leading-none text-[var(--color-gold-300)]">
             V
           </span>
           <span className="min-w-0">
             <span className="block font-[family-name:var(--font-display)] text-[18px] leading-none tracking-tight text-[var(--color-gold-300)]">
-              VillaOS
+              PROPREAL 360
             </span>
-            <span className="mt-1.5 block text-[9px] font-semibold uppercase tracking-[0.18em] text-[var(--color-faint)]">
+            <span className="mt-1.5 block text-[11px] font-semibold  text-[var(--color-faint)]">
               Business OS
             </span>
           </span>
@@ -117,8 +117,8 @@ export default function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
       </nav>
 
       {/*
-        This console is gated by Villa-OS's own session, so signing out means
-        ending *that* session — the same two steps the Villa-OS shell takes.
+        This console is gated by the app's own session, so signing out means
+        ending *that* session — the same two steps the app shell takes.
       */}
       <div className="shrink-0 space-y-0.5 border-t border-[var(--color-line)] p-3">
         <Link href="/dashboard" onClick={onNavigate} className="nav-link w-full">
@@ -128,7 +128,7 @@ export default function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
             aria-hidden
             className="shrink-0 text-[var(--color-faint)]"
           />
-          Back to Villa-os
+          Back to PROPREAL 360
         </Link>
         <button
           type="button"

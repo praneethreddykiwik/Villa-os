@@ -57,7 +57,7 @@ export default async function CustomersPage() {
     <>
       <PageHeader
         title="Customers"
-        sub="Anyone holding a booking that was not cancelled. One row per person — a repeat buyer with two units is one customer whose balance is the sum of both."
+        sub="Everyone with an active booking. Someone who bought two units is shown once, with both balances added together."
       />
 
       {rows.length === 0 ? (
@@ -76,7 +76,7 @@ export default async function CustomersPage() {
         </Card>
       ) : (
         <>
-          <div className="mb-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mb-5 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
             <Stat label="Customers" value={formatNumber(rows.length)} />
             <Stat label="Booked value" value={formatCr(totalValue)} gold />
             <Stat
@@ -137,7 +137,7 @@ function CustomerRowView({ row }: { row: CustomerRow }) {
           <span>+{row.phone}</span>
           {row.email && <span className="truncate">{row.email}</span>}
         </span>
-        <span className="mt-0.5 block text-[11px] text-[var(--color-faint)]">
+        <span className="mt-0.5 block text-[12px] text-[var(--color-faint)]">
           {row.bookingNumbers.join(", ")}
           {row.reps.length > 0 && ` · ${row.reps.join(", ")}`}
         </span>
@@ -159,7 +159,7 @@ function CustomerRowView({ row }: { row: CustomerRow }) {
         ) : (
           <span className="text-[var(--color-faint)]">Not allotted</span>
         )}
-        <span className="mt-0.5 block text-[11px] text-[var(--color-muted)]">
+        <span className="mt-0.5 block text-[12px] text-[var(--color-muted)]">
           {[row.projects.join(", "), row.villaTypes.join(", ")].filter(Boolean).join(" · ") || "—"}
         </span>
       </td>
@@ -195,7 +195,7 @@ function CustomerRowView({ row }: { row: CustomerRow }) {
       <td className="td whitespace-nowrap text-right text-xs text-[var(--color-muted)]">
         {formatDate(row.latestBookingDate)}
         {row.bookingCount > 1 && (
-          <span className="block text-[11px] text-[var(--color-faint)]">{row.bookingCount} bookings</span>
+          <span className="block text-[12px] text-[var(--color-faint)]">{row.bookingCount} bookings</span>
         )}
       </td>
     </tr>

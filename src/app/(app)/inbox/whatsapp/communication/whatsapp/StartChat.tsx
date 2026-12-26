@@ -128,7 +128,7 @@ export function StartChat({ returnTo }: { returnTo: string }) {
             value={recipients}
             onChange={(e) => edit(setRecipients)(e.target.value)}
             placeholder={"919876543210, Koushik S\n919812345678 Priya\n+91 98765 43211"}
-            className="field mt-1 resize-y font-mono text-[12.5px]"
+            className="field mt-1 resize-y font-mono text-[14px]"
           />
         </div>
 
@@ -189,7 +189,7 @@ export function StartChat({ returnTo }: { returnTo: string }) {
             ))}
           </ul>
           {preview.count > preview.samples.length && (
-            <p className="mt-2 text-[11px] text-[var(--color-faint)]">
+            <p className="mt-2 text-[12px] text-[var(--color-faint)]">
               …and {preview.count - preview.samples.length} more, worded the same way.
             </p>
           )}
@@ -202,7 +202,7 @@ export function StartChat({ returnTo }: { returnTo: string }) {
             rather than as locked — the tooltip never appears on touch and is
             easy to miss on a pointer. Say it in the open instead. */}
         {!preview && (
-          <p className="mr-auto text-[11px] text-[var(--color-faint)]">
+          <p className="mr-auto text-[12px] text-[var(--color-faint)]">
             Press Preview first — it checks the list and shows the wording before anything sends.
           </p>
         )}

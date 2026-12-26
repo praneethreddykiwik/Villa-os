@@ -1,3 +1,4 @@
+import { clock, dayMonthYear, fullStamp } from "@/lib/when";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ArrowLeft, CheckCircle2 } from "lucide-react";
@@ -37,17 +38,17 @@ export default async function LoanCasePage({ params }: { params: Promise<{ caseI
 
   return (
     <div className="space-y-5 p-4 sm:p-6 lg:p-7">
-      <Link href="/ops/loans" className="inline-flex items-center gap-1.5 text-[12px] text-mist-400 hover:text-mist-100">
+      <Link href="/ops/loans" className="inline-flex items-center gap-1.5 text-[13px] text-mist-400 hover:text-mist-100">
         <ArrowLeft size={13} /> All cases
       </Link>
 
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex-1">
           <h1 className="text-[19px] font-semibold tracking-tight">{customer?.name ?? "Unknown customer"}</h1>
-          <p className="text-[12px] text-mist-400">
+          <p className="text-[13px] text-mist-400">
             {customer?.phone} · {loanCase.loanType}
-            {loanCase.requestedAmount ? ` · requested ${loanCase.requestedAmount.toLocaleString()}` : ""} · opened{" "}
-            {new Date(loanCase.createdAt).toLocaleDateString()}
+            {loanCase.requestedAmount ? ` · requested ${loanCase.requestedAmount.toLocaleString("en-IN")}` : ""} · opened{" "}
+            {dayMonthYear(loanCase.createdAt)}
           </p>
         </div>
         <Badge tone={loanCase.status === "READY_FOR_ANALYSIS" ? "good" : loanCase.status === "DOCUMENTS_INCOMPLETE" ? "bad" : "neutral"}>
@@ -58,7 +59,7 @@ export default async function LoanCasePage({ params }: { params: Promise<{ caseI
             {customer.loanControl === "HUMAN_CONTROL" ? "HUMAN CONTROL" : "AI ACTIVE"}
           </Badge>
         )}
-        <Link href={`/ops/customers/${loanCase.customerId}`} className="rounded-lg border border-ink-700 px-2.5 py-1.5 text-[12px] text-mist-200 hover:border-ink-600">
+        <Link href={`/ops/customers/${loanCase.customerId}`} className="rounded-lg border border-ink-700 px-2.5 py-1.5 text-[13px] text-mist-200 hover:border-ink-600">
           Customer 360
         </Link>
       </div>
@@ -71,20 +72,20 @@ export default async function LoanCasePage({ params }: { params: Promise<{ caseI
         <Stat label="Documents" value={String(documents.length)} sub="received all-time" />
         <Stat
           label="Next follow-up"
-          value={nextFollowUp ? new Date(nextFollowUp.scheduledAt).toLocaleDateString() : "—"}
-          sub={nextFollowUp ? new Date(nextFollowUp.scheduledAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "none scheduled"}
+          value={nextFollowUp ? dayMonthYear(nextFollowUp.scheduledAt) : "—"}
+          sub={nextFollowUp ? clock(nextFollowUp.scheduledAt) : "none scheduled"}
         />
       </div>
 
       {loanCase.status === "READY_FOR_ANALYSIS" && (
         <div className="flex flex-wrap items-center gap-3 rounded-xl border border-good-500/40 bg-good-500/10 px-4 py-3">
           <CheckCircle2 size={16} className="text-good-400" />
-          <div className="flex-1 text-[12.5px] text-mist-100">
+          <div className="flex-1 text-[14px] text-mist-100">
             <span className="font-semibold">Ready for analysis.</span>{" "}
             {progress.awaitingReview.length > 0
               ? `Every required document is in — ${progress.awaitingReview.length} still need your accept/reject decision.`
               : "Every required document has been accepted. The customer has been told the loan officer will call."}
-            {loanCase.readyForReviewAt ? ` Since ${new Date(loanCase.readyForReviewAt).toLocaleString()}.` : ""}
+            {loanCase.readyForReviewAt ? ` Since ${fullStamp(loanCase.readyForReviewAt)}.` : ""}
           </div>
         </div>
       )}
@@ -92,9 +93,9 @@ export default async function LoanCasePage({ params }: { params: Promise<{ caseI
       <Card>
         <div className="flex items-center gap-3">
           <Bar value={progress.requiredAccepted} max={Math.max(1, progress.requiredTotal)} color="var(--color-good-500)" />
-          <span className="tnum shrink-0 text-[14px] font-semibold">{progress.completionPct}%</span>
+          <span className="tnum shrink-0 text-[15px] font-semibold">{progress.completionPct}%</span>
         </div>
-        <p className="mt-2 text-[11.5px] text-mist-400">
+        <p className="mt-2 text-[13px] text-mist-400">
           Completion counts accepted <em>required</em> items only. Once every required document is received the case moves to
           READY_FOR_ANALYSIS and you are notified — the assistant tells the customer everything was received, and says nothing about approval.
         </p>
@@ -127,7 +128,7 @@ export default async function LoanCasePage({ params }: { params: Promise<{ caseI
       {loanCase.officerNotes.length > 0 && (
         <Card>
           <SectionTitle title="Case notes" />
-          <ul className="space-y-1 text-[12px] text-mist-300">
+          <ul className="space-y-1 text-[13px] text-mist-300">
             {loanCase.officerNotes.map((n, i) => (
               <li key={i}>· {n}</li>
             ))}
@@ -139,16 +140,16 @@ export default async function LoanCasePage({ params }: { params: Promise<{ caseI
         <SectionTitle title="Follow-up activity" hint="What the assistant has done and what it will do next" />
         <div className="space-y-1.5">
           {followUps.map((f) => (
-            <div key={f.id} className="flex flex-wrap items-center gap-2 text-[11.5px]">
+            <div key={f.id} className="flex flex-wrap items-center gap-2 text-[13px]">
               <Badge tone={f.status === "ESCALATED" ? "bad" : f.status === "SCHEDULED" ? "brand" : "neutral"}>{f.status}</Badge>
               <span className="text-mist-200">{f.kind.replace(/_/g, " ").toLowerCase()}</span>
               <span className="text-mist-400">{f.reason}</span>
-              <span className="tnum ml-auto text-[10.5px] text-mist-400">
-                {f.attempts}/{f.maxAttempts} attempts · next {new Date(f.scheduledAt).toLocaleString()}
+              <span className="tnum ml-auto text-[12px] text-mist-400">
+                {f.attempts}/{f.maxAttempts} attempts · next {fullStamp(f.scheduledAt)}
               </span>
             </div>
           ))}
-          {!followUps.length && <p className="text-[12px] text-mist-400">No follow-ups scheduled yet.</p>}
+          {!followUps.length && <p className="text-[13px] text-mist-400">No follow-ups scheduled yet.</p>}
         </div>
       </Card>
     </div>

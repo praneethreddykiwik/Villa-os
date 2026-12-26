@@ -113,7 +113,7 @@ export function MessageComposer({
     <div className="border-t border-ink-700 p-3">
       {replyTo && (
         <div className="mb-2 flex items-start gap-2 rounded-lg border-l-2 border-brand-500 bg-ink-850 px-2.5 py-1.5">
-          <span className="min-w-0 flex-1 text-[11.5px]">
+          <span className="min-w-0 flex-1 text-[13px]">
             <span className="block font-medium text-mist-200">Replying to {replyTo.senderName}</span>
             <span className="block truncate text-mist-400">{replyTo.snippet}</span>
           </span>
@@ -125,7 +125,7 @@ export function MessageComposer({
         <div className="mb-2 flex items-center gap-2 rounded-lg border border-ink-700 bg-ink-850 p-2">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={pendingImage.preview} alt="Attachment preview" className="h-14 w-14 rounded object-cover" />
-          <span className="min-w-0 flex-1 truncate text-[11.5px] text-mist-300">{pendingImage.file.name}</span>
+          <span className="min-w-0 flex-1 truncate text-[13px] text-mist-300">{pendingImage.file.name}</span>
           <button
             onClick={() => { URL.revokeObjectURL(pendingImage.preview); setPendingImage(null); }}
             className="text-mist-400 hover:text-bad-400"
@@ -135,7 +135,7 @@ export function MessageComposer({
         </div>
       )}
 
-      {error && <p className="mb-2 text-[11.5px] text-bad-400">{error}</p>}
+      {error && <p className="mb-2 text-[13px] text-bad-400">{error}</p>}
 
       <div className="flex items-end gap-2">
         <input
@@ -163,8 +163,8 @@ export function MessageComposer({
         {recording ? (
           <div className="flex flex-1 items-center gap-2 rounded-lg border border-bad-500/50 bg-bad-500/[0.07] px-3 py-2">
             <span className="h-2 w-2 animate-pulse rounded-full bg-bad-400" />
-            <span className="tnum text-[12.5px] text-bad-400">Recording {elapsed}s</span>
-            <button onClick={stopRecording} className="ml-auto flex items-center gap-1 text-[12px] text-mist-200 hover:text-mist-100">
+            <span className="tnum text-[14px] text-bad-400">Recording {elapsed}s</span>
+            <button onClick={stopRecording} className="ml-auto flex items-center gap-1 text-[13px] text-mist-200 hover:text-mist-100">
               <Square size={12} /> Stop &amp; send
             </button>
           </div>
@@ -183,7 +183,7 @@ export function MessageComposer({
             rows={1}
             disabled={disabled}
             placeholder={placeholder ?? "Write a message…"}
-            className="max-h-32 min-h-[38px] flex-1 resize-y rounded-lg border border-ink-700 bg-ink-850 px-3 py-2 text-[13px] leading-relaxed outline-none placeholder:text-mist-500 focus:border-brand-500 disabled:opacity-50"
+            className="max-h-32 min-h-[38px] flex-1 resize-y rounded-lg border border-ink-700 bg-ink-850 px-3 py-2 text-[14px] leading-relaxed outline-none placeholder:text-mist-500 focus:border-brand-500 disabled:opacity-50"
           />
         )}
 
@@ -199,6 +199,7 @@ export function MessageComposer({
         )}
 
         <button
+          aria-label="Send message"
           onClick={submit}
           disabled={disabled || sending || recording || (!text.trim() && !pendingImage)}
           className={clsx(

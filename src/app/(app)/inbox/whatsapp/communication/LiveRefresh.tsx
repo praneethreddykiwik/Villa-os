@@ -76,7 +76,7 @@ export function LiveRefresh({ seconds = 8 }: { seconds?: number }) {
           ? `Updating every ${Math.max(5, seconds)} seconds. Click to pause.`
           : "Updates paused. Click to resume."
       }
-      className="inline-flex items-center gap-1.5 rounded-full border border-[var(--color-line)] px-2.5 py-1 text-[11px] text-[var(--color-ink-400)] transition-colors hover:text-[var(--color-ink-100)]"
+      className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--color-line)] px-2.5 py-1 text-[12px] text-[var(--color-ink-400)] transition-colors hover:text-[var(--color-ink-100)]"
     >
       <span
         aria-hidden

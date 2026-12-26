@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { pageContext, qs } from "@/lib/page-context";
 import {
-  adStatsFor, previousRange, pctChange, rollupByChannel, statsFor, timeseries, totals,
+  adStatsFor, previousRange, changeSince, rollupByChannel, statsFor, timeseries, totals,
 } from "@/lib/metrics/aggregate";
 import { ensureFreshStats } from "@/lib/engine/freshness";
 import { buildHeatmap, DAY_NAMES } from "@/lib/engine/besttime";
@@ -27,7 +27,7 @@ export default async function AnalyticsPage({
   const sp = await searchParams;
   // Rows older than ten minutes kick a background refresh; the page renders the
   // store as it stands and RefreshOnce pulls the new numbers in a moment later.
-  const { db, brand, brandId, range, days } = pageContext(sp);
+  const { db, brand, brandId, range, days } = await pageContext(sp);
   // Kicked, never awaited: the render does not wait on YouTube/connector APIs.
   const fresh = await ensureFreshStats(brandId);
   const link = qs(sp);
@@ -72,11 +72,11 @@ export default async function AnalyticsPage({
         <UploadPostLiveStudioLazy brandId={brandId} days={days} />
 
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-          <Stat label="Impressions" value={fmt.n(t.impressions)} delta={pctChange(t.impressions, tPrev.impressions)} />
-          <Stat label="Reach" value={fmt.n(t.reach)} delta={pctChange(t.reach, tPrev.reach)} />
-          <Stat label="Engagements" value={fmt.n(t.engagements)} delta={pctChange(t.engagements, tPrev.engagements)} sub={fmt.pct(t.engagementRate, 2)} />
-          <Stat label="Link clicks" value={fmt.n(t.linkClicks)} delta={pctChange(t.linkClicks, tPrev.linkClicks)} />
-          <Stat label="Posts" value={String(t.posts)} delta={pctChange(t.posts, tPrev.posts)} sub={`${(t.posts / days * 7).toFixed(1)}/week`} />
+          <Stat label="Impressions" value={fmt.n(t.impressions)} delta={changeSince(t.impressions, tPrev.impressions)} />
+          <Stat label="Reach" value={fmt.n(t.reach)} delta={changeSince(t.reach, tPrev.reach)} />
+          <Stat label="Engagements" value={fmt.n(t.engagements)} delta={changeSince(t.engagements, tPrev.engagements)} sub={fmt.pct(t.engagementRate, 2)} />
+          <Stat label="Link clicks" value={fmt.n(t.linkClicks)} delta={changeSince(t.linkClicks, tPrev.linkClicks)} />
+          <Stat label="Posts" value={String(t.posts)} delta={changeSince(t.posts, tPrev.posts)} sub={`${(t.posts / days * 7).toFixed(1)}/week`} />
         </div>
 
         <SocialOverview db={db} brandId={brandId} range={range} lastSyncedAt={fresh.lastSyncedAt} link={link} />
@@ -99,29 +99,29 @@ export default async function AnalyticsPage({
           <Card>
             <SectionTitle
               title="When your audience actually responds"
-              hint="Engagement rate by day and hour, shrunk toward the account mean so a single post cannot create a false hotspot"
+              hint="Engagement rate by day and hour, evened out so one lucky post does not mislead"
             />
             {heat.length === 0 ? (
-              <p className="py-10 text-center text-[12.5px] text-mist-400">
+              <p className="py-10 text-center text-[14px] text-mist-400">
                 No timing signal yet. This grid is built only from {brand.name}&apos;s own published posts,
                 so it stays empty until the first ones go out and report their metrics.
               </p>
             ) : (
               <>
-                <div className="overflow-x-auto">
+                <div tabIndex={0} className="overflow-x-auto">
                   <div className="min-w-[560px]">
                     <div className="mb-1 grid grid-cols-[34px_repeat(24,1fr)] gap-[2px]">
                       <span />
                       {Array.from({ length: 24 }).map((_, h) => (
-                        <span key={h} className="tnum text-center text-[8px] text-mist-500">{h % 3 === 0 ? h : ""}</span>
+                        <span key={h} className="tnum text-center text-[11px] text-mist-500">{h % 3 === 0 ? h : ""}</span>
                       ))}
                     </div>
                     {[1, 2, 3, 4, 5, 6, 0].map((day) => (
                       <div key={day} className="mb-[2px] grid grid-cols-[34px_repeat(24,1fr)] gap-[2px]">
-                        <span className="text-[9.5px] leading-4 text-mist-400">{DAY_NAMES[day]}</span>
+                        <span className="text-[11px] leading-4 text-mist-400">{DAY_NAMES[day]}</span>
                         {Array.from({ length: 24 }).map((_, hour) => {
                           const c = heat.find((x) => x.day === day && x.hour === hour);
-                          if (!c) return <span key={hour} className="h-4 rounded-[2px]" style={{ background: "rgba(91,108,255,0.08)" }} />;
+                          if (!c) return <span key={hour} className="h-4 rounded-[2px]" style={{ background: "color-mix(in srgb, var(--a-500) 8%, transparent)" }} />;
                           const intensity = c.score / maxHeat;
                           return (
                             <span
@@ -129,8 +129,8 @@ export default async function AnalyticsPage({
                               title={`${DAY_NAMES[day]} ${hour}:00 — ${c.raw.toFixed(1)}% from ${c.samples} post(s)`}
                               className="h-4 rounded-[2px]"
                               style={{
-                                background: `rgba(91,108,255,${(0.08 + intensity * 0.92).toFixed(2)})`,
-                                outline: c.samples >= 3 ? "1px solid rgba(255,255,255,0.22)" : "none",
+                                background: `color-mix(in srgb, var(--a-500) ${Math.round(8 + intensity * 92)}%, transparent)`,
+                                outline: c.samples >= 3 ? "1px solid var(--color-mist-400)" : "none",
                               }}
                             />
                           );
@@ -139,8 +139,8 @@ export default async function AnalyticsPage({
                     ))}
                   </div>
                 </div>
-                <p className="mt-2 text-[10.5px] text-mist-400">
-                  Outlined cells have 3+ posts behind them — those are evidence. The rest are extrapolated from the account average.
+                <p className="mt-2 text-[12px] text-mist-400">
+                  Outlined cells are based on 3 or more posts. The rest are estimates.
                 </p>
               </>
             )}
@@ -149,14 +149,14 @@ export default async function AnalyticsPage({
           <Card>
             <SectionTitle title="Format performance" hint="Average per post, this period" />
             {formats.length === 0 ? (
-              <p className="py-6 text-center text-[12.5px] text-mist-400">
+              <p className="py-6 text-center text-[14px] text-mist-400">
                 Nothing published in the last {days} days, so there is no format to compare.
               </p>
             ) : (
               <div className="space-y-3">
                 {formats.map((f) => (
                   <div key={f.format}>
-                    <div className="mb-1 flex items-center gap-2 text-[11.5px]">
+                    <div className="mb-1 flex items-center gap-2 text-[13px]">
                       <span className="w-16 capitalize text-mist-300">{f.format}</span>
                       <span className="tnum text-mist-400">{f.n} posts</span>
                       <span className="tnum ml-auto text-mist-100">{fmt.n(f.reach)} reach</span>
@@ -171,14 +171,14 @@ export default async function AnalyticsPage({
             <div className="mt-5">
               <SectionTitle title="Channel table" />
               {channels.length === 0 ? (
-                <p className="py-6 text-center text-[12.5px] text-mist-400">
+                <p className="py-6 text-center text-[14px] text-mist-400">
                   No channel reported any activity in this period.
                 </p>
               ) : (
-                <div className="overflow-x-auto">
-                <table className="w-full text-[11.5px] min-w-[500px]">
+                <div tabIndex={0} className="overflow-x-auto">
+                <table className="w-full text-[13px] min-w-[500px]">
                   <thead>
-                    <tr className="border-b border-ink-800 text-left text-[10px] uppercase tracking-wider text-mist-400">
+                    <tr className="border-b border-ink-800 text-left text-[12px]  text-mist-400">
                       <th className="py-1.5 font-medium">Channel</th>
                       <th className="py-1.5 text-right font-medium">Followers</th>
                       <th className="py-1.5 text-right font-medium">Net</th>
@@ -214,15 +214,15 @@ export default async function AnalyticsPage({
         <Card>
           <SectionTitle title="Top content" hint="Ranked by reach, with the 3-second hook score that drove it" />
           {published.length === 0 ? (
-            <p className="py-10 text-center text-[12.5px] text-mist-400">
+            <p className="py-10 text-center text-[14px] text-mist-400">
               No posts have been published for {brand.name} in the last {days} days. Publish a post
               and results land here once each channel reports back.
             </p>
           ) : (
-            <div className="overflow-x-auto">
-            <table className="w-full text-[12px] min-w-[600px]">
+            <div tabIndex={0} className="overflow-x-auto">
+            <table className="w-full text-[13px] min-w-[600px]">
               <thead>
-                <tr className="border-b border-ink-800 text-left text-[10px] uppercase tracking-wider text-mist-400">
+                <tr className="border-b border-ink-800 text-left text-[12px]  text-mist-400">
                   <th className="py-2 font-medium">Post</th>
                   <th className="py-2 font-medium">Channels</th>
                   <th className="py-2 text-right font-medium">Reach</th>

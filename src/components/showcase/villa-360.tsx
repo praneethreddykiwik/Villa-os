@@ -202,13 +202,14 @@ export function Villa360({ className }: { className?: string }) {
         };
         controls.addEventListener("start", onStart);
 
-        const resize = new ResizeObserver(() => {
+        const fit = () => {
           const w = host.clientWidth, h = host.clientHeight;
           if (!w || !h) return;
           camera.aspect = w / h;
           camera.updateProjectionMatrix();
           renderer.setSize(w, h, false);
-        });
+        };
+        const resize = new ResizeObserver(fit);
         resize.observe(host);
 
         setPreset("perspective");
@@ -218,6 +219,10 @@ export function Villa360({ className }: { className?: string }) {
           destination = null;
           controls.update();
         }
+
+        // Draw once now, so the loading message never clears onto an empty box.
+        fit();
+        renderer.render(scene, camera);
 
         const clock = new THREE.Clock();
         let onScreen = true;
@@ -297,7 +302,7 @@ export function Villa360({ className }: { className?: string }) {
 
   const btn =
     "inline-flex items-center justify-center gap-1.5 rounded-full border border-ink-700 bg-ink-900/80 px-3 py-1.5 " +
-    "text-[11px] font-medium text-mist-200 backdrop-blur transition-colors hover:border-ink-600 hover:text-mist-100";
+    "text-[12px] font-medium text-mist-200 backdrop-blur transition-colors hover:border-ink-600 hover:text-mist-100";
 
   return (
     <div
@@ -313,28 +318,28 @@ export function Villa360({ className }: { className?: string }) {
       />
 
       {status === "loading" && (
-        <div className="absolute inset-0 flex items-center justify-center gap-2 bg-ink-950 text-[12px] text-mist-400">
+        <div className="absolute inset-0 flex items-center justify-center gap-2 bg-ink-950 text-[13px] text-mist-400">
           <Loader2 size={14} className="animate-spin" /> Building the model…
         </div>
       )}
 
       {status === "failed" && (
-        <div className="absolute inset-0 flex items-center justify-center px-8 text-center text-[12px] leading-relaxed text-mist-400">
+        <div className="absolute inset-0 flex items-center justify-center px-8 text-center text-[13px] leading-relaxed text-mist-400">
           The 3D view could not start in this browser. Switch to Gallery for the project renders.
         </div>
       )}
 
       {status === "ready" && (
         <>
-          <div className="pointer-events-none absolute left-3 top-3 rounded-md border border-black/10 bg-white/70 px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#455956]">
+          <div className="pointer-events-none absolute left-3 top-3 rounded-md border border-black/10 bg-white/70 px-2.5 py-1.5 text-[12px] font-semibold  text-[#455956]">
             3D concept model
           </div>
 
           <div className="pointer-events-none absolute right-3 top-3 flex items-center gap-2 rounded-md border border-black/10 bg-white/70 px-2.5 py-1.5 text-[#455956]">
-            <span className="text-[13px] leading-none" style={{ transform: `rotate(${-heading}deg)` }} aria-hidden>
+            <span className="text-[14px] leading-none" style={{ transform: `rotate(${-heading}deg)` }} aria-hidden>
               ↑
             </span>
-            <span className="tnum text-[10px] font-semibold">{String(heading).padStart(3, "0")}°</span>
+            <span className="tnum text-[12px] font-semibold">{String(heading).padStart(3, "0")}°</span>
           </div>
 
           <div className="absolute bottom-3 left-1/2 flex max-w-[94%] -translate-x-1/2 flex-wrap items-center justify-center gap-1.5">

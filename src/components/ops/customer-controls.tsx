@@ -64,7 +64,7 @@ export function CustomerControls({
   return (
     <Card>
       <div className="flex flex-wrap items-center gap-3">
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-mist-400">Automation control</span>
+        <span className="text-[12px] font-semibold  text-mist-400">Automation control</span>
         {lanes.map(({ lane, label, enabled }) => {
           const active = state[lane] === "AI_ACTIVE";
           return (
@@ -74,7 +74,7 @@ export function CustomerControls({
               onClick={() => toggle(lane)}
               title={enabled ? undefined : "You do not have permission to change this lane"}
               className={clsx(
-                "flex items-center gap-2 rounded-lg border px-3 py-1.5 text-[12px] transition-colors disabled:opacity-40",
+                "flex items-center gap-2 rounded-lg border px-3 py-1.5 text-[13px] transition-colors disabled:opacity-40",
                 active ? "border-good-500/40 bg-good-500/10 text-good-400" : "border-warn-500/40 bg-warn-500/10 text-warn-400",
               )}
             >
@@ -83,10 +83,10 @@ export function CustomerControls({
             </button>
           );
         })}
-        <span className="text-[11px] text-mist-400">
+        <span className="text-[12px] text-mist-400">
           Taking control pauses scheduled follow-ups in that lane only. Releasing resumes them.
         </span>
-        {error && <span className="text-[11px] text-bad-400">{error}</span>}
+        {error && <span className="text-[12px] text-bad-400">{error}</span>}
       </div>
     </Card>
   );

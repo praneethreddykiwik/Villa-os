@@ -1,3 +1,4 @@
+import { readBody } from "@/lib/api-body";
 import { read } from "@/lib/db";
 import { assertCustomerAccess, authorize, can } from "@/lib/ops/auth";
 import { fail, handleError, ok } from "@/lib/ops/http";
@@ -102,7 +103,7 @@ function pickPatchable(patch: Record<string, unknown>): Record<string, unknown> 
 export async function PATCH(req: Request) {
   try {
     const session = await authorize(req, "customer:write");
-    const body = (await req.json()) as {
+    const body = ((await readBody(req)) as unknown) as {
       customerId: string;
       patch?: Record<string, unknown>;
       stage?: LeadStage;

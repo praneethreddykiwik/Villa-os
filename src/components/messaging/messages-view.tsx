@@ -1,7 +1,8 @@
 "use client";
 
+import { weekdayDay } from "@/lib/when";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, ChevronUp, Loader2, Users, Wifi, WifiOff } from "lucide-react";
+import { AlertTriangle, ChevronLeft, ChevronUp, Loader2, Users, Wifi, WifiOff } from "lucide-react";
 import clsx from "clsx";
 import { useMessages } from "@/hooks/use-messages";
 import type { QuotedReply } from "@/lib/messaging/payloads";
@@ -16,15 +17,15 @@ function dayLabel(iso: string): string {
   const yesterday = new Date(Date.now() - 86400000);
   if (d.toDateString() === today.toDateString()) return "Today";
   if (d.toDateString() === yesterday.toDateString()) return "Yesterday";
-  return d.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" });
+  return weekdayDay(d);
 }
 
 export function MessagesView() {
   const [visible, setVisible] = useState(true);
   const m = useMessages(visible);
   const [replyTo, setReplyTo] = useState<QuotedReply | undefined>();
+  const [reading, setReading] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const bottomRef = useRef<HTMLDivElement>(null);
   const lastCountRef = useRef(0);
   const pinnedRef = useRef(true);
 
@@ -39,12 +40,13 @@ export function MessagesView() {
   useEffect(() => {
     const grew = m.messages.length > lastCountRef.current;
     lastCountRef.current = m.messages.length;
-    if (grew && pinnedRef.current) bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    if (grew && pinnedRef.current) scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
   }, [m.messages]);
 
   useEffect(() => {
     pinnedRef.current = true;
-    bottomRef.current?.scrollIntoView();
+    // The list only — scrollIntoView also drags the page, hiding the header.
+    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight });
   }, [m.activeId]);
 
   const profilesById = useMemo(() => new Map(m.profiles.map((p) => [p.id, p])), [m.profiles]);
@@ -66,14 +68,9 @@ export function MessagesView() {
       <div className="p-4 sm:p-6 lg:p-7">
         <div className="card flex items-start gap-3 border-warn-500/30 bg-warn-500/[0.05] p-5">
           <AlertTriangle size={16} className="mt-0.5 shrink-0 text-warn-400" />
-          <div className="text-[12.5px] leading-relaxed text-mist-300">
+          <div className="text-[14px] leading-relaxed text-mist-300">
             <strong className="block text-mist-100">Messaging is not available.</strong>
-            {m.error}
-            <p className="mt-2 text-mist-400">
-              Messaging needs the database configured, the messaging migration applied, and a signed-in staff account.
-              Check <a href="/setup" className="text-brand-400 hover:underline">Setup</a>, then sign in at{" "}
-              <a href="/signin" className="text-brand-400 hover:underline">Sign in</a>.
-            </p>
+            <p className="mt-1">Try again in a minute. If it stays like this, tell your administrator.</p>
           </div>
         </div>
       </div>
@@ -81,23 +78,30 @@ export function MessagesView() {
   }
 
   return (
-    <div className="flex h-[calc(100vh-58px)] flex-col">
+    <div className="flex h-[calc(100dvh-140px)] lg:h-[calc(100dvh-58px)] flex-col">
+      <h1 className="sr-only">Messages</h1>
       <div className="flex flex-1 overflow-hidden">
+        {/* One pane at a time on a phone; side by side from tablet up. */}
+        <div className={reading ? "hidden md:flex" : "flex w-full md:w-auto"}>
         <ConversationSidebar
           conversations={m.conversations}
           activeId={m.activeId}
-          onSelect={(id) => { m.setActiveId(id); setReplyTo(undefined); }}
+          onSelect={(id) => { m.setActiveId(id); setReplyTo(undefined); setReading(true); }}
           onlineIds={m.onlineIds}
         />
+        </div>
 
-        <div className="flex min-w-0 flex-1 flex-col">
+        <div className={reading ? "flex min-w-0 flex-1 flex-col" : "hidden min-w-0 flex-1 flex-col md:flex"}>
           <header className="flex items-center gap-2 border-b border-ink-700 px-4 py-2.5">
-            <span className="grid h-8 w-8 place-items-center rounded-full bg-ink-700 text-[11px] font-semibold text-mist-200">
+            <button type="button" onClick={() => setReading(false)} aria-label="Back to conversations" className="-ml-2 grid h-10 w-10 place-items-center rounded-lg text-mist-300 hover:bg-ink-800 md:hidden">
+              <ChevronLeft size={18} />
+            </button>
+            <span className="grid h-8 w-8 place-items-center rounded-full bg-ink-700 text-[12px] font-semibold text-mist-200">
               {active?.type === "everyone" ? <Users size={14} /> : (active?.name ?? "?").split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase()}
             </span>
             <div className="min-w-0 flex-1">
-              <div className="truncate text-[13.5px] font-semibold text-mist-100">{active?.name ?? "Select a conversation"}</div>
-              <div className="text-[11px] text-mist-400">
+              <div className="truncate text-[14px] font-semibold text-mist-100">{active?.name ?? "Select a conversation"}</div>
+              <div className="text-[12px] text-mist-400">
                 {active?.type === "everyone"
                   ? `Broadcast to all ${Math.max(0, m.profiles.length)} staff`
                   : m.onlineIds.has(m.activeId)
@@ -123,7 +127,7 @@ export function MessagesView() {
                 <button
                   onClick={m.loadOlder}
                   disabled={m.loadingOlder}
-                  className="flex items-center gap-1.5 rounded-lg border border-ink-700 px-3 py-1.5 text-[11.5px] text-mist-300 hover:border-ink-600 disabled:opacity-50"
+                  className="flex items-center gap-1.5 rounded-lg border border-ink-700 px-3 py-1.5 text-[13px] text-mist-300 hover:border-ink-600 disabled:opacity-50"
                 >
                   {m.loadingOlder ? <Loader2 size={12} className="animate-spin" /> : <ChevronUp size={12} />} Load earlier messages
                 </button>
@@ -137,7 +141,7 @@ export function MessagesView() {
             )}
 
             {!m.loading && !m.messages.length && (
-              <p className="py-14 text-center text-[12.5px] text-mist-400">
+              <p className="py-14 text-center text-[14px] text-mist-400">
                 No messages yet. Say something to {active?.name ?? "the team"}.
               </p>
             )}
@@ -146,7 +150,7 @@ export function MessagesView() {
               <div key={group.day} className="space-y-2">
                 <div className="flex items-center gap-3">
                   <span className="h-px flex-1 bg-ink-700" />
-                  <span className="text-[10.5px] uppercase tracking-wider text-mist-400">{group.day}</span>
+                  <span className="text-[12px]  text-mist-400">{group.day}</span>
                   <span className="h-px flex-1 bg-ink-700" />
                 </div>
                 {group.items.map((msg, i) => (
@@ -168,11 +172,10 @@ export function MessagesView() {
                 ))}
               </div>
             ))}
-            <div ref={bottomRef} />
           </div>
 
           {m.error && m.ready && (
-            <p className="border-t border-bad-500/30 bg-bad-500/[0.06] px-4 py-2 text-[11.5px] text-bad-400">{m.error}</p>
+            <p className="border-t border-bad-500/30 bg-bad-500/[0.06] px-4 py-2 text-[13px] text-bad-400">{m.error}</p>
           )}
 
           <MessageComposer

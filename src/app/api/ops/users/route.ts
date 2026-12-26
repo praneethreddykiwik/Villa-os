@@ -1,3 +1,4 @@
+import { readBody } from "@/lib/api-body";
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { adminClient, hasServiceRole } from "@/lib/supabase/client";
@@ -77,7 +78,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const { email, fullName, roleKey, departmentKey } = (await req.json()) as {
+    const { email, fullName, roleKey, departmentKey } = ((await readBody(req)) as unknown) as {
       email: string; fullName: string; roleKey: string; departmentKey?: string;
     };
     if (!email?.includes("@") || !fullName?.trim() || !roleKey) {
@@ -145,7 +146,7 @@ export async function PATCH(req: Request) {
     const session = await requirePermission("users.manage");
     if (!hasServiceRole()) return NextResponse.json({ ok: false, error: "Service role not configured." }, { status: 503 });
 
-    const { userId, active, roleKey } = (await req.json()) as { userId: string; active?: boolean; roleKey?: string };
+    const { userId, active, roleKey } = ((await readBody(req)) as unknown) as { userId: string; active?: boolean; roleKey?: string };
     const admin = adminClient();
 
     const { data: target } = await admin.from("profiles").select("id, org_id").eq("id", userId).single();

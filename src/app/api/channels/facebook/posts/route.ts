@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requirePermission } from "@/lib/auth/session";
+import { guard } from "@/lib/auth/guard";
 import { uploadPostApiKey, uploadPostUser } from "@/lib/uploadpost/client";
 import { mutate } from "@/lib/db";
 import type { Post } from "@/lib/types";
@@ -28,8 +28,9 @@ let cachedFacebookData: any = null;
 let cachedFacebookExpiry = 0;
 
 export async function GET(req: NextRequest) {
+  const denied = await guard("marketing.read");
+  if (denied) return denied;
   try {
-    await requirePermission("marketing.read");
 
     const key = uploadPostApiKey();
     const user = uploadPostUser();
@@ -38,7 +39,7 @@ export async function GET(req: NextRequest) {
       return NextResponse.json(
         {
           ok: false,
-          error: "Upload-Post connector is not configured in .env",
+          error: "Posting is not set up yet.",
         },
         { status: 400 },
       );
@@ -49,7 +50,7 @@ export async function GET(req: NextRequest) {
     if (!forceRefresh && cachedFacebookData && now < cachedFacebookExpiry) {
       return NextResponse.json(
         { ok: true, cached: true, ...cachedFacebookData },
-        { headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" } },
+        { headers: { "Cache-Control": "private, max-age=60" } },
       );
     }
 
@@ -293,7 +294,7 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json(
       { ok: true, ...responsePayload },
-      { headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" } },
+      { headers: { "Cache-Control": "private, max-age=60" } },
     );
   } catch (e) {
     return NextResponse.json(

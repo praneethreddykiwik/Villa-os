@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, CheckCircle2, Loader2, Lock, Upload } from "lucide-react";
 import clsx from "clsx";
+import { uploadMedia } from "@/lib/client-upload";
 import { Badge, Button } from "./ui";
 
 /**
@@ -13,11 +14,7 @@ import { Badge, Button } from "./ui";
  * fully built but had no caller anywhere in the app, so with the seed gone the
  * Studio had nothing to edit and read as broken. This is the missing front door.
  *
- * `XMLHttpRequest` rather than `fetch` purely for `upload.onprogress` — a 400 MB
- * video over a domestic uplink is minutes of silence otherwise, which is
- * indistinguishable from a hang. The server's own rejection text is shown
- * verbatim (too large / wrong container / rate limited), because those messages
- * already say precisely what to do and paraphrasing them loses the numbers.
+ * Files go straight to storage; see `client-upload.ts`.
  */
 
 /**
@@ -46,9 +43,8 @@ export function MediaUpload({ canUpload, projectId }: { canUpload: boolean; proj
     return (
       <div className="flex items-start gap-2 rounded-lg border border-ink-700 bg-ink-800/40 p-3">
         <Lock size={13} className="mt-0.5 shrink-0 text-mist-400" />
-        <p className="text-[11.5px] leading-relaxed text-mist-400">
-          Uploading needs the <span className="text-mist-200">marketing.publish</span> permission, which this account
-          does not have. Ask an administrator to grant it, or have someone who can publish add the clip.
+        <p className="text-[13px] leading-relaxed text-mist-400">
+          Your role can look at the library but not add to it. Ask an administrator for publishing access.
         </p>
       </div>
     );
@@ -73,47 +69,14 @@ export function MediaUpload({ canUpload, projectId }: { canUpload: boolean; proj
       return;
     }
 
-    const body = new FormData();
-    body.append("file", file);
-    if (projectId) body.append("projectId", projectId);
-
     setState({ phase: "uploading", name: file.name, percent: 0 });
-
-    const xhr = new XMLHttpRequest();
-    xhr.open("POST", "/api/media/upload");
-
-    xhr.upload.onprogress = (e) => {
-      setState({
-        phase: "uploading",
-        name: file.name,
-        percent: e.lengthComputable ? Math.round((e.loaded / e.total) * 100) : null,
-      });
-    };
-
-    xhr.onload = () => {
-      let json: { ok?: boolean; error?: string } = {};
-      try {
-        json = JSON.parse(xhr.responseText) as { ok?: boolean; error?: string };
-      } catch {
-        /* A non-JSON body means something upstream answered; fall through. */
-      }
-      if (xhr.status >= 200 && xhr.status < 300 && json.ok) {
+    uploadMedia(file, (percent) => setState({ phase: "uploading", name: file.name, percent }), projectId)
+      .then(() => {
         setState({ phase: "done", name: file.name });
-        // The library is rendered by a Server Component, so the new row only
-        // exists for the page once the server re-renders it.
+        // The library is rendered on the server, so ask it for the new row.
         router.refresh();
-        return;
-      }
-      setState({
-        phase: "error",
-        message: json.error ?? `Upload failed (${xhr.status || "no response"}).`,
-      });
-    };
-
-    xhr.onerror = () => setState({ phase: "error", message: "Upload failed — the connection dropped." });
-    xhr.onabort = () => setState({ phase: "idle" });
-
-    xhr.send(body);
+      })
+      .catch((e: Error) => setState({ phase: "error", message: e.message }));
   }
 
   const uploading = state.phase === "uploading";
@@ -145,13 +108,13 @@ export function MediaUpload({ canUpload, projectId }: { canUpload: boolean; proj
         {uploading ? "Uploading…" : "Upload clip"}
       </Button>
 
-      <p className="text-[10.5px] leading-relaxed text-mist-400">
+      <p className="text-[12px] leading-relaxed text-mist-400">
         MP4, MOV, WebM, JPEG, PNG or WebP · up to {MAX_MB} MB
       </p>
 
       {uploading && (
         <div className="space-y-1">
-          <div className="flex items-center gap-2 text-[10.5px] text-mist-400">
+          <div className="flex items-center gap-2 text-[12px] text-mist-400">
             <span className="min-w-0 flex-1 truncate text-mist-300">{state.name}</span>
             <span className="tnum shrink-0">{state.percent === null ? "sending" : `${state.percent}%`}</span>
           </div>
@@ -165,7 +128,7 @@ export function MediaUpload({ canUpload, projectId }: { canUpload: boolean; proj
             />
           </div>
           {state.percent === 100 && (
-            <p className="text-[10.5px] text-mist-400">Transferred — the server is probing and storing it.</p>
+            <p className="text-[12px] text-mist-400">Uploaded. Adding it to the library.</p>
           )}
         </div>
       )}
@@ -175,14 +138,14 @@ export function MediaUpload({ canUpload, projectId }: { canUpload: boolean; proj
           <Badge tone="good">
             <CheckCircle2 size={10} /> Added
           </Badge>
-          <span className="min-w-0 flex-1 truncate text-[10.5px] text-mist-400">{state.name}</span>
+          <span className="min-w-0 flex-1 truncate text-[12px] text-mist-400">{state.name}</span>
         </div>
       )}
 
       {state.phase === "error" && (
         <div className="flex items-start gap-1.5 rounded-lg border border-bad-500/30 bg-bad-500/10 p-2">
           <AlertTriangle size={12} className="mt-0.5 shrink-0 text-bad-400" />
-          <p className="min-w-0 text-[11px] leading-relaxed text-bad-400">{state.message}</p>
+          <p className="min-w-0 text-[12px] leading-relaxed text-bad-400">{state.message}</p>
         </div>
       )}
     </div>

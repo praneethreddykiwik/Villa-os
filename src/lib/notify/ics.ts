@@ -62,7 +62,7 @@ export function icsFor(a: Appointment, opts: { brandName?: string; projectName?:
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Villa OS//Site visits//EN",
+    "PRODID:-//PROPREAL 360//Site visits//EN",
     "CALSCALE:GREGORIAN",
     `METHOD:${cancelled ? "CANCEL" : "REQUEST"}`,
     "BEGIN:VTIMEZONE",

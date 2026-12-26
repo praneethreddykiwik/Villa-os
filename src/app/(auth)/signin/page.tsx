@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { PRODUCT_NAME } from "@/lib/product";
 import { redirect } from "next/navigation";
 import { AlertTriangle } from "lucide-react";
 import { resolveSession } from "@/lib/auth/session";
@@ -6,12 +6,12 @@ import { isSupabaseConfigured } from "@/lib/supabase/client";
 import { BrandPanel } from "@/components/auth/brand-panel";
 import { RotatePasswordForm, SignInForm } from "@/components/auth/sign-in-form";
 import { SignedOutNotice } from "@/components/auth/signed-out-notice";
-import { GlentreeMark } from "@/components/auth/mark";
+import { AuthMark } from "@/components/auth/mark";
 
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Sign in · Glentree",
+  title: `Sign in · ${PRODUCT_NAME}`,
   description: "Sign in to your workspace.",
 };
 
@@ -64,10 +64,10 @@ export default async function SignInPage({
           {/* The mark repeats here only where the brand panel is hidden, so the
               wide layout never shows it twice. */}
           <div className="mb-7 flex flex-col items-center gap-3 text-center lg:hidden">
-            <GlentreeMark size={54} />
+            <AuthMark size={54} />
             <div>
-              <div className="text-[19px] font-semibold tracking-tight text-mist-100">Glentree</div>
-              <div className="text-[12px] text-mist-500">Social · Ads · CRM · Operations</div>
+              <div className="text-[19px] font-semibold tracking-tight text-mist-100">{PRODUCT_NAME}</div>
+              <div className="text-[13px] text-mist-500">Social · Ads · CRM · Operations</div>
             </div>
           </div>
 
@@ -76,6 +76,8 @@ export default async function SignInPage({
               <NotConfigured />
             ) : rotating ? (
               <RotatePasswordForm nextPath={next} />
+            ) : result.status === "unavailable" ? (
+              <Unavailable nextPath={next} />
             ) : result.status === "anonymous" ? (
               <SignInForm
                 nextPath={next}
@@ -87,17 +89,33 @@ export default async function SignInPage({
             ) : null}
           </div>
 
-          <p className="mt-5 text-center text-[11.5px] leading-relaxed text-mist-500">
+          <p className="mt-5 text-center text-[13px] leading-relaxed text-mist-500">
             Accounts are created by an administrator, so that only people who should see customer
             information can. Ask your admin to add you.
           </p>
-          <p className="mt-2.5 text-center text-[11.5px] text-mist-500">
-            <Link href="/setup" className="underline decoration-ink-600 underline-offset-4 hover:text-mist-300">
-              Check connection status
-            </Link>
-          </p>
         </div>
       </div>
+    </div>
+  );
+}
+
+function Unavailable({ nextPath }: { nextPath?: string }) {
+  return (
+    <div role="alert">
+      <span className="grid h-10 w-10 place-items-center rounded-xl bg-warn-500/12 text-warn-400">
+        <AlertTriangle size={18} />
+      </span>
+      <h1 className="mt-4 text-[20px] font-semibold tracking-tight text-mist-100">Back in a moment</h1>
+      <p className="mt-2 text-[14px] leading-relaxed text-mist-400">
+        You are signed in, but your records cannot be reached right now. Your account and your work are fine.
+        Please try again in a minute.
+      </p>
+      <a
+        href={nextPath ?? "/ops"}
+        className="mt-5 inline-flex rounded-lg bg-brand-500 px-4 py-2 text-[14px] font-medium text-[var(--a-on)] hover:bg-brand-600"
+      >
+        Try again
+      </a>
     </div>
   );
 }
@@ -109,16 +127,9 @@ function NotConfigured() {
         <AlertTriangle size={18} />
       </span>
       <h1 className="mt-4 text-[20px] font-semibold tracking-tight text-mist-100">Not configured yet</h1>
-      <p className="mt-2 text-[13px] leading-relaxed text-mist-400">
-        Sign-in needs a Supabase project. Nothing here is broken — the credentials simply have not
-        been added to this deployment.
+      <p className="mt-2 text-[14px] leading-relaxed text-mist-400">
+        Nothing here is broken. Sign-in has not been set up on this copy yet, so ask your administrator.
       </p>
-      <Link
-        href="/setup"
-        className="mt-6 flex w-full items-center justify-center rounded-xl border border-ink-700 bg-ink-850 px-3 py-2.5 text-[13px] font-medium text-mist-100 transition-colors hover:border-ink-600 hover:bg-ink-800"
-      >
-        See what is missing
-      </Link>
     </div>
   );
 }

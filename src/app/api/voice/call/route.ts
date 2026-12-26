@@ -1,3 +1,4 @@
+import { readBody } from "@/lib/api-body";
 import { read, resolveBrandId } from "@/lib/db";
 import { actorLabel, requirePermission } from "@/lib/auth/session";
 import { apiError, apiFail, apiOk } from "@/lib/auth/http";
@@ -34,7 +35,7 @@ function str(v: unknown): string {
 
 async function jsonBody(req: Request): Promise<Record<string, unknown> | null> {
   try {
-    const body: unknown = await req.json();
+    const body: unknown = await readBody(req);
     return body && typeof body === "object" && !Array.isArray(body) ? (body as Record<string, unknown>) : null;
   } catch {
     return null;

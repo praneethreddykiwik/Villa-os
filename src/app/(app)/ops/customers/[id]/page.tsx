@@ -1,3 +1,4 @@
+import { dayMonthYear, fullStamp } from "@/lib/when";
 import { notFound, redirect } from "next/navigation";
 import { read } from "@/lib/db";
 import { canAccessCustomer, can, sessionFromCookies } from "@/lib/ops/auth";
@@ -44,8 +45,8 @@ export default async function Customer360({ params }: { params: Promise<{ id: st
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex-1">
           <h1 className="text-[19px] font-semibold tracking-tight">{c.name}</h1>
-          <p className="text-[12px] text-mist-400">
-            {c.phone}{c.email ? ` · ${c.email}` : ""} · {c.source} · added {new Date(c.createdAt).toLocaleDateString()}
+          <p className="text-[13px] text-mist-400">
+            {c.phone}{c.email ? ` · ${c.email}` : ""} · {c.source} · added {dayMonthYear(c.createdAt)}
           </p>
         </div>
         <Badge tone="neutral">{c.leadStage.replace(/_/g, " ")}</Badge>
@@ -85,7 +86,7 @@ export default async function Customer360({ params }: { params: Promise<{ id: st
       <div className="grid gap-5 xl:grid-cols-3">
         <Card className="xl:col-span-2">
           <SectionTitle title="AI briefing" hint="Assembled from stored structured state — not a re-reading of the transcript" />
-          <pre className="overflow-x-auto whitespace-pre-wrap rounded-lg border border-ink-700 bg-ink-850 p-3 text-[11.5px] leading-relaxed text-mist-300">
+          <pre className="overflow-x-auto whitespace-pre-wrap rounded-lg border border-ink-700 bg-ink-850 p-3 text-[13px] leading-relaxed text-mist-300">
 {briefing.text}
           </pre>
         </Card>
@@ -94,18 +95,18 @@ export default async function Customer360({ params }: { params: Promise<{ id: st
           <SectionTitle title="Sentiment over time" hint="How the customer moved, and why" />
           <div className="space-y-2">
             {sentimentTimeline(id).slice(-8).map((e) => (
-              <div key={e.id} className="flex items-start gap-2 text-[11.5px]">
+              <div key={e.id} className="flex items-start gap-2 text-[13px]">
                 <Badge tone={["NEGATIVE", "VERY_NEGATIVE"].includes(e.sentiment) ? "bad" : ["POSITIVE", "VERY_POSITIVE"].includes(e.sentiment) ? "good" : "neutral"}>
                   {e.sentiment.replace("_", " ")}
                 </Badge>
                 <span className="min-w-0 flex-1">
                   <span className="block text-mist-300">{e.intent.replace(/_/g, " ")}</span>
-                  <span className="block text-[10.5px] text-mist-400">{e.reason}</span>
+                  <span className="block text-[12px] text-mist-400">{e.reason}</span>
                 </span>
-                <span className="tnum shrink-0 text-[10px] text-mist-500">{new Date(e.createdAt).toLocaleDateString()}</span>
+                <span className="tnum shrink-0 text-[12px] text-mist-500">{dayMonthYear(e.createdAt)}</span>
               </div>
             ))}
-            {!sentimentTimeline(id).length && <p className="text-[12px] text-mist-400">No readings yet.</p>}
+            {!sentimentTimeline(id).length && <p className="text-[13px] text-mist-400">No readings yet.</p>}
           </div>
         </Card>
       </div>
@@ -117,7 +118,7 @@ export default async function Customer360({ params }: { params: Promise<{ id: st
             hint={`${loanCase.status.replace(/_/g, " ")} · ${loanCase.loanType} · officer ${name(loanCase.assignedOfficerId)}`}
             action={
               can(session, "loan:write") ? (
-                <a href={`/ops/loans/${loanCase.id}`} className="rounded-lg border border-ink-700 px-2.5 py-1.5 text-[11.5px] text-mist-200 hover:border-ink-600">
+                <a href={`/ops/loans/${loanCase.id}`} className="rounded-lg border border-ink-700 px-2.5 py-1.5 text-[13px] text-mist-200 hover:border-ink-600">
                   Open case workspace
                 </a>
               ) : undefined
@@ -125,14 +126,14 @@ export default async function Customer360({ params }: { params: Promise<{ id: st
           />
           <div className="mb-4 flex items-center gap-3">
             <Bar value={progress.requiredAccepted} max={Math.max(1, progress.requiredTotal)} color="var(--color-good-500)" />
-            <span className="tnum shrink-0 text-[13px] font-semibold">{progress.completionPct}%</span>
-            <span className="shrink-0 text-[11px] text-mist-400">{progress.requiredAccepted}/{progress.requiredTotal} required accepted</span>
+            <span className="tnum shrink-0 text-[14px] font-semibold">{progress.completionPct}%</span>
+            <span className="shrink-0 text-[12px] text-mist-400">{progress.requiredAccepted}/{progress.requiredTotal} required accepted</span>
           </div>
 
           <div className="overflow-x-auto">
-          <table className="w-full text-[11.5px] min-w-[600px]">
+          <table className="w-full text-[13px] min-w-[600px]">
             <thead>
-              <tr className="border-b border-ink-700 text-left text-[10px] uppercase tracking-wider text-mist-400">
+              <tr className="border-b border-ink-700 text-left text-[12px]  text-mist-400">
                 <th className="py-2 font-medium">Document</th>
                 <th className="py-2 font-medium">Required</th>
                 <th className="py-2 font-medium">Status</th>
@@ -151,7 +152,7 @@ export default async function Customer360({ params }: { params: Promise<{ id: st
                     </Badge>
                   </td>
                   <td className="py-2 text-mist-400">{i.rejectionReason ?? "—"}</td>
-                  <td className="tnum py-2 text-right text-mist-400">{new Date(i.updatedAt).toLocaleDateString()}</td>
+                  <td className="tnum py-2 text-right text-mist-400">{dayMonthYear(i.updatedAt)}</td>
                 </tr>
               ))}
             </tbody>
@@ -159,26 +160,26 @@ export default async function Customer360({ params }: { params: Promise<{ id: st
           </div>
 
           <div className="mt-4">
-            <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-mist-400">Documents</div>
+            <div className="mb-2 text-[12px] font-semibold  text-mist-400">Documents</div>
             {!mayReadDocuments ? (
-              <p className="rounded-lg border border-ink-700 bg-ink-850 px-3 py-2 text-[11.5px] text-mist-400">
+              <p className="rounded-lg border border-ink-700 bg-ink-850 px-3 py-2 text-[13px] text-mist-400">
                 Hidden — your role does not have access to loan documents. Case status above is visible to sales so you
                 can answer &ldquo;where is my application?&rdquo; without seeing the customer&rsquo;s financial records.
               </p>
             ) : (
               <div className="space-y-1.5">
                 {documents.map((d) => (
-                  <div key={d.id} className="flex flex-wrap items-center gap-2 text-[11.5px]">
+                  <div key={d.id} className="flex flex-wrap items-center gap-2 text-[13px]">
                     <span className="text-mist-200">{d.filename}</span>
                     <span className="text-mist-500">{Math.round(d.sizeBytes / 1024)}KB</span>
                     <Badge tone={d.status === "ACCEPTED" ? "good" : d.status === "REJECTED" ? "bad" : "warn"}>{d.status}</Badge>
                     {d.rejectionReason && <span className="text-bad-400">{d.rejectionReason}</span>}
-                    <span className="tnum ml-auto text-[10.5px] text-mist-400">
-                      {d.uploadedBy} · {new Date(d.createdAt).toLocaleString()}
+                    <span className="tnum ml-auto text-[12px] text-mist-400">
+                      {d.uploadedBy} · {fullStamp(d.createdAt)}
                     </span>
                   </div>
                 ))}
-                {!documents.length && <p className="text-[11.5px] text-mist-400">No documents received yet.</p>}
+                {!documents.length && <p className="text-[13px] text-mist-400">No documents received yet.</p>}
               </div>
             )}
           </div>
@@ -191,17 +192,17 @@ export default async function Customer360({ params }: { params: Promise<{ id: st
           <div className="max-h-[420px] space-y-2 overflow-y-auto">
             {messages.map((m) => (
               <div key={m.id} className={m.direction === "inbound" ? "" : "pl-8"}>
-                <div className={`rounded-lg border px-3 py-2 text-[12px] ${m.direction === "inbound" ? "border-ink-700 bg-ink-850" : "border-brand-500/30 bg-brand-500/[0.06]"}`}>
+                <div className={`rounded-lg border px-3 py-2 text-[13px] ${m.direction === "inbound" ? "border-ink-700 bg-ink-850" : "border-brand-500/30 bg-brand-500/[0.06]"}`}>
                   <div className="mb-1 flex items-center gap-2">
                     <Badge tone={ACTOR_TONE[m.authorType]}>{m.authorType}</Badge>
                     {m.automated && <Badge tone="neutral">automated</Badge>}
-                    <span className="tnum ml-auto text-[10px] text-mist-400">{new Date(m.createdAt).toLocaleString()}</span>
+                    <span className="tnum ml-auto text-[12px] text-mist-400">{fullStamp(m.createdAt)}</span>
                   </div>
                   <p className="leading-relaxed text-mist-200">{m.body}</p>
                 </div>
               </div>
             ))}
-            {!messages.length && <p className="text-[12px] text-mist-400">No messages yet.</p>}
+            {!messages.length && <p className="text-[13px] text-mist-400">No messages yet.</p>}
           </div>
         </Card>
 
@@ -209,8 +210,8 @@ export default async function Customer360({ params }: { params: Promise<{ id: st
           <SectionTitle title="Activity timeline" hint="Every material event, newest first" />
           <div className="max-h-[420px] space-y-1.5 overflow-y-auto">
             {timeline.map((t) => (
-              <div key={t.id} className="flex items-start gap-2 text-[11.5px]">
-                <span className="tnum w-32 shrink-0 text-mist-400">{new Date(t.createdAt).toLocaleString()}</span>
+              <div key={t.id} className="flex items-start gap-2 text-[13px]">
+                <span className="tnum w-32 shrink-0 text-mist-400">{fullStamp(t.createdAt)}</span>
                 <Badge tone={ACTOR_TONE[t.actorType]}>{t.actorType}</Badge>
                 <span className="min-w-0 flex-1">
                   <span className="text-mist-200">{t.action.replace(/[._]/g, " ")}</span>
@@ -218,7 +219,7 @@ export default async function Customer360({ params }: { params: Promise<{ id: st
                 </span>
               </div>
             ))}
-            {!timeline.length && <p className="text-[12px] text-mist-400">Nothing recorded yet.</p>}
+            {!timeline.length && <p className="text-[13px] text-mist-400">Nothing recorded yet.</p>}
           </div>
         </Card>
       </div>

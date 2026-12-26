@@ -203,7 +203,7 @@ export function getThread(orgId: string, customerId: string): ThreadPayload | nu
     events.push({
       id: `appt-${a.id}`,
       kind: "visit_booked",
-      label: `Site visit ${a.status}: ${new Date(a.startsAt).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}`,
+      label: `Site visit ${a.status}: ${new Date(a.startsAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" })}`,
       at: a.createdAt ?? a.startsAt,
     });
   }

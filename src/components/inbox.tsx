@@ -1,5 +1,6 @@
 "use client";
 
+import { stamp } from "@/lib/when";
 import { useState } from "react";
 import { AlertTriangle, Loader2, MessageSquare, RefreshCw, Send, Sparkles } from "lucide-react";
 import clsx from "clsx";
@@ -82,8 +83,21 @@ export function Inbox({
           setNote(json.error ?? "The message was not sent.");
           return;
         }
+      } else {
+        const res = await fetch("/api/engagement/reply", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ conversationId: c.id, text }),
+        });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok || !json.ok) {
+          setNote(json.error ?? "The reply was not sent.");
+          return;
+        }
       }
       setList((l) => l.map((x) => (x.id === c.id ? { ...x, status: "replied", reply: text } : x)));
+    } catch {
+      setNote("The connection dropped, so the reply may not have been sent. Check before trying again.");
     } finally {
       setBusy(null);
     }
@@ -98,7 +112,7 @@ export function Inbox({
           <button
             onClick={sync}
             disabled={syncing}
-            className="flex items-center gap-1.5 rounded-lg border border-ink-700 px-2.5 py-1.5 text-[12px] text-mist-200 hover:border-ink-600 disabled:opacity-50"
+            className="flex items-center gap-1.5 rounded-lg border border-ink-700 px-2.5 py-1.5 text-[13px] text-mist-200 hover:border-ink-600 disabled:opacity-50"
           >
             {syncing ? <Loader2 size={13} className="animate-spin" /> : <RefreshCw size={13} />} Sync now
           </button>
@@ -111,14 +125,14 @@ export function Inbox({
             key={f}
             onClick={() => setFilter(f)}
             className={clsx(
-              "rounded-lg border px-2.5 py-1 text-[11.5px] capitalize",
+              "rounded-lg border px-2.5 py-1 text-[13px] capitalize",
               filter === f ? "border-brand-500 bg-brand-500/12 text-mist-100" : "border-ink-700 text-mist-300 hover:border-ink-600",
             )}
           >
             {f} ({f === "all" ? list.length : f === "leads" ? list.filter((c) => c.isLead).length : list.filter((c) => c.status === "open").length})
           </button>
         ))}
-        {note && <span className="ml-auto text-[11.5px] text-warn-400">{note}</span>}
+        {note && <span className="ml-auto text-[13px] text-warn-400">{note}</span>}
       </div>
 
       <div className="space-y-2.5">
@@ -131,10 +145,10 @@ export function Inbox({
           return (
             <div key={c.id} className="rounded-xl border border-ink-700 p-3.5">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="grid h-6 w-6 place-items-center rounded-md text-[10px] font-bold text-white" style={{ background: meta.color }}>
+                <span className="grid h-6 w-6 place-items-center rounded-md text-[12px] font-bold text-white" style={{ background: meta.color }}>
                   {meta.label[0]}
                 </span>
-                <span className="text-[12.5px] font-medium text-mist-100">{c.author}</span>
+                <span className="text-[14px] font-medium text-mist-100">{c.author}</span>
                 <Badge tone="neutral">{c.kind}</Badge>
                 {c.isLead && <Badge tone="good">lead</Badge>}
                 <Badge tone={c.sentiment === "negative" ? "bad" : c.sentiment === "positive" ? "good" : "neutral"}>{c.sentiment}</Badge>
@@ -144,16 +158,16 @@ export function Inbox({
                     {inWindow ? `${hoursLeft}h left to reply freely` : "template required"}
                   </Badge>
                 )}
-                <span className="tnum ml-auto text-[10.5px] text-mist-400">
-                  {new Date(c.createdAt).toLocaleString("en", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
+                <span className="tnum ml-auto text-[12px] text-mist-400">
+                  {stamp(c.createdAt)}
                 </span>
               </div>
 
-              <p className="mt-2 text-[12.5px] leading-relaxed text-mist-300">{c.text}</p>
+              <p className="mt-2 text-[14px] leading-relaxed text-mist-300">{c.text}</p>
 
               {c.status === "replied" && c.reply && (
-                <div className="mt-2 rounded-lg border-l-2 border-good-500 bg-ink-850 px-3 py-2 text-[12px] text-mist-300">
-                  <div className="mb-0.5 flex items-center gap-1.5 text-[10.5px] font-medium text-good-400">
+                <div className="mt-2 rounded-lg border-l-2 border-good-500 bg-ink-850 px-3 py-2 text-[13px] text-mist-300">
+                  <div className="mb-0.5 flex items-center gap-1.5 text-[12px] font-medium text-good-400">
                     <MessageSquare size={10} /> Replied
                   </div>
                   {c.reply}
@@ -163,13 +177,13 @@ export function Inbox({
               {c.status === "open" && (
                 <div className="mt-2.5">
                   {isWhatsApp && !inWindow && (
-                    <p className="mb-2 flex items-center gap-1.5 rounded-lg bg-warn-500/10 px-2.5 py-1.5 text-[11.5px] text-warn-400">
+                    <p className="mb-2 flex items-center gap-1.5 rounded-lg bg-warn-500/10 px-2.5 py-1.5 text-[13px] text-warn-400">
                       <AlertTriangle size={12} />
                       The 24-hour window has closed — only an approved template will deliver.
                     </p>
                   )}
                   {c.draftReply && !drafts[c.id] && (
-                    <div className="mb-1.5 flex items-center gap-1.5 text-[10.5px] font-medium text-brand-400">
+                    <div className="mb-1.5 flex items-center gap-1.5 text-[12px] font-medium text-brand-400">
                       <Sparkles size={10} /> AI draft — edit before sending
                     </div>
                   )}
@@ -178,12 +192,12 @@ export function Inbox({
                     onChange={(e) => setDrafts((d) => ({ ...d, [c.id]: e.target.value }))}
                     rows={2}
                     placeholder="Write a reply…"
-                    className="w-full resize-y rounded-lg border border-ink-700 bg-ink-850 px-2.5 py-2 text-[12px] leading-relaxed outline-none focus:border-brand-500"
+                    className="w-full resize-y rounded-lg border border-ink-700 bg-ink-850 px-2.5 py-2 text-[13px] leading-relaxed outline-none focus:border-brand-500"
                   />
                   <button
                     onClick={() => reply(c)}
                     disabled={busy === c.id}
-                    className="mt-2 flex items-center gap-1.5 rounded-lg bg-brand-500 px-2.5 py-1.5 text-[11.5px] font-medium text-[var(--a-on)] hover:bg-brand-600 disabled:opacity-40"
+                    className="mt-2 flex items-center gap-1.5 rounded-lg bg-brand-500 px-2.5 py-1.5 text-[13px] font-medium text-[var(--a-on)] hover:bg-brand-600 disabled:opacity-40"
                   >
                     {busy === c.id ? <Loader2 size={11} className="animate-spin" /> : <Send size={11} />}
                     {isWhatsApp ? "Send on WhatsApp" : "Reply"}
@@ -193,7 +207,7 @@ export function Inbox({
             </div>
           );
         })}
-        {!shown.length && <p className="py-6 text-center text-[12px] text-mist-400">Nothing here — all clear.</p>}
+        {!shown.length && <p className="py-6 text-center text-[13px] text-mist-400">Nothing here — all clear.</p>}
       </div>
     </Card>
   );

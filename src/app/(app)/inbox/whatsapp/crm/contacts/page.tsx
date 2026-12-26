@@ -62,13 +62,12 @@ export default async function ContactsPage({
       {all.length === 0 ? (
         <Card>
           <Empty>
-            <code className="rounded bg-[var(--color-canvas)] px-1.5 py-0.5 text-xs">villa_contacts</code>{" "}
-            is empty. A row is written the first time a number reaches the business on any channel.
+            No contacts yet. People appear here the first time they message or call.
           </Empty>
         </Card>
       ) : (
         <>
-          <div className="mb-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mb-5 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
             <Stat label="Contacts" value={formatNumber(all.length)} />
             <Stat
               label="Linked to a lead"
@@ -142,7 +141,7 @@ function ContactRowView({ contact }: { contact: ContactRow }) {
           {contact.email && <span className="truncate">{contact.email}</span>}
         </span>
         {contact.notes && (
-          <span className="mt-1 block max-w-md text-[11px] leading-relaxed text-[var(--color-faint)]">
+          <span className="mt-1 block max-w-md text-[12px] leading-relaxed text-[var(--color-faint)]">
             {contact.notes}
           </span>
         )}

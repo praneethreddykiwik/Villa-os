@@ -1,3 +1,4 @@
+import { readBody } from "@/lib/api-body";
 import { NextResponse } from "next/server";
 import { mutate, read } from "@/lib/db";
 import { draftReply } from "@/lib/ai/reviews";
@@ -12,7 +13,7 @@ export async function POST(req: Request) {
   try {
     let body: { reviewId?: string; publish?: boolean; text?: string };
     try {
-      body = (await req.json()) as typeof body;
+      body = ((await readBody(req)) as unknown) as typeof body;
     } catch {
       return apiFail("Request body must be valid JSON.", 400);
     }
@@ -54,9 +55,10 @@ export async function PUT(req: Request) {
   const denied = await guard("customers.write");
   if (denied) return denied;
 
-  const { brandId, minRating = 4 } = (await req.json()) as { brandId: string; minRating?: number };
+  const { brandId, minRating = 4 } = ((await readBody(req)) as unknown) as { brandId: string; minRating?: number };
   const db = read();
-  const brand = db.brands.find((b) => b.id === brandId)!;
+  const brand = db.brands.find((b) => b.id === brandId);
+  if (!brand) return apiFail("Choose a project first.", 400);
   const targets = db.reviews.filter((r) => r.brandId === brandId && !r.replied && r.rating >= minRating);
   const drafts = await Promise.all(targets.map(async (r) => ({ id: r.id, text: await draftReply(brand, r) })));
   mutate((d) => {

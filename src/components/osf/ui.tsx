@@ -1,3 +1,4 @@
+import { dayMonth, dayMonthYear } from "@/lib/when";
 import type { ReactNode } from "react";
 import { operatorText, settingLabel, showOperatorDetail } from "@/lib/whitelabel";
 
@@ -18,7 +19,7 @@ export function PageHeader({
   return (
     <header className="mb-7 flex flex-wrap items-start justify-between gap-4">
       <div className="min-w-0">
-        <h1 className="font-[family-name:var(--font-display)] text-[28px] leading-tight tracking-tight text-[var(--color-ink)]">
+        <h1 className="text-[22px] font-semibold leading-tight tracking-tight text-[var(--color-ink)]">
           {title}
         </h1>
         {sub && <p className="mt-1.5 max-w-2xl text-sm text-[var(--color-muted)]">{sub}</p>}
@@ -48,8 +49,8 @@ export function Card({
       {(title || actions) && (
         <header className="mb-4 flex items-start justify-between gap-3">
           <div className="min-w-0">
-            {title && <h2 className="text-sm font-semibold text-[var(--color-ink)]">{title}</h2>}
-            {hint && <p className="mt-1 text-xs leading-relaxed text-[var(--color-muted)]">{hint}</p>}
+            {title && <h2 className="text-[17px] font-semibold tracking-tight text-[var(--color-ink)]">{title}</h2>}
+            {hint && <p className="mt-0.5 text-[13px] leading-relaxed text-[var(--color-muted)]">{hint}</p>}
           </div>
           {actions && <div className="shrink-0">{actions}</div>}
         </header>
@@ -88,7 +89,7 @@ export function Stat({
           </span>
         )}
       </div>
-      {sub && <p className="mt-1.5 text-xs text-[var(--color-muted)]">{sub}</p>}
+      {sub && <p className="mt-1 text-[13px] text-[var(--color-muted)]">{sub}</p>}
     </div>
   );
 }
@@ -103,7 +104,7 @@ export function TemperaturePill({ value }: { value: string }) {
   return (
     <span className={`pill ${TEMP_STYLES[value] ?? TEMP_STYLES.cold}`}>
       <span className="h-1.5 w-1.5 rounded-full bg-current" />
-      {value.toUpperCase()}
+      {value.charAt(0).toUpperCase() + value.slice(1)}
     </span>
   );
 }
@@ -114,7 +115,7 @@ const TONE_STYLES = {
   success: "bg-[color-mix(in_oklab,var(--c-good)_14%,transparent)] text-[var(--color-success)]",
   warning: "bg-[color-mix(in_oklab,var(--c-warn)_14%,transparent)] text-[var(--color-warm)]",
   danger: "bg-[color-mix(in_oklab,var(--c-bad)_14%,transparent)] text-[var(--color-danger)]",
-  info: "bg-[color-mix(in_oklab,var(--color-viz-2)_14%,transparent)] text-[var(--color-info)]",
+  info: "bg-[color-mix(in_oklab,var(--color-info)_14%,transparent)] text-[var(--color-info)]",
 } as const;
 
 export type BadgeTone = keyof typeof TONE_STYLES;
@@ -144,8 +145,8 @@ export function SetupNotice({ missing, detail }: { missing: string[]; detail?: s
   if (missing.length === 0 && !detail) return null;
   const raw = showOperatorDetail();
   return (
-    <div className="mb-6 rounded-2xl border border-[var(--color-gold-line)] bg-[var(--color-gold-soft)] p-5">
-      <h2 className="text-sm font-semibold text-[var(--color-gold-300)]">Setup needed</h2>
+    <div className="mb-6 rounded-[14px] border border-[var(--color-line)] bg-[var(--color-raised)] p-5">
+      <h2 className="text-[15px] font-semibold text-[var(--color-ink)]">Setup needed</h2>
       {missing.length > 0 && (
         <>
           <p className="mt-1.5 text-sm text-[var(--color-ink)]">
@@ -188,7 +189,7 @@ export function Meter({ value, max, tone = "gold" }: { value: number; max: numbe
           width: `${pct}%`,
           background:
             tone === "gold"
-              ? "linear-gradient(90deg, var(--color-gold-600), var(--color-gold-300))"
+              ? "var(--a-500)"
               : "var(--color-info)",
         }}
       />
@@ -234,14 +235,10 @@ export function timeAgo(iso: string | null | undefined): string {
   if (hours < 24) return `${hours}h ago`;
   const days = Math.floor(hours / 24);
   if (days < 30) return `${days}d ago`;
-  return new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+  return dayMonth(iso);
 }
 
 export function formatDate(iso: string | null | undefined): string {
   if (!iso) return "—";
-  return new Date(iso).toLocaleDateString("en-IN", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
+  return dayMonthYear(iso);
 }

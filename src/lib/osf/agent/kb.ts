@@ -1,3 +1,5 @@
+import { hydrate } from "../../durable";
+import { teamAnswers } from "../../ops/knowledge";
 import { db } from "../supabase";
 import type { Faq, Project, VillaType } from "../types";
 
@@ -24,6 +26,9 @@ export interface KbBundle {
 
 export async function loadKb(): Promise<KbBundle> {
   const supabase = db();
+  // Answers staff typed under Settings > WhatsApp live in the app's own store,
+  // not in villa_faqs. Without this the assistant never saw them.
+  await hydrate();
 
   const [projects, villaTypes, faqs] = await Promise.all([
     supabase.from("villa_projects").select("*").eq("is_active", true).order("slug"),
@@ -36,7 +41,11 @@ export async function loadKb(): Promise<KbBundle> {
   return {
     projects: (projects.data ?? []) as Project[],
     villaTypes: (villaTypes.data ?? []) as VillaType[],
-    faqs: (faqs.data ?? []) as Faq[],
+    // Staff answers come first: they are newer than the loaded list.
+    faqs: [
+      ...teamAnswers().map((a): Faq => ({ id: a.id, project_id: null, question: a.question, answer: a.answer, tags: a.keywords })),
+      ...((faqs.data ?? []) as Faq[]),
+    ],
   };
 }
 
@@ -211,6 +220,12 @@ export async function compactKnowledgeBase(): Promise<string> {
     "Do NOT call search_knowledge_base OR get_villa_types for anything covered below (location, price, rate, HMDA/RERA, the villa types with their sizes/facing/prices, nearby places, payment) — it is ALL here already. Answer straight from this text. Only reach for a tool for a detail genuinely not listed. Calling a tool you don't need makes the customer wait.",
     "State only what appears here; anything absent → say the sales team will confirm.",
   ];
+
+  const written = teamAnswers().slice(0, 20);
+  if (written.length) {
+    lines.push("\n## Answers from the sales team (use these first)");
+    for (const a of written) lines.push(`Q: ${a.question}\nA: ${a.answer.replace(/\s+/g, " ").slice(0, 400)}`);
+  }
 
   for (const p of projects) {
     const loc = [p.village, p.mandal, p.district, p.state, p.pincode].filter(Boolean).join(", ");

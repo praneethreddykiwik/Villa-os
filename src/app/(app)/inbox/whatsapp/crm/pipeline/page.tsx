@@ -81,7 +81,7 @@ export default async function PipelinePage({
     <>
       <PageHeader
         title="Pipeline"
-        sub="Every lead by stage. Column totals sum only the budgets buyers have actually stated — a lead who has not named one is counted, not guessed at."
+        sub="Every lead by stage. Totals only include budgets buyers have told us."
       />
 
       {error && (
@@ -91,7 +91,7 @@ export default async function PipelinePage({
         </div>
       )}
 
-      <div className="mb-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mb-5 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <Stat label="Leads on the board" value={formatNumber(totalLeads)} />
         <Stat label="Open deals" value={formatNumber(openCount)} sub="Excludes booked and lost" />
         <Stat
@@ -133,7 +133,7 @@ function Column({ column, now }: { column: PipelineColumn; now: number }) {
         <p className="mt-1.5 text-sm font-semibold tabular-nums text-[var(--color-gold-300)]">
           {column.valueInr > 0 ? formatCr(column.valueInr) : "—"}
         </p>
-        <p className="mt-0.5 text-[10px] text-[var(--color-faint)]">
+        <p className="mt-0.5 text-[12px] text-[var(--color-faint)]">
           {column.valueInr > 0 ? "stated budgets in this stage" : "no stated budget in this stage"}
           {column.unknownBudget > 0 && ` · ${column.unknownBudget} unknown`}
         </p>
@@ -141,7 +141,7 @@ function Column({ column, now }: { column: PipelineColumn; now: number }) {
 
       <div className="max-h-[calc(100vh-22rem)] min-h-[6rem] space-y-2 overflow-y-auto p-2.5">
         {column.cards.length === 0 ? (
-          <p className="px-1 py-6 text-center text-[11px] text-[var(--color-faint)]">Empty</p>
+          <p className="px-1 py-6 text-center text-[12px] text-[var(--color-faint)]">Empty</p>
         ) : (
           column.cards.map((card) => <DealCard key={card.id} card={card} now={now} />)
         )}
@@ -186,7 +186,7 @@ function DealCard({ card, now }: { card: PipelineCard; now: number }) {
         {card.opted_out && <Badge tone="danger">Opted out</Badge>}
       </div>
 
-      <p className="mt-2 flex items-center justify-between gap-2 text-[11px]">
+      <p className="mt-2 flex items-center justify-between gap-2 text-[12px]">
         <span className="truncate text-[var(--color-muted)]">
           {card.assignee?.name ?? <span className="text-[var(--color-faint)]">Unassigned</span>}
         </span>

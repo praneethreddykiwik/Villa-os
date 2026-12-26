@@ -1,3 +1,4 @@
+import { readBody } from "@/lib/api-body";
 import { read } from "@/lib/db";
 import { authorize } from "@/lib/ops/auth";
 import { fail, handleError, ok } from "@/lib/ops/http";
@@ -71,7 +72,7 @@ export async function GET(req: Request) {
 export async function PATCH(req: Request) {
   try {
     const session = await authorize(req, "customer:write");
-    const body = (await req.json()) as { escalationId?: string; cancelCustomerId?: string; reason?: string };
+    const body = ((await readBody(req)) as unknown) as { escalationId?: string; cancelCustomerId?: string; reason?: string };
     if (body.escalationId) return ok({ escalation: resolveEscalation(body.escalationId, session.memberId) });
     if (body.cancelCustomerId) {
       return ok({ cancelled: cancelFollowUps({ customerId: body.cancelCustomerId }, body.reason ?? "Cancelled by a human") });

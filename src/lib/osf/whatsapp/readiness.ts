@@ -28,15 +28,17 @@ function isSet(name: string): boolean {
 /** Verifies the token and phone number id against Meta, rather than assuming. */
 async function verifyPhoneNumber(): Promise<Check> {
   const id = optional("WHATSAPP_PHONE_NUMBER_ID");
-  const token = optional("WHATSAPP_ACCESS_TOKEN");
-  const version = optional("WHATSAPP_API_VERSION", "v21.0");
+  // Same fallbacks the sender uses (env.ts). Reading only the WHATSAPP_* names
+  // reported "missing" on an install whose messages would have gone out.
+  const token = optional("WHATSAPP_ACCESS_TOKEN") || optional("META_SYSTEM_USER_TOKEN");
+  const version = optional("WHATSAPP_API_VERSION") || optional("META_GRAPH_VERSION", "v23.0");
 
   if (!id || !token) {
     return {
       id: "phone",
       label: "WhatsApp number reachable",
       state: "missing",
-      detail: "Needs WHATSAPP_PHONE_NUMBER_ID and WHATSAPP_ACCESS_TOKEN.",
+      detail: "Needs WHATSAPP_PHONE_NUMBER_ID and an access token (META_SYSTEM_USER_TOKEN or WHATSAPP_ACCESS_TOKEN).",
       blocking: true,
       fix: "developers.facebook.com → your App → WhatsApp → API Setup",
     };
@@ -55,7 +57,9 @@ async function verifyPhoneNumber(): Promise<Check> {
         state: "error",
         detail: `Meta rejected the credentials (${res.status}). ${body.slice(0, 160)}`,
         blocking: true,
-        fix: "A temporary token expires in 24h — generate a permanent System User token.",
+        fix: /"error_subcode":\s*33|does not exist/.test(body)
+          ? "This number is not assigned to the token. In Meta Business settings, open System users, choose Assign assets, and add the WhatsApp account with full control."
+          : "A temporary token expires in 24h — generate a permanent System User token.",
       };
     }
     const j = (await res.json()) as {
@@ -80,6 +84,41 @@ async function verifyPhoneNumber(): Promise<Check> {
       detail: e instanceof Error ? e.message : "Could not reach Meta",
       blocking: true,
     };
+  }
+}
+
+/**
+ * Whether Meta will actually deliver messages to this app.
+ *
+ * Saving the webhook in the dashboard is not enough: the business account also
+ * has to be subscribed to the app. When that step is missed everything looks
+ * configured and no customer message ever arrives.
+ */
+async function verifySubscription(): Promise<Check> {
+  const base = { id: "subscription", label: "Incoming messages switched on", blocking: true } as const;
+  const waba = optional("WHATSAPP_BUSINESS_ACCOUNT_ID");
+  const token = optional("WHATSAPP_ACCESS_TOKEN") || optional("META_SYSTEM_USER_TOKEN");
+  const version = optional("WHATSAPP_API_VERSION") || optional("META_GRAPH_VERSION", "v23.0");
+  if (!waba || !token) {
+    return { ...base, state: "missing", detail: "Needs WHATSAPP_BUSINESS_ACCOUNT_ID." };
+  }
+  try {
+    const res = await fetch(`https://graph.facebook.com/${version}/${waba}/subscribed_apps`, {
+      headers: { Authorization: `Bearer ${token}` },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!res.ok) {
+      return { ...base, state: "error", detail: `The WhatsApp business account could not be read (${res.status}).` };
+    }
+    const json = (await res.json()) as { data?: Array<{ whatsapp_business_api_data?: { id?: string } }> };
+    const appId = optional("META_APP_ID");
+    const apps = json.data ?? [];
+    const on = appId ? apps.some((a) => a.whatsapp_business_api_data?.id === appId) : apps.length > 0;
+    return on
+      ? { ...base, state: "ok", detail: "Customer messages are delivered to this app." }
+      : { ...base, state: "missing", detail: "The business account is not subscribed to this app.", fix: "Run: npm run whatsapp:check -- --subscribe" };
+  } catch (e) {
+    return { ...base, state: "error", detail: e instanceof Error ? e.message : "Could not reach Meta" };
   }
 }
 
@@ -282,8 +321,8 @@ export async function whatsappReadiness(): Promise<{
           {
             id: "app_secret",
             label: "Webhook signature verification",
-            state: isSet("WHATSAPP_APP_SECRET") ? "ok" : "missing",
-            detail: isSet("WHATSAPP_APP_SECRET")
+            state: isSet("WHATSAPP_APP_SECRET") || isSet("META_APP_SECRET") ? "ok" : "missing",
+            detail: isSet("WHATSAPP_APP_SECRET") || isSet("META_APP_SECRET")
               ? "Incoming webhooks are HMAC-verified."
               : "Without this the webhook rejects everything — it fails closed by design.",
             blocking: true,
@@ -349,12 +388,14 @@ export async function whatsappReadiness(): Promise<{
     },
   ];
 
-  const [transportCheck, kb, platform] = await Promise.all([
-    transport === "evolution" ? verifyEvolution() : verifyPhoneNumber(),
+  const [transportChecks, kb, platform] = await Promise.all([
+    transport === "evolution"
+      ? verifyEvolution().then((c) => [c])
+      : Promise.all([verifyPhoneNumber(), verifySubscription()]),
     checkKnowledgeBase(),
     checkPlatformFunctions(),
   ]);
-  const checks = [kb, platform, ...staticChecks, transportCheck];
+  const checks = [kb, platform, ...staticChecks, ...transportChecks];
   const blocking = checks.filter((c) => c.blocking && c.state !== "ok");
 
   return { checks, ready: blocking.length === 0, blockingCount: blocking.length };

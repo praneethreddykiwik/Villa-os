@@ -1,3 +1,4 @@
+import { dayKey, dayStart } from "../when";
 import { db } from "./supabase";
 import { isPipelineStage, moveLeadStage, STAGE_LABELS } from "./kanban";
 import { createNotification, isSeverity, type InsightSeverity } from "./notifications";
@@ -288,8 +289,7 @@ export interface RunDay {
  * a quiet week look busy.
  */
 export async function runsByDay(days = 14): Promise<{ series: RunDay[]; ok: number; failed: number }> {
-  const since = new Date(Date.now() - (days - 1) * 86_400_000);
-  since.setHours(0, 0, 0, 0);
+  const since = dayStart(Date.now() - (days - 1) * 86_400_000);
 
   const { data } = await db()
     .from("villa_automation_runs")
@@ -300,8 +300,8 @@ export async function runsByDay(days = 14): Promise<{ series: RunDay[]; ok: numb
   const buckets = new Map<string, RunDay>();
   for (let i = 0; i < days; i += 1) {
     const day = new Date(since.getTime() + i * 86_400_000);
-    buckets.set(day.toDateString(), {
-      label: day.toLocaleDateString("en-IN", { day: "numeric", month: "short" }),
+    buckets.set(dayKey(day), {
+      label: day.toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" }),
       ok: 0,
       failed: 0,
     });
@@ -310,7 +310,7 @@ export async function runsByDay(days = 14): Promise<{ series: RunDay[]; ok: numb
   let ok = 0;
   let failed = 0;
   for (const row of (data ?? []) as Array<{ ok: boolean; created_at: string }>) {
-    const bucket = buckets.get(new Date(row.created_at).toDateString());
+    const bucket = buckets.get(dayKey(row.created_at));
     if (row.ok) ok += 1;
     else failed += 1;
     if (!bucket) continue;

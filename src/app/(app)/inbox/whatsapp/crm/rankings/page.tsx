@@ -76,15 +76,15 @@ export default async function RankingsPage({ searchParams }: { searchParams: Pro
     <>
       <PageHeader
         title="Client rankings"
-        sub={`All ${formatNumber(totals.all)} active clients, ranked by buying intent. Position is the agent's lead score; ties break on who spoke to us most recently.`}
+        sub={`All ${formatNumber(totals.all)} active clients, ranked by buying intent. The higher the score, the more likely they are to buy.`}
       />
 
-      <div className="mb-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <RankStat label="Hot" value={totals.hot} total={totals.all} temp="hot" active={temp} />
         <RankStat label="Warm" value={totals.warm} total={totals.all} temp="warm" active={temp} />
         <RankStat label="Cold" value={totals.cold} total={totals.all} temp="cold" active={temp} />
         <Card>
-          <p className="text-xs uppercase tracking-wide text-[var(--color-faint)]">Sentiment</p>
+          <p className="text-xs  text-[var(--color-faint)]">Sentiment</p>
           <div className="mt-2.5 flex flex-wrap gap-1.5">
             {(["positive", "neutral", "negative", "unknown"] as const).map((k) => (
               <Link key={k} href={filterHref(temp, sent === k ? undefined : k)}>
@@ -96,7 +96,7 @@ export default async function RankingsPage({ searchParams }: { searchParams: Pro
               </Link>
             ))}
           </div>
-          <p className="mt-2 text-[11px] text-[var(--color-faint)]">
+          <p className="mt-2 text-[12px] text-[var(--color-faint)]">
             Read from the customer&apos;s own words on every reply.
           </p>
         </Card>
@@ -123,7 +123,7 @@ export default async function RankingsPage({ searchParams }: { searchParams: Pro
           <div className="overflow-x-auto">
             <table className="w-full min-w-[860px] text-sm">
               <thead>
-                <tr className="border-b border-[var(--color-line)] text-left text-xs uppercase tracking-wide text-[var(--color-faint)]">
+                <tr className="border-b border-[var(--color-line)] text-left text-xs  text-[var(--color-faint)]">
                   <th className="w-14 pb-2.5 pl-1">#</th>
                   <th className="pb-2.5">Client</th>
                   <th className="pb-2.5">Score</th>
@@ -166,11 +166,11 @@ function RankStat({
     <Link href={filterHref(active === temp ? undefined : temp)}>
       <Card className={active === temp ? "ring-1 ring-[var(--color-gold-line)]" : undefined}>
         <div className="flex items-center justify-between">
-          <p className="text-xs uppercase tracking-wide text-[var(--color-faint)]">{label}</p>
+          <p className="text-xs  text-[var(--color-faint)]">{label}</p>
           <TemperaturePill value={temp} />
         </div>
         <p className="mt-2 text-2xl font-semibold tabular-nums">{formatNumber(value)}</p>
-        <p className="mt-1 text-[11px] text-[var(--color-faint)]">{share}% of all active clients</p>
+        <p className="mt-1 text-[12px] text-[var(--color-faint)]">{share}% of all active clients</p>
       </Card>
     </Link>
   );

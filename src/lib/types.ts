@@ -17,6 +17,11 @@ export type PlatformId =
   | "linkedin"
   | "x"
   | "google_business"
+  | "threads"
+  | "pinterest"
+  | "telegram"
+  | "bluesky"
+  | "discord"
   | "whatsapp";
 
 export type AdPlatformId = "meta_ads" | "google_ads";
@@ -56,6 +61,8 @@ export interface Brand {
   offerings: string[];
   audience: string;
   createdAt: string;
+  /** Fixed posting times, "HH:MM" on the brand's clock. Used by "Next open slot". */
+  postingTimes?: string[];
   /** Facebook Page id the publishing connector reports analytics for; set in the Facebook tab when discovery fails. */
   facebookPageId?: string;
 }
@@ -176,6 +183,39 @@ export interface PostTarget {
   /** Story-only: interactive sticker config. */
   stickers?: StorySticker[];
   firstComment?: string;
+  options?: PostOptions;
+  /**
+   * Set just before the network is called and cleared when it answers. Still set
+   * on a later run means the server stopped in between, so nobody knows whether
+   * the post went out, and it must not be sent again automatically.
+   */
+  sendingSince?: string;
+  /** Earliest time of the next try after a temporary failure. */
+  nextAttemptAt?: string;
+  metrics?: PostEngagement;
+}
+
+/** Extras a network accepts beyond the caption. Ignored where unsupported. */
+export interface PostOptions {
+  /** YouTube and Pinterest title. */
+  title?: string;
+  /** Description of the image for people using a screen reader. */
+  altText?: string;
+  /** Web address the post points to. */
+  link?: string;
+  /** Instagram accounts invited as collaborators, without the @. */
+  collaborators?: string[];
+  /** Which moment of the video becomes the cover. */
+  coverSec?: number;
+}
+
+/** What a network reports about one published post. Absent means not reported. */
+export interface PostEngagement {
+  views?: number;
+  likes?: number;
+  comments?: number;
+  shares?: number;
+  at: string;
 }
 
 export interface StorySticker {

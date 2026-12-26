@@ -41,7 +41,7 @@ export const CONNECT_SPECS: ConnectSpec[] = [
     channel: "facebook",
     label: "Facebook Pages",
     color: "#1877F2",
-    unlocks: ["Publish posts, reels and stories", "Native scheduling", "Read page insights", "Comments into the inbox"],
+    unlocks: ["Publish posts, photo sets, reels and stories", "Read page insights", "Comments into the inbox"],
     scopes: ["pages_manage_posts", "pages_read_engagement", "pages_manage_engagement", "read_insights", "pages_show_list"],
     authorizeUrl: (r) =>
       `${META_OAUTH}?client_id=${encodeURIComponent(process.env.META_APP_ID ?? "")}&redirect_uri=${encodeURIComponent(r)}&response_type=code&scope=pages_manage_posts,pages_read_engagement,pages_manage_engagement,read_insights`,
@@ -57,7 +57,7 @@ export const CONNECT_SPECS: ConnectSpec[] = [
       `${META_OAUTH}?client_id=${encodeURIComponent(process.env.META_APP_ID ?? "")}&redirect_uri=${encodeURIComponent(r)}&response_type=code&scope=whatsapp_business_messaging,whatsapp_business_management,business_management`,
     envVars: ["META_APP_ID", "META_APP_SECRET", "WHATSAPP_PHONE_NUMBER_ID", "WHATSAPP_VERIFY_TOKEN"],
     notes: [
-      "Point the Meta webhook at POST /api/webhooks/whatsapp and use WHATSAPP_VERIFY_TOKEN as the verify token.",
+      "Point the Meta webhook at /api/osf/whatsapp and use WHATSAPP_VERIFY_TOKEN as the verify token.",
       "Free-form replies only work within 24h of the customer's last message; outside that, an approved template is required.",
     ],
   },
@@ -65,8 +65,8 @@ export const CONNECT_SPECS: ConnectSpec[] = [
     channel: "tiktok",
     label: "TikTok",
     color: "#00F2EA",
-    unlocks: ["Publish videos", "Read video analytics", "Comments into the inbox"],
-    scopes: ["video.publish", "video.list", "user.info.basic", "comment.list"],
+    unlocks: ["Publish videos", "Read video analytics"],
+    scopes: ["video.publish", "video.list", "user.info.basic"],
     authorizeUrl: (r) =>
       `https://www.tiktok.com/v2/auth/authorize/?client_key=${encodeURIComponent(process.env.TIKTOK_CLIENT_KEY ?? "")}&redirect_uri=${encodeURIComponent(r)}&response_type=code&scope=video.publish,video.list,user.info.basic`,
     envVars: ["TIKTOK_CLIENT_KEY", "TIKTOK_CLIENT_SECRET"],
@@ -77,7 +77,7 @@ export const CONNECT_SPECS: ConnectSpec[] = [
     label: "YouTube",
     color: "#FF0000",
     unlocks: ["Upload Shorts", "Schedule via publishAt", "Read analytics", "Comments into the inbox"],
-    scopes: ["https://www.googleapis.com/auth/youtube.upload", "https://www.googleapis.com/auth/youtube.force-ssl", "https://www.googleapis.com/auth/yt-analytics.readonly"],
+    scopes: ["https://www.googleapis.com/auth/youtube.upload", "https://www.googleapis.com/auth/youtube.force-ssl"],
     authorizeUrl: (r) =>
       `https://accounts.google.com/o/oauth2/v2/auth?client_id=${encodeURIComponent(process.env.GOOGLE_CLIENT_ID ?? "")}&redirect_uri=${encodeURIComponent(r)}&response_type=code&access_type=offline&prompt=consent&scope=${encodeURIComponent("https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.force-ssl")}`,
     envVars: ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"],
@@ -87,7 +87,7 @@ export const CONNECT_SPECS: ConnectSpec[] = [
     label: "LinkedIn",
     color: "#0A66C2",
     unlocks: ["Publish organisation posts", "Read follower and post analytics"],
-    scopes: ["w_organization_social", "r_organization_social", "rw_organization_admin"],
+    scopes: ["w_organization_social", "r_organization_social"],
     authorizeUrl: (r) =>
       `https://www.linkedin.com/oauth/v2/authorization?client_id=${encodeURIComponent(process.env.LINKEDIN_CLIENT_ID ?? "")}&redirect_uri=${encodeURIComponent(r)}&response_type=code&scope=w_organization_social%20r_organization_social`,
     envVars: ["LINKEDIN_CLIENT_ID", "LINKEDIN_CLIENT_SECRET"],
@@ -96,10 +96,10 @@ export const CONNECT_SPECS: ConnectSpec[] = [
     channel: "x",
     label: "X",
     color: "#0F1419",
-    unlocks: ["Post tweets and threads", "Read mentions into the inbox"],
-    scopes: ["tweet.read", "tweet.write", "users.read", "offline.access"],
+    unlocks: ["Publish text, photos and videos", "See likes and replies"],
+    scopes: ["tweet.read", "tweet.write", "media.write", "users.read", "offline.access"],
     authorizeUrl: (r) =>
-      `https://twitter.com/i/oauth2/authorize?client_id=${encodeURIComponent(process.env.X_CLIENT_ID ?? "")}&redirect_uri=${encodeURIComponent(r)}&response_type=code&scope=tweet.read%20tweet.write%20users.read%20offline.access&code_challenge=challenge&code_challenge_method=plain`,
+      `https://twitter.com/i/oauth2/authorize?client_id=${encodeURIComponent(process.env.X_CLIENT_ID ?? "")}&redirect_uri=${encodeURIComponent(r)}&response_type=code&scope=tweet.read%20tweet.write%20media.write%20users.read%20offline.access&code_challenge=challenge&code_challenge_method=plain`,
     envVars: ["X_CLIENT_ID", "X_CLIENT_SECRET"],
   },
   {
@@ -111,6 +111,53 @@ export const CONNECT_SPECS: ConnectSpec[] = [
     authorizeUrl: (r) =>
       `https://accounts.google.com/o/oauth2/v2/auth?client_id=${encodeURIComponent(process.env.GOOGLE_CLIENT_ID ?? "")}&redirect_uri=${encodeURIComponent(r)}&response_type=code&access_type=offline&prompt=consent&scope=${encodeURIComponent("https://www.googleapis.com/auth/business.manage")}`,
     envVars: ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"],
+  },
+  {
+    channel: "threads",
+    label: "Threads",
+    color: "#4B5563",
+    unlocks: ["Publish text, photos and videos", "See views, likes and replies"],
+    scopes: ["threads_basic", "threads_content_publish", "threads_manage_insights", "threads_manage_replies", "threads_delete"],
+    authorizeUrl: (r) =>
+      `https://threads.net/oauth/authorize?client_id=${encodeURIComponent(process.env.THREADS_APP_ID ?? "")}&redirect_uri=${encodeURIComponent(r)}&response_type=code&scope=threads_basic,threads_content_publish,threads_manage_insights,threads_manage_replies,threads_delete`,
+    envVars: ["THREADS_APP_ID", "THREADS_APP_SECRET"],
+  },
+  {
+    channel: "pinterest",
+    label: "Pinterest",
+    color: "#E60023",
+    unlocks: ["Publish photo pins with a link to your site"],
+    scopes: ["boards:read", "pins:read", "pins:write", "user_accounts:read"],
+    authorizeUrl: (r) =>
+      `https://www.pinterest.com/oauth/?client_id=${encodeURIComponent(process.env.PINTEREST_APP_ID ?? "")}&redirect_uri=${encodeURIComponent(r)}&response_type=code&scope=boards:read,pins:read,pins:write,user_accounts:read`,
+    envVars: ["PINTEREST_APP_ID", "PINTEREST_APP_SECRET"],
+  },
+  {
+    channel: "telegram",
+    label: "Telegram channel",
+    color: "#229ED9",
+    unlocks: ["Publish text, photos and videos to your channel", "Correct or take down posts"],
+    scopes: [],
+    authorizeUrl: () => "",
+    envVars: [],
+  },
+  {
+    channel: "discord",
+    label: "Discord",
+    color: "#5865F2",
+    unlocks: ["Publish text, photos and short videos", "Correct or take down posts"],
+    scopes: [],
+    authorizeUrl: () => "",
+    envVars: [],
+  },
+  {
+    channel: "bluesky",
+    label: "Bluesky",
+    color: "#0085FF",
+    unlocks: ["Publish text and photos", "See likes and replies"],
+    scopes: [],
+    authorizeUrl: () => "",
+    envVars: [],
   },
   {
     channel: "meta_ads",
@@ -129,7 +176,7 @@ export const CONNECT_SPECS: ConnectSpec[] = [
     unlocks: ["Campaign and keyword performance", "Budget changes", "Blended ROAS with Meta"],
     scopes: ["https://www.googleapis.com/auth/adwords"],
     authorizeUrl: (r) =>
-      `https://accounts.google.com/o/oauth2/v2/auth?client_id=${encodeURIComponent(process.env.GOOGLE_CLIENT_ID ?? "")}&redirect_uri=${encodeURIComponent(r)}&response_type=code&access_type=offline&prompt=consent&scope=${encodeURIComponent("https://www.googleapis.com/auth/adwords")}`,
+      `https://accounts.google.com/o/oauth2/v2/auth?client_id=${encodeURIComponent(process.env.GOOGLE_ADS_CLIENT_ID ?? "")}&redirect_uri=${encodeURIComponent(r)}&response_type=code&access_type=offline&prompt=consent&scope=${encodeURIComponent("https://www.googleapis.com/auth/adwords")}`,
     envVars: ["GOOGLE_ADS_DEVELOPER_TOKEN", "GOOGLE_ADS_CLIENT_ID", "GOOGLE_ADS_CLIENT_SECRET"],
     notes: ["Needs an approved developer token; basic access is enough for a single account."],
   },

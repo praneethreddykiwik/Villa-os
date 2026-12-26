@@ -86,7 +86,7 @@ export function BoardSettings({
         <header className="sticky top-0 z-10 flex items-start gap-4 border-b border-ink-700 bg-ink-900/95 px-6 py-5 backdrop-blur">
           <div className="flex-1">
             <h2 className="text-[19px] font-semibold tracking-tight">Board Settings</h2>
-            <p className="text-[12.5px] text-mist-400">Customize columns, fields, and layout</p>
+            <p className="text-[14px] text-mist-400">Customize columns, fields, and layout</p>
           </div>
           <button type="button" onClick={onClose} aria-label="Close board settings" className="text-mist-400 hover:text-mist-100"><X size={20} aria-hidden /></button>
         </header>
@@ -94,18 +94,18 @@ export function BoardSettings({
         <div className="space-y-8 px-6 py-6">
           {/* ---- Name ---- */}
           <section>
-            <h3 className="mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-mist-400">Board name</h3>
+            <h3 className="mb-2.5 text-[12px] font-semibold  text-mist-400">Board name</h3>
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
               onBlur={() => name !== board.name && push({ name })}
-              className="w-full rounded-xl border border-ink-700 bg-ink-850 px-4 py-3 text-[15px] outline-none focus:border-brand-500"
+              className="w-full rounded-xl border border-ink-700 bg-ink-850 px-4 py-3 text-[16px] outline-none focus:border-brand-500"
             />
           </section>
 
           {/* ---- Templates ---- */}
           <section>
-            <h3 className="mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-mist-400">Apply template</h3>
+            <h3 className="mb-2.5 text-[12px] font-semibold  text-mist-400">Apply template</h3>
             <div className="space-y-2">
               {TEMPLATES.map((t) => (
                 <button
@@ -123,8 +123,8 @@ export function BoardSettings({
                       : "border-ink-700 text-mist-100 hover:border-ink-600",
                   )}
                 >
-                  <span className="text-[15px] font-medium">{t.name}</span>
-                  <span className="text-[12.5px] text-mist-400">({t.columns.length} cols)</span>
+                  <span className="text-[16px] font-medium">{t.name}</span>
+                  <span className="text-[14px] text-mist-400">({t.columns.length} cols)</span>
                 </button>
               ))}
             </div>
@@ -133,7 +133,7 @@ export function BoardSettings({
           {/* ---- Columns ---- */}
           <section>
             <div className="mb-1 flex items-center justify-between">
-              <h3 className="text-[11px] font-semibold uppercase tracking-wider text-mist-400">Columns</h3>
+              <h3 className="text-[12px] font-semibold  text-mist-400">Columns</h3>
               <button
                 onClick={() =>
                   commitColumns([
@@ -141,13 +141,13 @@ export function BoardSettings({
                     { id: `col_${Math.random().toString(36).slice(2, 9)}`, name: "New column", color: COLUMN_COLORS[columns.length % COLUMN_COLORS.length], hitl: false },
                   ])
                 }
-                className="flex items-center gap-1 text-[13px] font-medium text-brand-400 hover:text-brand-500"
+                className="flex items-center gap-1 text-[14px] font-medium text-brand-400 hover:text-brand-500"
               >
                 <Plus size={14} /> Add
               </button>
             </div>
-            <p className="mb-3 text-[12px] leading-relaxed text-mist-400">
-              Drag to reorder · Click color dot to cycle · Click shield to toggle HITL
+            <p className="mb-3 text-[13px] leading-relaxed text-mist-400">
+              Drag to reorder · Click the dot to change colour · Click the shield to require approval
             </p>
 
             <div className="space-y-2">
@@ -185,10 +185,10 @@ export function BoardSettings({
                         setEditing(null);
                       }}
                       onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
-                      className="min-w-0 flex-1 rounded border border-brand-500 bg-ink-800 px-1.5 py-0.5 text-[15px] outline-none"
+                      className="min-w-0 flex-1 rounded border border-brand-500 bg-ink-800 px-1.5 py-0.5 text-[16px] outline-none"
                     />
                   ) : (
-                    <span className="min-w-0 flex-1 truncate text-[15px]">{col.name}</span>
+                    <span className="min-w-0 flex-1 truncate text-[16px]">{col.name}</span>
                   )}
 
                   <button
@@ -214,13 +214,13 @@ export function BoardSettings({
               ))}
             </div>
 
-            {note && <p className="mt-3 rounded-lg bg-warn-500/10 px-3 py-2 text-[12px] text-warn-400">{note}</p>}
+            {note && <p className="mt-3 rounded-lg bg-warn-500/10 px-3 py-2 text-[13px] text-warn-400">{note}</p>}
           </section>
 
           {/* ---- Card fields ---- */}
           <section>
-            <h3 className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-mist-400">Card fields</h3>
-            <p className="mb-3 text-[12px] text-mist-400">Toggle which fields appear on cards and in the add form.</p>
+            <h3 className="mb-1 text-[12px] font-semibold  text-mist-400">Card fields</h3>
+            <p className="mb-3 text-[13px] text-mist-400">Toggle which fields appear on cards and in the add form.</p>
             <div className="space-y-2">
               {ALL_FIELDS.map((f) => {
                 const on = fields[f.key];
@@ -239,7 +239,7 @@ export function BoardSettings({
                     )}
                   >
                     <Icon size={15} />
-                    <span className="flex-1 text-[14px]">{f.label}</span>
+                    <span className="flex-1 text-[15px]">{f.label}</span>
                     <span className={clsx("grid h-5 w-5 place-items-center rounded-full border", on ? "border-brand-500 bg-brand-500 text-[var(--a-on)]" : "border-ink-600")}>
                       {on && <Check size={12} />}
                     </span>

@@ -1,5 +1,6 @@
 "use client";
 
+import { clock, dayMonth, fullStamp, weekdayDay } from "@/lib/when";
 import { useInterval } from "@/hooks/use-interval";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import clsx from "clsx";
@@ -24,14 +25,14 @@ function initials(name: string): string {
 function when(iso: string): string {
   const d = new Date(iso);
   return new Date().toDateString() === d.toDateString()
-    ? d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-    : d.toLocaleDateString([], { day: "numeric", month: "short" });
+    ? clock(d)
+    : dayMonth(d);
 }
 function dayLabel(iso: string): string {
   const d = new Date(iso);
   if (d.toDateString() === new Date().toDateString()) return "Today";
   if (d.toDateString() === new Date(Date.now() - 86400000).toDateString()) return "Yesterday";
-  return d.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" });
+  return weekdayDay(d);
 }
 function kb(n: number): string {
   return n > 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`;
@@ -110,7 +111,7 @@ export function WhatsAppInbox() {
           <button
             type="button"
             onClick={() => setShowSimulator(true)}
-            className="w-full flex items-center justify-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/15 py-1.5 text-[11.5px] font-semibold text-emerald-300 hover:bg-emerald-500/25 transition-colors shadow-sm"
+            className="w-full flex items-center justify-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/15 py-1.5 text-[13px] font-semibold text-good-400 hover:bg-emerald-500/25 transition-colors shadow-sm"
           >
             <FlaskConical size={13} /> Test Agent Simulator
           </button>
@@ -120,7 +121,7 @@ export function WhatsAppInbox() {
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="Search name, number or text"
-              className="w-full rounded-lg border border-ink-700 bg-ink-850 py-2 pl-8 pr-3 text-[12.5px] outline-none placeholder:text-mist-500 focus:border-brand-500"
+              className="w-full rounded-lg border border-ink-700 bg-ink-850 py-2 pl-8 pr-3 text-[14px] outline-none placeholder:text-mist-500 focus:border-brand-500"
             />
           </div>
           <div className="flex gap-1">
@@ -129,7 +130,7 @@ export function WhatsAppInbox() {
                 key={f.id}
                 onClick={() => setFilter(f.id)}
                 className={clsx(
-                  "rounded-md px-2 py-1 text-[11px] font-medium",
+                  "rounded-md px-2 py-1 text-[12px] font-medium",
                   filter === f.id ? "bg-brand-500/20 text-brand-300" : "text-mist-400 hover:bg-ink-800 hover:text-mist-200",
                 )}
               >
@@ -139,19 +140,19 @@ export function WhatsAppInbox() {
           </div>
         </div>
         <div className="flex-1 overflow-y-auto">
-          {loading && <div className="p-4 text-[12px] text-mist-400"><Loader2 size={14} className="inline animate-spin" /> Loading…</div>}
+          {loading && <div className="p-4 text-[13px] text-mist-400"><Loader2 size={14} className="inline animate-spin" /> Loading…</div>}
           {/* A failed load is not an empty inbox. Saying "No conversations
               match." when the request errored tells the operator the customer
               never wrote in, which is the opposite of the truth. */}
           {!loading && error && conversations.length === 0 && (
-            <div className="m-3 rounded-lg border border-warn-500/30 bg-warn-500/[0.06] p-3 text-[12px] text-warn-200">
+            <div className="m-3 rounded-lg border border-warn-500/30 bg-warn-500/[0.06] p-3 text-[13px] text-warn-200">
               <AlertTriangle size={13} className="mb-1 inline shrink-0" aria-hidden /> {error}
-              <button type="button" onClick={() => void loadList()} className="mt-2 block text-[11.5px] font-medium text-brand-300 underline underline-offset-2">
+              <button type="button" onClick={() => void loadList()} className="mt-2 block text-[13px] font-medium text-brand-300 underline underline-offset-2">
                 Try again
               </button>
             </div>
           )}
-          {!loading && !error && conversations.length === 0 && <div className="p-4 text-[12px] text-mist-500">No conversations match.</div>}
+          {!loading && !error && conversations.length === 0 && <div className="p-4 text-[13px] text-mist-500">No conversations match.</div>}
           {conversations.map((c) => (
             <button
               key={c.customerId}
@@ -161,18 +162,18 @@ export function WhatsAppInbox() {
                 activeId === c.customerId && "bg-ink-800",
               )}
             >
-              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-ink-700 text-[10px] font-semibold text-mist-200">{initials(c.name)}</span>
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-ink-700 text-[12px] font-semibold text-mist-200">{initials(c.name)}</span>
               <span className="min-w-0 flex-1">
                 <span className="flex items-center gap-2">
-                  <span className={clsx("truncate text-[12.5px]", c.unread ? "font-semibold text-mist-100" : "text-mist-200")}>{c.name}</span>
-                  <span className="ml-auto shrink-0 text-[10.5px] text-mist-500">{when(c.lastAt)}</span>
+                  <span className={clsx("truncate text-[14px]", c.unread ? "font-semibold text-mist-100" : "text-mist-200")}>{c.name}</span>
+                  <span className="ml-auto shrink-0 text-[12px] text-mist-500">{when(c.lastAt)}</span>
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <span className="truncate text-[11.5px] text-mist-400">{c.lastDirection === "outbound" ? "↩ " : ""}{c.lastMessage}</span>
-                  <span className={clsx("ml-auto shrink-0 rounded px-1 text-[9.5px] font-semibold uppercase", c.mode === "human" ? "bg-warn-500/20 text-warn-300" : "bg-brand-500/20 text-brand-300")}>
+                  <span className="truncate text-[13px] text-mist-400">{c.lastDirection === "outbound" ? "↩ " : ""}{c.lastMessage}</span>
+                  <span className={clsx("ml-auto shrink-0 rounded px-1 text-[11px] font-semibold", c.mode === "human" ? "bg-warn-500/20 text-warn-300" : "bg-brand-500/20 text-brand-300")}>
                     {c.mode === "human" ? "Human" : "AI"}
                   </span>
-                  {c.unread > 0 && <span className="shrink-0 rounded-full bg-good-500 px-1.5 text-[10px] font-semibold text-ink-900">{c.unread}</span>}
+                  {c.unread > 0 && <span className="shrink-0 rounded-lg bg-good-500 px-1.5 text-[12px] font-semibold text-ink-900">{c.unread}</span>}
                 </span>
               </span>
             </button>
@@ -182,7 +183,7 @@ export function WhatsAppInbox() {
 
       {/* Right: thread */}
       {!thread ? (
-        <div className="flex flex-1 items-center justify-center text-[13px] text-mist-500">
+        <div className="flex flex-1 items-center justify-center text-[14px] text-mist-500">
           {error ? <span className="text-warn-300">{error}</span> : "Select a conversation to read the full history."}
         </div>
       ) : (
@@ -233,7 +234,7 @@ function ThreadPane({ thread, error, onDismissError, onControl, onSent, onError 
   useEffect(() => {
     if (thread.messages.length !== lastCount.current) {
       lastCount.current = thread.messages.length;
-      bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+      bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
   }, [thread.messages.length]);
 
@@ -277,19 +278,19 @@ function ThreadPane({ thread, error, onDismissError, onControl, onSent, onError 
     <>
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex items-center gap-3 border-b border-ink-700 px-4 py-2.5">
-          <span className="grid h-8 w-8 place-items-center rounded-full bg-ink-700 text-[10px] font-semibold text-mist-200">{initials(c.name || c.phone)}</span>
+          <span className="grid h-8 w-8 place-items-center rounded-full bg-ink-700 text-[12px] font-semibold text-mist-200">{initials(c.name || c.phone)}</span>
           <div className="min-w-0">
-            <div className="truncate text-[13px] font-semibold text-mist-100">{c.name || c.phone}</div>
-            <div className="text-[11px] text-mist-400">{c.phone}</div>
+            <div className="truncate text-[14px] font-semibold text-mist-100">{c.name || c.phone}</div>
+            <div className="text-[12px] text-mist-400">{c.phone}</div>
           </div>
           <div className="ml-auto flex items-center gap-2">
-            <span className={clsx("rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase", paused ? "bg-warn-500/20 text-warn-300" : "bg-brand-500/20 text-brand-300")}>
+            <span className={clsx("rounded px-1.5 py-0.5 text-[12px] font-semibold", paused ? "bg-warn-500/20 text-warn-300" : "bg-brand-500/20 text-brand-300")}>
               {paused ? "Human handling" : "AI active"}
             </span>
             <button
               disabled={busy}
               onClick={async () => { setBusy(true); await onControl(!paused); setBusy(false); }}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-ink-700 px-2.5 py-1.5 text-[12px] text-mist-200 hover:bg-ink-800 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-ink-700 px-2.5 py-1.5 text-[13px] text-mist-200 hover:bg-ink-800 disabled:opacity-50"
             >
               {paused ? <Play size={12} /> : <Pause size={12} />}
               {paused ? "Resume AI" : "Pause AI"}
@@ -298,7 +299,7 @@ function ThreadPane({ thread, error, onDismissError, onControl, onSent, onError 
         </div>
 
         {error && (
-          <div className="flex items-start gap-2 border-b border-warn-500/30 bg-warn-500/[0.06] px-4 py-2 text-[12px] text-warn-200">
+          <div className="flex items-start gap-2 border-b border-warn-500/30 bg-warn-500/[0.06] px-4 py-2 text-[13px] text-warn-200">
             <AlertTriangle size={13} className="mt-0.5 shrink-0" />
             <span className="flex-1">{error}</span>
             <button type="button" onClick={onDismissError} aria-label="Dismiss error" className="text-mist-400 hover:text-mist-200"><X size={13} aria-hidden /></button>
@@ -308,11 +309,11 @@ function ThreadPane({ thread, error, onDismissError, onControl, onSent, onError 
         <div className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
           {grouped.map((g) => (
             <div key={g.day} className="space-y-2">
-              <div className="sticky top-0 z-10 mx-auto w-fit rounded-full bg-ink-800 px-2.5 py-0.5 text-[10.5px] text-mist-400">{g.day}</div>
+              <div className="sticky top-0 z-10 mx-auto w-fit rounded-lg bg-ink-800 px-2.5 py-0.5 text-[12px] text-mist-400">{g.day}</div>
               {g.rows.map((r) =>
                 r.kind === "event" ? (
-                  <div key={r.e.id} className="mx-auto w-fit rounded-md border border-ink-700 bg-ink-850 px-2.5 py-1 text-[11px] text-mist-400">
-                    {r.e.label} · {new Date(r.e.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                  <div key={r.e.id} className="mx-auto w-fit rounded-md border border-ink-700 bg-ink-850 px-2.5 py-1 text-[12px] text-mist-400">
+                    {r.e.label} · {clock(r.e.at)}
                   </div>
                 ) : (
                   <Bubble key={r.m.id} m={r.m} onDownload={download} />
@@ -325,16 +326,16 @@ function ThreadPane({ thread, error, onDismissError, onControl, onSent, onError 
 
         <div className="border-t border-ink-700 p-3">
           {!thread.canFreeText && (
-            <div className="mb-2 flex items-start gap-2 rounded-lg border border-warn-500/30 bg-warn-500/[0.06] px-3 py-2 text-[11.5px] text-warn-200">
+            <div className="mb-2 flex items-start gap-2 rounded-lg border border-warn-500/30 bg-warn-500/[0.06] px-3 py-2 text-[13px] text-warn-200">
               <AlertTriangle size={13} className="mt-0.5 shrink-0" />
               <span>
-                The 24-hour reply window has closed{thread.lastInboundAt ? ` (last customer message ${new Date(thread.lastInboundAt).toLocaleString()})` : ""}.
+                The 24-hour reply window has closed{thread.lastInboundAt ? ` (last customer message ${fullStamp(thread.lastInboundAt)})` : ""}.
                 Free-text replies will not deliver — send an approved template or call the customer. A message typed here is queued until they write again.
               </span>
             </div>
           )}
           {!paused && (
-            <div className="mb-2 text-[11px] text-mist-500">The AI is answering this customer. Sending a reply does not pause it — use “Pause AI” to take over.</div>
+            <div className="mb-2 text-[12px] text-mist-500">The AI is answering this customer. Sending a reply does not pause it — use “Pause AI” to take over.</div>
           )}
           <div className="flex items-end gap-2">
             <textarea
@@ -343,12 +344,12 @@ function ThreadPane({ thread, error, onDismissError, onControl, onSent, onError 
               onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(); } }}
               rows={2}
               placeholder={`Reply as ${thread.viewer.name}…`}
-              className="flex-1 resize-none rounded-lg border border-ink-700 bg-ink-850 px-3 py-2 text-[12.5px] outline-none placeholder:text-mist-500 focus:border-brand-500"
+              className="flex-1 resize-none rounded-lg border border-ink-700 bg-ink-850 px-3 py-2 text-[14px] outline-none placeholder:text-mist-500 focus:border-brand-500"
             />
             <button
               onClick={() => void send()}
               disabled={sending || !draft.trim()}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-brand-500 px-3 text-[12px] font-medium text-[var(--a-on)] hover:bg-brand-400 disabled:opacity-50"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-brand-500 px-3 text-[13px] font-medium text-[var(--a-on)] hover:bg-brand-400 disabled:opacity-50"
             >
               {sending ? <Loader2 size={13} className="animate-spin" /> : <Send size={13} />} Send
             </button>
@@ -364,32 +365,32 @@ function ThreadPane({ thread, error, onDismissError, onControl, onSent, onError 
 function Bubble({ m, onDownload }: { m: ThreadMessage; onDownload: (id: string) => void }) {
   const mine = m.direction === "outbound";
   const isImage = m.document?.mimeType?.startsWith("image/");
-  const time = new Date(m.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  const time = clock(m.createdAt);
   return (
     <div className={clsx("flex", mine ? "justify-end" : "justify-start")}>
-      <div className={clsx("max-w-[70%] rounded-2xl px-3 py-2 text-[12.5px] leading-relaxed", mine ? "rounded-br-sm bg-brand-500/20 text-mist-100" : "rounded-bl-sm bg-ink-800 text-mist-100")}>
-        <div className="mb-0.5 flex items-center gap-1 text-[10.5px] font-semibold text-mist-400">
+      <div className={clsx("max-w-[70%] rounded-2xl px-3 py-2 text-[14px] leading-relaxed", mine ? "rounded-br-sm bg-brand-500/20 text-mist-100" : "rounded-bl-sm bg-ink-800 text-mist-100")}>
+        <div className="mb-0.5 flex items-center gap-1 text-[12px] font-semibold text-mist-400">
           {m.authorType === "ai" ? <Bot size={11} /> : <User size={11} />}
           {m.authorName}
-          {m.automated && <span className="ml-1 rounded bg-ink-700 px-1 text-[9px] font-medium uppercase">follow-up</span>}
+          {m.automated && <span className="ml-1 rounded bg-ink-700 px-1 text-[11px] font-medium">follow-up</span>}
         </div>
         {m.document && (
           <button onClick={() => onDownload(m.document!.id)} className="mb-1.5 flex w-full items-center gap-2 rounded-lg border border-ink-700 bg-ink-850/70 p-2 text-left hover:bg-ink-850">
             {isImage ? (
-              <span className="grid h-12 w-12 shrink-0 place-items-center rounded bg-ink-700 text-[9px] uppercase text-mist-400">image</span>
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded bg-ink-700 text-[11px] uppercase text-mist-400">image</span>
             ) : (
               <FileText size={18} className="shrink-0 text-mist-300" />
             )}
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[12px] text-mist-100">{m.document.filename}</span>
-              <span className="block text-[10.5px] text-mist-400">{kb(m.document.sizeBytes)} · {m.document.status.replace("_", " ").toLowerCase()}</span>
+              <span className="block truncate text-[13px] text-mist-100">{m.document.filename}</span>
+              <span className="block text-[12px] text-mist-400">{kb(m.document.sizeBytes)} · {m.document.status.replace("_", " ").toLowerCase()}</span>
             </span>
             <Download size={13} className="shrink-0 text-mist-400" />
           </button>
         )}
-        {!m.document && m.documentId && <div className="mb-1 text-[11px] italic text-mist-500">Attachment (restricted)</div>}
+        {!m.document && m.documentId && <div className="mb-1 text-[12px] italic text-mist-500">Attachment (restricted)</div>}
         <div className="whitespace-pre-wrap break-words">{m.body}</div>
-        <div className="mt-0.5 flex items-center justify-end gap-1 text-[10px] text-mist-500">
+        <div className="mt-0.5 flex items-center justify-end gap-1 text-[12px] text-mist-500">
           {time} <Ticks m={m} />
         </div>
       </div>
@@ -402,10 +403,10 @@ function SideCard({ thread }: { thread: Thread }) {
   const upcoming = thread.appointments.filter((a) => a.status === "confirmed" || a.status === "requested" || a.status === "rescheduled");
   const openEsc = thread.escalations.filter((e) => e.status !== "RESOLVED");
   return (
-    <div className="hidden w-[260px] shrink-0 space-y-4 overflow-y-auto border-l border-ink-700 p-4 text-[12px] xl:block">
+    <div className="hidden w-[260px] shrink-0 space-y-4 overflow-y-auto border-l border-ink-700 p-4 text-[13px] xl:block">
       <div>
-        <div className="mb-1 text-[10.5px] font-semibold uppercase tracking-wide text-mist-500">Customer</div>
-        <div className="text-[13px] font-semibold text-mist-100">{c.name || c.phone}</div>
+        <div className="mb-1 text-[12px] font-semibold  text-mist-500">Customer</div>
+        <div className="text-[14px] font-semibold text-mist-100">{c.name || c.phone}</div>
         <div className="text-mist-400">{c.phone}</div>
         {c.email && <div className="text-mist-400">{c.email}</div>}
       </div>
@@ -418,7 +419,7 @@ function SideCard({ thread }: { thread: Thread }) {
         <Row k="Source" v={c.source} />
       </dl>
       <div>
-        <div className="mb-1 text-[10.5px] font-semibold uppercase tracking-wide text-mist-500">Loan case</div>
+        <div className="mb-1 text-[12px] font-semibold  text-mist-500">Loan case</div>
         {thread.loanCase ? (
           <a href={`/ops/loans/${encodeURIComponent(thread.loanCase.id)}`} className="text-brand-300 hover:underline">
             {thread.loanCase.status.replace(/_/g, " ")} · open case
@@ -428,24 +429,24 @@ function SideCard({ thread }: { thread: Thread }) {
         )}
       </div>
       <div>
-        <div className="mb-1 text-[10.5px] font-semibold uppercase tracking-wide text-mist-500">Appointments</div>
+        <div className="mb-1 text-[12px] font-semibold  text-mist-500">Appointments</div>
         {upcoming.length === 0 && <span className="text-mist-500">None booked</span>}
         {upcoming.slice(0, 3).map((a) => (
           <div key={a.id} className="text-mist-200">
-            {new Date(a.startsAt).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}
+            {fullStamp(a.startsAt)}
             <span className="ml-1 text-mist-500">({a.status})</span>
           </div>
         ))}
       </div>
       {openEsc.length > 0 && (
         <div>
-          <div className="mb-1 text-[10.5px] font-semibold uppercase tracking-wide text-warn-300">Open escalations</div>
+          <div className="mb-1 text-[12px] font-semibold  text-warn-300">Open escalations</div>
           {openEsc.map((e) => <div key={e.id} className="text-mist-200">{e.reason}</div>)}
         </div>
       )}
       {!thread.documentsRedacted && thread.documents.length > 0 && (
         <div>
-          <div className="mb-1 text-[10.5px] font-semibold uppercase tracking-wide text-mist-500">Documents</div>
+          <div className="mb-1 text-[12px] font-semibold  text-mist-500">Documents</div>
           {thread.documents.map((d) => <div key={d.id} className="truncate text-mist-200">{d.filename}</div>)}
         </div>
       )}

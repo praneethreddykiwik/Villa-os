@@ -1,6 +1,8 @@
+import { dayMonthYear } from "@/lib/when";
+import { PRODUCT_NAME } from "@/lib/product";
 import { pageContext } from "@/lib/page-context";
 import {
-  adStatsFor, adTotals, previousRange, rollupByChannel, statsFor, timeseries, totals, pctChange,
+  adStatsFor, adTotals, previousRange, rollupByChannel, statsFor, timeseries, totals, changeSince,
 } from "@/lib/metrics/aggregate";
 import { generateSuggestions } from "@/lib/ai/signals";
 import { deterministicSummary } from "@/lib/ai/narrative";
@@ -22,7 +24,7 @@ export default async function ReportsPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const sp = await searchParams;
-  const { db, brand, brandId, range, days } = pageContext(sp);
+  const { db, brand, brandId, range, days } = await pageContext(sp);
 
   const stats = statsFor(db, brandId);
   const t = totals(stats, range);
@@ -70,16 +72,16 @@ export default async function ReportsPage({
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h2 className="text-[20px] font-semibold tracking-tight">{brand.name}</h2>
-                <p className="text-[12px] text-mist-400">
-                  Performance report · {range.from} → {range.to} · prepared {new Date().toLocaleDateString()}
+                <p className="text-[13px] text-mist-400">
+                  Performance report · {range.from} → {range.to} · prepared {dayMonthYear(Date.now())}
                 </p>
               </div>
               <span className="h-9 w-9 rounded-lg" style={{ background: brand.color }} />
             </div>
             {summary ? (
-              <p className="mt-4 text-[13px] leading-relaxed text-mist-200">{summary}</p>
+              <p className="mt-4 text-[14px] leading-relaxed text-mist-200">{summary}</p>
             ) : (
-              <p className="mt-4 text-[13px] leading-relaxed text-mist-400">
+              <p className="mt-4 text-[14px] leading-relaxed text-mist-400">
                 Nothing was measured for {brand.name} in this period — no posts published, no ad
                 spend, no channel reporting between {range.from} and {range.to}. The written
                 summary appears here once there is activity to report.
@@ -88,10 +90,10 @@ export default async function ReportsPage({
           </Card>
 
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-            <Stat label="Reach" value={fmt.n(t.reach)} delta={pctChange(t.reach, tPrev.reach)} />
-            <Stat label="Engagements" value={fmt.n(t.engagements)} delta={pctChange(t.engagements, tPrev.engagements)} />
-            <Stat label="New followers" value={fmt.full(t.followerDelta)} delta={pctChange(t.followerDelta, tPrev.followerDelta)} />
-            <Stat label="ROAS" value={fmt.x(ads.roas)} delta={pctChange(ads.roas, adsPrev.roas)} />
+            <Stat label="Reach" value={fmt.n(t.reach)} delta={changeSince(t.reach, tPrev.reach)} />
+            <Stat label="Engagements" value={fmt.n(t.engagements)} delta={changeSince(t.engagements, tPrev.engagements)} />
+            <Stat label="New followers" value={fmt.full(t.followerDelta)} delta={changeSince(t.followerDelta, tPrev.followerDelta)} />
+            <Stat label="ROAS" value={fmt.x(ads.roas)} delta={changeSince(ads.roas, adsPrev.roas)} />
           </div>
 
           <Card>
@@ -108,10 +110,10 @@ export default async function ReportsPage({
 
           <Card>
             <SectionTitle title="Channel breakdown" />
-            <div className="overflow-x-auto">
-              <table className="w-full text-[12px] min-w-[500px]">
+            <div tabIndex={0} className="overflow-x-auto">
+              <table className="w-full text-[13px] min-w-[500px]">
               <thead>
-                <tr className="border-b border-ink-800 text-left text-[10px] uppercase tracking-wider text-mist-400">
+                <tr className="border-b border-ink-800 text-left text-[12px]  text-mist-400">
                   <th className="py-2 font-medium">Channel</th>
                   <th className="py-2 text-right font-medium">Followers</th>
                   <th className="py-2 text-right font-medium">Net new</th>
@@ -153,18 +155,18 @@ export default async function ReportsPage({
             <div className="space-y-2">
               {topPosts.map((p, i) => (
                 <div key={p.id} className="flex items-center gap-3 rounded-lg border border-ink-700 p-2.5">
-                  <span className="tnum text-[13px] font-semibold text-mist-400">{i + 1}</span>
+                  <span className="tnum text-[14px] font-semibold text-mist-400">{i + 1}</span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[12.5px] text-mist-100">{p.caption}</span>
-                    <span className="text-[10.5px] text-mist-400">{new Date(p.publishedAt!).toLocaleDateString()} · {p.targets.map((tg) => channelMeta(tg.channel).label).join(", ")}</span>
+                    <span className="block truncate text-[14px] text-mist-100">{p.caption}</span>
+                    <span className="text-[12px] text-mist-400">{dayMonthYear(p.publishedAt!)} · {p.targets.map((tg) => channelMeta(tg.channel).label).join(", ")}</span>
                   </span>
-                  <span className="tnum text-right text-[12px]">
+                  <span className="tnum text-right text-[13px]">
                     <span className="block font-medium">{fmt.n(p.metrics?.reach ?? 0)}</span>
-                    <span className="block text-[10px] text-mist-400">reach</span>
+                    <span className="block text-[12px] text-mist-400">reach</span>
                   </span>
-                  <span className="tnum text-right text-[12px]">
+                  <span className="tnum text-right text-[13px]">
                     <span className="block font-medium">{fmt.pct(p.metrics?.engagementRate ?? 0, 1)}</span>
-                    <span className="block text-[10px] text-mist-400">rate</span>
+                    <span className="block text-[12px] text-mist-400">rate</span>
                   </span>
                 </div>
               ))}
@@ -185,15 +187,15 @@ export default async function ReportsPage({
             <ol className="space-y-2.5">
               {suggestions.slice(0, 5).map((s, i) => (
                 <li key={s.id} className="flex gap-3">
-                  <span className="tnum text-[13px] font-semibold text-mist-400">{i + 1}</span>
+                  <span className="tnum text-[14px] font-semibold text-mist-400">{i + 1}</span>
                   <span className="min-w-0">
                     <span className="flex flex-wrap items-center gap-2">
-                      <span className="text-[12.5px] font-medium text-mist-100">{s.title}</span>
+                      <span className="text-[14px] font-medium text-mist-100">{s.title}</span>
                       <Badge tone={s.severity === "critical" ? "bad" : "brand"}>
-                        {s.projectedImpact.value.toLocaleString()} {s.projectedImpact.unit}
+                        {s.projectedImpact.value.toLocaleString("en-IN")} {s.projectedImpact.unit}
                       </Badge>
                     </span>
-                    <span className="mt-0.5 block text-[11.5px] leading-relaxed text-mist-400">{s.rationale}</span>
+                    <span className="mt-0.5 block text-[13px] leading-relaxed text-mist-400">{s.rationale}</span>
                   </span>
                 </li>
               ))}
@@ -203,10 +205,10 @@ export default async function ReportsPage({
           {/* The block list only exists once a saved report defines one. Without it
               the label would trail off after the colon, which reads like the block
               names failed to load rather than "no report has been built yet". */}
-          <p className="pb-6 text-center text-[10.5px] text-mist-500">
+          <p className="pb-6 text-center text-[12px] text-mist-500">
             {report?.blocks.length
-              ? `Generated by Glentree · blocks: ${report.blocks.map((b) => b.title).join(" · ")}`
-              : "Generated by Glentree"}
+              ? `Generated by ${PRODUCT_NAME} · blocks: ${report.blocks.map((b) => b.title).join(" · ")}`
+              : `Generated by ${PRODUCT_NAME}`}
           </p>
         </div>
       </div>

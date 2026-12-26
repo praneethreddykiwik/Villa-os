@@ -99,7 +99,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
           <>
             <Link
               href="/inbox/whatsapp/communication/whatsapp"
-              className="btn-gold h-9 py-0 text-[13px]"
+              className="btn-gold h-9 py-0 text-[14px]"
             >
               <MessageSquare size={14} strokeWidth={2} aria-hidden />
               Open conversations
@@ -108,7 +108,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
         <Stat
           label="Leads"
           value={formatNumber(snap.leads)}
@@ -156,7 +156,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
       */}
       <Card
         title="Client signals"
-        hint="Buying temperature and conversation sentiment across the whole active book."
+        hint="How keen your active leads are, and how their chats feel."
         className="mt-5"
         actions={
           <span className="text-xs tabular-nums text-[var(--color-muted)]">
@@ -215,7 +215,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
           )}
         </Card>
 
-        <Card title="Where leads come from" hint="First-touch source recorded on the lead.">
+        <Card title="Where leads come from" hint="Where each lead first came from.">
           {sourceSplit.length === 0 ? (
             <Empty>No attributed leads yet.</Empty>
           ) : (
@@ -285,7 +285,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
 
       <Card
         title="Client rankings"
-        hint="Every active client ordered by buying intent. The score is the agent's, recomputed on each reply."
+        hint="Every active client ordered by buying intent. The score updates with each reply."
         className="mt-5"
         actions={
           <Link

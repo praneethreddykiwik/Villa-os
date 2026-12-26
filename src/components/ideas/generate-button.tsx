@@ -57,13 +57,13 @@ export function GenerateIdeasButton({ brandId }: { brandId?: string }) {
         type="button"
         onClick={generate}
         disabled={busy}
-        className="inline-flex items-center gap-1.5 rounded-lg bg-brand-500 px-3 py-1.5 text-[12px] font-medium text-[var(--a-on)] transition hover:bg-brand-600 disabled:opacity-50"
+        className="inline-flex items-center gap-1.5 rounded-lg bg-brand-500 px-3 py-1.5 text-[13px] font-medium text-[var(--a-on)] transition hover:bg-brand-600 disabled:opacity-50"
       >
         {busy ? <Loader2 size={13} className="animate-spin" aria-hidden /> : <Sparkles size={13} aria-hidden />}
         {busy ? "Reading your data…" : "Generate ideas"}
       </button>
-      {message && <span className="text-[11.5px] text-mist-400">{message}</span>}
-      {error && <span className="text-[11.5px] text-bad-400">{error}</span>}
+      {message && <span className="text-[13px] text-mist-400">{message}</span>}
+      {error && <span className="text-[13px] text-bad-400">{error}</span>}
     </div>
   );
 }

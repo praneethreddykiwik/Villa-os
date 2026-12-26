@@ -1,5 +1,6 @@
+import { PRODUCT_NAME } from "@/lib/product";
 import { BarChart3, MessageSquare, ShieldCheck, Workflow } from "lucide-react";
-import { GlentreeMark } from "./mark";
+import { AuthMark } from "./mark";
 
 /**
  * The left half of the sign-in screen on wide viewports.
@@ -31,15 +32,12 @@ export function BrandPanel() {
   return (
     <div className="relative hidden flex-col gap-12 py-12 pl-10 lg:flex xl:pl-4">
       <div className="flex items-center gap-3.5">
-        <GlentreeMark size={46} />
+        <AuthMark size={46} />
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-[17px] font-semibold tracking-tight text-mist-100">Glentree</span>
-            <span className="rounded-full bg-brand-500/15 border border-brand-500/30 px-2 py-0.5 text-[9.5px] font-semibold tracking-wide text-brand-300">
-              VILLA-OS
-            </span>
+            <span className="text-[17px] font-semibold tracking-tight text-mist-100">{PRODUCT_NAME}</span>
           </div>
-          <div className="text-[11.5px] text-mist-500">Social · Ads · CRM · Operations · Voice AI</div>
+          <div className="text-[13px] text-mist-500">Social · Ads · CRM · Operations · Voice AI</div>
         </div>
       </div>
 
@@ -47,7 +45,7 @@ export function BrandPanel() {
         <h2 className="text-[32px] font-bold leading-[1.18] tracking-tight gradient-heading">
           One workspace for the whole business.
         </h2>
-        <p className="mt-3 text-[14px] leading-relaxed text-mist-400">
+        <p className="mt-3 text-[15px] leading-relaxed text-mist-400">
           Marketing, sales, loans, social publishing and AI voice agents stop living in separate tabs and start
           sharing one real-time operational core.
         </p>
@@ -61,8 +59,8 @@ export function BrandPanel() {
                   <Icon size={17} />
                 </span>
                 <div>
-                  <div className="text-[13.5px] font-semibold text-mist-200">{p.title}</div>
-                  <p className="mt-1 text-[12.5px] leading-relaxed text-mist-400">{p.body}</p>
+                  <div className="text-[14px] font-semibold text-mist-200">{p.title}</div>
+                  <p className="mt-1 text-[14px] leading-relaxed text-mist-400">{p.body}</p>
                 </div>
               </li>
             );
@@ -70,7 +68,7 @@ export function BrandPanel() {
         </ul>
       </div>
 
-      <p className="flex items-center gap-2 text-[11.5px] text-mist-500">
+      <p className="flex items-center gap-2 text-[13px] text-mist-500">
         <ShieldCheck size={13} />
         Passwords are held by the identity service. This application never sees one.
       </p>

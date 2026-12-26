@@ -1,3 +1,4 @@
+import { dayStart } from "../../when";
 import { campaignPerformance, safeRatio, type CampaignPerformance, type WriteResult } from "../campaigns";
 import { projectsWithTypes } from "../queries";
 import { db } from "../supabase";
@@ -361,8 +362,7 @@ function planBuckets(days: number | null, earliestMs: number | null): Buckets {
   const now = Date.now();
   const rawStart = days !== null ? now - (days - 1) * DAY_MS : (earliestMs ?? now);
 
-  const start = new Date(rawStart);
-  start.setHours(0, 0, 0, 0);
+  const start = dayStart(rawStart);
 
   const spanDays = Math.max(1, Math.round((now - start.getTime()) / DAY_MS) + 1);
   const stepDays = Math.max(1, Math.ceil(spanDays / MAX_BUCKETS));
@@ -377,7 +377,7 @@ function planBuckets(days: number | null, earliestMs: number | null): Buckets {
 }
 
 function bucketLabel(ms: number): string {
-  return new Date(ms).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+  return new Date(ms).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
 }
 
 function bucketIndex(buckets: Buckets, iso: string): number | null {

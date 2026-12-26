@@ -2,6 +2,7 @@ import { read, resolveBrandId } from "@/lib/db";
 import { guard } from "@/lib/auth/guard";
 import { fail, handleError, ok } from "@/lib/ops/http";
 import { deleteEntry, ensureKnowledge, forgetKnowledgeCache, KB_TOPICS, listEntries, listGaps, resolveGap, retrieve, upsertEntry } from "@/lib/ops/knowledge";
+import { invalidateKbCache } from "@/lib/osf/agent/kb";
 
 /**
  * WhatsApp knowledge base admin.
@@ -62,6 +63,7 @@ export async function POST(req: Request) {
     const e = body.entry;
     if (!e?.question?.trim() || !e?.answer?.trim()) return fail("question and answer are required.", 400);
     const entry = upsertEntry({ brandId, topic: e.topic, question: e.question, answer: e.answer, keywords: e.keywords, public: Boolean(e.public), source: "admin" });
+    invalidateKbCache();
     return ok({ entry }, 201);
   } catch (e) {
     return handleError(e);
@@ -89,6 +91,7 @@ export async function PATCH(req: Request) {
       // An edited row is the admin's now, whatever seeded it — a resync must not overwrite it.
       source: "admin",
     });
+    invalidateKbCache();
     return ok({ entry });
   } catch (e) {
     return handleError(e);
@@ -105,6 +108,7 @@ export async function DELETE(req: Request) {
     if (gap) return resolveGap(gap) ? ok({ removed: gap }) : fail("Gap not found.", 404);
     const id = url.searchParams.get("id");
     if (!id) return fail("id or gap is required.", 400);
+    invalidateKbCache();
     return deleteEntry(brandId, id) ? ok({ removed: id }) : fail("Entry not found.", 404);
   } catch (e) {
     return handleError(e);

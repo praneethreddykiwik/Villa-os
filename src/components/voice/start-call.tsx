@@ -48,7 +48,7 @@ export function StartCallDialog({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="flex items-center gap-1.5 rounded-full bg-brand-500 px-3 py-1.5 text-[12px] font-medium text-[var(--a-on)] hover:bg-brand-600"
+        className="flex items-center gap-1.5 rounded-lg bg-brand-500 px-3 py-1.5 text-[13px] font-medium text-[var(--a-on)] hover:bg-brand-600"
       >
         <Phone size={13} /> Start AI Call
       </button>
@@ -70,7 +70,7 @@ export function StartCallDialog({
         <p className="mb-5 text-sm text-mist-400">The agent will call this number immediately.</p>
         <form onSubmit={startCall} className="space-y-4">
           <div>
-            <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-mist-400">
+            <label className="mb-1.5 block text-[12px] font-semibold  text-mist-400">
               Phone Number
             </label>
             <input
@@ -82,7 +82,7 @@ export function StartCallDialog({
               className="w-full rounded-lg border border-ink-700 bg-ink-900 px-3 py-2 text-sm text-mist-100 placeholder-ink-600 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
             />
           </div>
-          {error && <p className="text-[12.5px] text-warn-400">{error}</p>}
+          {error && <p className="text-[14px] text-warn-400">{error}</p>}
           <button
             type="submit"
             disabled={loading || !phone}

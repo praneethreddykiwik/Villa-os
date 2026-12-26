@@ -1,3 +1,4 @@
+import { withinDeadline } from "@/lib/auth/outage";
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 
@@ -283,7 +284,9 @@ async function withRefreshedSession(
     // getUser() re-validates with Supabase and triggers the refresh when the
     // access token is stale. getSession() would trust the cookie and never
     // rotate anything.
-    const { data, error } = await supabase.auth.getUser();
+    const answer = await withinDeadline(supabase.auth.getUser());
+    if (answer === "timeout") return { res: out, signedIn: false };
+    const { data, error } = answer;
     if (error) {
       return { res: out, signedIn: false };
     }
@@ -318,6 +321,11 @@ export async function middleware(req: NextRequest) {
 
   const base = NextResponse.next({ request: { headers: requestHeaders } });
   const publicPath = isPublic(pathname);
+  // The front page is open to everyone but is not in PUBLIC_PATHS: a signed-in
+  // visitor still needs the refresh below. The page itself calls getUser(), and
+  // a server component cannot store a rotated token, so skipping the refresh
+  // here would spend the refresh token and sign them out.
+  const landing = pathname === "/";
 
   // A recently verified cookie skips the round-trip. See the note on
   // `authVerdicts` for why that is safe and what still verifies properly.
@@ -339,7 +347,7 @@ export async function middleware(req: NextRequest) {
   }
 
   if (!publicPath) {
-    if (!signedIn) {
+    if (!signedIn && !landing) {
       if (pathname.startsWith("/api/")) {
         const res = NextResponse.json({ ok: false, error: "Sign in to continue." }, { status: 401 });
         for (const [k, v] of Object.entries(securityHeaders(nonce, isDev, secure))) res.headers.set(k, v);
@@ -352,6 +360,15 @@ export async function middleware(req: NextRequest) {
       for (const [k, v] of Object.entries(securityHeaders(nonce, isDev, secure))) res.headers.set(k, v);
       return res;
     }
+  }
+
+  // Already known to be signed out: drop the cookie so the page does not spend
+  // a second deadline asking the same question.
+  if (landing && !signedIn) {
+    requestHeaders.delete("cookie");
+    const anonymous = NextResponse.next({ request: { headers: requestHeaders } });
+    for (const c of refreshed.cookies.getAll()) anonymous.cookies.set(c);
+    refreshed = anonymous;
   }
 
   for (const [k, v] of Object.entries(securityHeaders(nonce, isDev, secure))) refreshed.headers.set(k, v);

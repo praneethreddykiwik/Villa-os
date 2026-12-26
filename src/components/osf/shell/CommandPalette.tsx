@@ -218,9 +218,9 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
             autoComplete="off"
             spellCheck={false}
             placeholder="Search pages…"
-            className="w-full bg-transparent py-4 text-[15px] text-[var(--color-ink)] placeholder:text-[var(--color-faint)] focus:outline-none"
+            className="w-full bg-transparent py-4 text-[16px] text-[var(--color-ink)] placeholder:text-[var(--color-faint)] focus:outline-none"
           />
-          <kbd className="hidden shrink-0 rounded-md border border-[var(--color-line)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--color-faint)] sm:block">
+          <kbd className="hidden shrink-0 rounded-md border border-[var(--color-line)] px-1.5 py-0.5 text-[12px] font-medium text-[var(--color-faint)] sm:block">
             ESC
           </kbd>
         </div>
@@ -257,13 +257,13 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
                       className={`shrink-0 ${selected ? "text-[var(--color-gold-300)]" : "text-[var(--color-faint)]"}`}
                     />
                     <span
-                      className={`flex-1 truncate text-[13px] ${
+                      className={`flex-1 truncate text-[14px] ${
                         selected ? "text-[var(--color-gold-100)]" : "text-[var(--color-ink)]"
                       }`}
                     >
                       {item.label}
                     </span>
-                    <span className="shrink-0 text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--color-faint)]">
+                    <span className="shrink-0 text-[12px] font-semibold  text-[var(--color-faint)]">
                       {item.group}
                     </span>
                     {selected && (
@@ -281,7 +281,7 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
           </ul>
         )}
 
-        <div className="flex items-center gap-4 border-t border-[var(--color-line)] px-4 py-2.5 text-[10px] text-[var(--color-faint)]">
+        <div className="flex items-center gap-4 border-t border-[var(--color-line)] px-4 py-2.5 text-[12px] text-[var(--color-faint)]">
           <span className="flex items-center gap-1.5">
             <kbd className="rounded border border-[var(--color-line)] px-1 py-0.5">↑</kbd>
             <kbd className="rounded border border-[var(--color-line)] px-1 py-0.5">↓</kbd>

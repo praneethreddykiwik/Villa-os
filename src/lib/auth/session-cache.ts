@@ -104,6 +104,16 @@ export function extractAccessToken(cookieValue: string): string | null {
   return raw.split(".").length === 3 ? raw : null;
 }
 
+/** The user id a token claims. Unverified: only ever a hint about what to fetch. */
+export function subjectOf(token: string): string | null {
+  try {
+    const sub = JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString("utf8")).sub;
+    return typeof sub === "string" && /^[0-9a-f-]{36}$/i.test(sub) ? sub : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Does the cookie carry a refresh token? An expired access token with a refresh
  * token beside it is NOT a dead session: getUser() renews it transparently, so

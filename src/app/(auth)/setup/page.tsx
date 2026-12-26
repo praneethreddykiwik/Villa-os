@@ -77,7 +77,7 @@ export default async function SetupPage() {
    * here to ask about.
    */
   const session = await getSession();
-  if (!session?.permissions.has("workflows.manage")) notFound();
+  if (!session?.permissions.has("workflows.manage") || !showOperatorDetail()) notFound();
 
   const [supabase, uploadPost, sheets, bolna] = await Promise.all([
     checkSupabase(),
@@ -149,20 +149,18 @@ export default async function SetupPage() {
   const blocking = rows.filter((r) => r.state !== "ok");
 
   return (
-    // Reachable without signing in, on purpose: when authentication itself is
-    // misconfigured, a diagnostic page behind authentication is useless.
     <div className="relative min-h-screen app-ambient px-5 py-10 sm:px-8">
       <div className="app-ambient-glow" aria-hidden="true" />
       <div className="relative mx-auto w-full max-w-3xl space-y-6">
         <Link
-          href="/signin"
-          className="inline-flex items-center gap-1.5 text-[12px] text-mist-400 transition-colors hover:text-mist-200"
+          href="/dashboard"
+          className="inline-flex items-center gap-1.5 text-[13px] text-mist-400 transition-colors hover:text-mist-200"
         >
-          <ArrowLeft size={13} /> Back to sign in
+          <ArrowLeft size={13} /> Back to the dashboard
         </Link>
         <div>
           <h1 className="text-[24px] font-semibold tracking-tight gradient-heading">Setup &amp; connections</h1>
-          <p className="mt-1 text-[13px] text-mist-400">
+          <p className="mt-1 text-[14px] text-mist-400">
             Live infrastructure probe across database, storage, AI, telephony, and social APIs.
           </p>
         </div>
@@ -171,7 +169,7 @@ export default async function SetupPage() {
           <Card variant="liquid" className="border-warn-500/30 bg-warn-500/[0.06] backdrop-blur-2xl">
             <div className="flex gap-3">
               <AlertTriangle size={18} className="mt-0.5 shrink-0 text-warn-400" />
-              <div className="text-[13px] leading-relaxed text-mist-300">
+              <div className="text-[14px] leading-relaxed text-mist-300">
                 <strong className="text-mist-100">{blocking.length} integration(s) require configuration.</strong> Until they
                 are set, affected sub-systems remain gracefully inert — live calls won't fail with raw errors.
               </div>
@@ -197,8 +195,8 @@ export default async function SetupPage() {
                   )}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[13.5px] font-bold text-mist-100">{r.label}</span>
-                  <span className="block text-[12px] text-mist-400 mt-0.5">{operatorText(r.detail)}</span>
+                  <span className="block text-[14px] font-bold text-mist-100">{r.label}</span>
+                  <span className="block text-[13px] text-mist-400 mt-0.5">{operatorText(r.detail)}</span>
                 </span>
                 <Badge
                   tone={r.state === "ok" ? "good" : r.state === "partial" ? "warn" : "bad"}
@@ -206,7 +204,7 @@ export default async function SetupPage() {
                 >
                   {r.state === "ok" ? "ready" : r.state === "partial" ? "partial" : "not set"}
                 </Badge>
-                {r.action && <span className="w-full text-[11px] text-mist-500 sm:w-auto font-mono">{operatorText(r.action)}</span>}
+                {r.action && <span className="w-full pl-10 text-[12px] text-mist-500 font-mono">{operatorText(r.action)}</span>}
               </div>
             ))}
           </div>
@@ -217,7 +215,7 @@ export default async function SetupPage() {
       {showOperatorDetail() && (
         <Card>
           <SectionTitle title="Applying the schema" hint="Two files, in order, in the Supabase SQL editor" />
-          <ol className="space-y-2 text-[12.5px] leading-relaxed text-mist-300">
+          <ol className="space-y-2 text-[14px] leading-relaxed text-mist-300">
             <li>
               <span className="font-medium text-mist-100">1.</span> Open your project → <em>SQL Editor</em> → New query.
             </li>
@@ -238,7 +236,7 @@ export default async function SetupPage() {
               <code className="rounded bg-ink-800 px-1">npm run provision-users</code>.
             </li>
           </ol>
-          <p className="mt-3 text-[11.5px] text-mist-400">
+          <p className="mt-3 text-[13px] text-mist-400">
             Both files are idempotent — re-running them is safe.
           </p>
         </Card>

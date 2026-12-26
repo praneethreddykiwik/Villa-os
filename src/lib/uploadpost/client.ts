@@ -274,3 +274,20 @@ export async function uploadPostPhotos(opts: UploadPhotosOptions): Promise<{
     return { ok: false, error: err instanceof Error ? err.message : String(err) };
   }
 }
+
+/** Text only. LinkedIn, Facebook, X, Threads and similar; Instagram needs a file. */
+export async function uploadPostText(opts: { platforms: string[]; title: string; user?: string }): Promise<{ ok: boolean; data?: unknown; error?: string }> {
+  const key = uploadPostApiKey();
+  if (!key) return { ok: false, error: "The publishing connector is not configured" };
+  const form = new FormData();
+  form.append("user", opts.user || uploadPostUser());
+  for (const p of opts.platforms) form.append("platform[]", p);
+  form.append("title", opts.title);
+  try {
+    const res = await fetch(`${UPLOAD_POST_BASE_URL}/upload_text`, { method: "POST", headers: { Authorization: `Apikey ${key}` }, body: form });
+    const json = await res.json().catch(() => null);
+    return res.ok ? { ok: true, data: json } : { ok: false, error: json?.message || `Post failed with HTTP ${res.status}`, data: json };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : String(err) };
+  }
+}

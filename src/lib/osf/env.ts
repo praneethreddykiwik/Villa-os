@@ -136,7 +136,7 @@ export const env = {
     return optional("WHATSAPP_APP_SECRET") || required("META_APP_SECRET");
   },
   get whatsappApiVersion() {
-    return optional("WHATSAPP_API_VERSION", "v21.0");
+    return optional("WHATSAPP_API_VERSION") || optional("META_GRAPH_VERSION", "v23.0");
   },
 
   /**

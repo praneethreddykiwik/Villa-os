@@ -1,3 +1,4 @@
+import { dayKey } from "@/lib/when";
 import { pageContext } from "@/lib/page-context";
 import { TopBar } from "@/components/shell";
 import { Stat } from "@/components/ui";
@@ -12,14 +13,14 @@ export default async function TasksPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const sp = await searchParams;
-  const { db, brand, brandId } = pageContext(sp);
+  const { db, brand, brandId } = await pageContext(sp);
   const tasks = db.crmTasks.filter((t) => t.brandId === brandId);
   const leadNames = Object.fromEntries(db.leads.filter((l) => l.brandId === brandId).map((l) => [l.id, l.name]));
   const hasCrm = db.leads.some((l) => l.brandId === brandId);
 
   const now = Date.now();
   const overdue = tasks.filter((t) => t.status === "open" && new Date(t.dueAt).getTime() < now);
-  const today = tasks.filter((t) => t.status === "open" && new Date(t.dueAt).toDateString() === new Date().toDateString());
+  const today = tasks.filter((t) => t.status === "open" && dayKey(t.dueAt) === dayKey(Date.now()));
 
   return (
     <>
@@ -29,7 +30,7 @@ export default async function TasksPage({
           <CrmEmpty brandName={brand.name} brandId={brandId} />
         ) : (
           <>
-            <div className="grid gap-3 md:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
               <Stat label="Open" value={String(tasks.filter((t) => t.status === "open").length)} sub="assigned across the team" />
               <Stat label="Overdue" value={String(overdue.length)} sub="past due date" />
               <Stat label="Due today" value={String(today.length)} sub="on the day plan" />

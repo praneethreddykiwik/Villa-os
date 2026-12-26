@@ -1,3 +1,4 @@
+import { plainError } from "@/lib/plain-error";
 import crypto from "node:crypto";
 import { operatorText } from "@/lib/whitelabel";
 import { NextResponse } from "next/server";
@@ -8,7 +9,7 @@ import { logActivity } from "@/lib/engine/publisher";
 import type { ChannelId } from "@/lib/types";
 import { guard } from "@/lib/auth/guard";
 import { actorLabel, getSession } from "@/lib/auth/session";
-import { STATE_COOKIE } from "./callback/route";
+import { STATE_COOKIE, VERIFIER_COOKIE } from "@/lib/platforms/connect-cookies";
 import { uid } from "@/lib/ids";
 import { isUploadPostConfigured } from "@/lib/uploadpost/client";
 import { UPLOAD_POST_PLATFORM, uploadPostExternalId, uploadPostLinkedAccount } from "@/lib/uploadpost/connections";
@@ -60,6 +61,7 @@ export async function POST(req: Request) {
         if (c) {
           c.status = "disconnected";
           c.accessToken = undefined;
+          c.refreshToken = undefined;
           c.lastError = undefined;
         }
       });
@@ -130,12 +132,26 @@ export async function POST(req: Request) {
 
       const redirect = `${new URL(req.url).origin}/api/connections/callback?channel=${body.channel}&brand=${brandId}`;
       const state = crypto.randomBytes(32).toString("base64url");
+      // X only hands the token to whoever holds the secret half of this pair, so
+      // the secret stays in this browser's cookie and never appears in the link.
+      const verifier = crypto.randomBytes(48).toString("base64url");
+      const challenge = crypto.createHash("sha256").update(verifier).digest("base64url");
+      const authorize = spec
+        .authorizeUrl(redirect)
+        .replace("code_challenge=challenge&code_challenge_method=plain", `code_challenge=${challenge}&code_challenge_method=S256`);
       const res = NextResponse.json({
         ok: true,
-        authorizeUrl: `${spec.authorizeUrl(redirect)}&state=${state}`,
+        authorizeUrl: `${authorize}&state=${state}`,
         scopes: spec.scopes,
       });
       res.cookies.set(STATE_COOKIE, state, {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: process.env.NODE_ENV === "production",
+        path: "/",
+        maxAge: 600,
+      });
+      res.cookies.set(VERIFIER_COOKIE, verifier, {
         httpOnly: true,
         sameSite: "lax",
         secure: process.env.NODE_ENV === "production",
@@ -187,7 +203,7 @@ export async function GET(req: Request) {
         followers: c.followers,
         connectedAt: c.connectedAt,
         lastSyncedAt: c.lastSyncedAt,
-        lastError: c.lastError,
+        lastError: c.lastError && plainError(c.lastError, channelMeta(c.channel).label, "account"),
       }));
 
     return NextResponse.json({ ok: true, connections });

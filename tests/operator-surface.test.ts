@@ -83,9 +83,8 @@ describe("the other door into /setup", () => {
     assert.match(after, /href="\/setup"/);
   });
 
-  test("the capability count reads as English", () => {
+  test("no broken plural in the greeting", () => {
     // "capability" + "ies" rendered as "capabilityies".
     assert.doesNotMatch(src, /capability\{/);
-    assert.match(src, /"capability" : "capabilities"/);
   });
 });

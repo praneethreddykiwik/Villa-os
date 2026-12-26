@@ -24,7 +24,7 @@ export default async function VoicePage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const sp = await searchParams;
-  const { db, brand, brandId } = pageContext(sp);
+  const { db, brand, brandId } = await pageContext(sp);
   const requested = Number(typeof sp.range === "string" ? sp.range : 30);
   const days = RANGES.has(requested) ? requested : 30;
 

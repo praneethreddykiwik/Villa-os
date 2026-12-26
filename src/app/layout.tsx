@@ -1,11 +1,15 @@
+import { PRODUCT_NAME } from "@/lib/product";
 import type { Metadata } from "next";
+import { Geist } from "next/font/google";
 import { cookies } from "next/headers";
 import { THEME_COOKIE } from "@/lib/theme";
 import "./globals.css";
 
+const appFont = Geist({ subsets: ["latin"], variable: "--font-app", display: "swap" });
+
 export const metadata: Metadata = {
-  title: "Glentree — Social & Ads Command Center",
-  description: "Publish everywhere, run Meta and Google ads, and get AI recommendations in one place.",
+  title: PRODUCT_NAME,
+  description: "Every villa buyer, from first message to registration.",
 };
 
 /**
@@ -25,7 +29,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const explicit = choice === "light" || choice === "dark" ? choice : undefined;
 
   return (
-    <html lang="en" {...(explicit ? { "data-theme": explicit } : {})} suppressHydrationWarning>
+    <html lang="en" className={appFont.variable} {...(explicit ? { "data-theme": explicit } : {})} suppressHydrationWarning>
       <body className="min-h-screen bg-ink-950">{children}</body>
     </html>
   );

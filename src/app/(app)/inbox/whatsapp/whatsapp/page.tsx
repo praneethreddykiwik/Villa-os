@@ -27,7 +27,7 @@ function CheckRow({ check }: { check: Check }) {
         <div className="flex items-center gap-2">
           <span className="text-sm font-medium">{check.label}</span>
           {check.blocking && check.state !== "ok" && (
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--color-danger)]">
+            <span className="text-[12px] font-semibold  text-[var(--color-danger)]">
               blocks go-live
             </span>
           )}

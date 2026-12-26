@@ -48,7 +48,7 @@ export async function YouTubeSection({
             href={`https://www.youtube.com/${conn.handle.startsWith("@") ? conn.handle : `channel/${snap?.channel.channelId ?? ""}`}`}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1 text-[11px] text-mist-400 hover:text-mist-100"
+            className="inline-flex items-center gap-1 text-[12px] text-mist-400 hover:text-mist-100"
           >
             <Youtube size={11} className="text-bad-400" /> Open channel <ExternalLink size={10} />
           </a>
@@ -65,15 +65,15 @@ export async function YouTubeSection({
 
       <div className="mt-5 grid gap-5 xl:grid-cols-3">
         <div className="xl:col-span-2">
-          <p className="mb-2 text-[10.5px] font-semibold uppercase tracking-wider text-mist-500">Top videos by views</p>
+          <p className="mb-2 text-[12px] font-semibold  text-mist-500">Top videos by views</p>
           {top.length === 0 ? (
-            <p className="py-6 text-center text-[12.5px] text-mist-400">
+            <p className="py-6 text-center text-[14px] text-mist-400">
               {snap ? "No uploads on this channel yet." : "Video list needs the live read — check the API key or quota."}
             </p>
           ) : (
-            <table className="w-full text-[11.5px]">
+            <table className="w-full text-[13px]">
               <thead>
-                <tr className="border-b border-ink-800 text-left text-[10px] uppercase tracking-wider text-mist-400">
+                <tr className="border-b border-ink-800 text-left text-[12px]  text-mist-400">
                   <th className="py-1.5 font-medium">Video</th>
                   <th className="py-1.5 text-right font-medium">Views</th>
                   <th className="py-1.5 text-right font-medium">Likes</th>
@@ -99,9 +99,9 @@ export async function YouTubeSection({
             </table>
           )}
 
-          <p className="mb-1 mt-5 text-[10.5px] font-semibold uppercase tracking-wider text-mist-500">Daily views</p>
+          <p className="mb-1 mt-5 text-[12px] font-semibold  text-mist-500">Daily views</p>
           {series.length < 2 ? (
-            <p className="text-[11.5px] text-mist-400">
+            <p className="text-[13px] text-mist-400">
               {series.length === 0 ? "No synced day in this range yet." : "One synced day so far — the line appears from the second."}
             </p>
           ) : (
@@ -110,9 +110,9 @@ export async function YouTubeSection({
         </div>
 
         <div>
-          <p className="mb-2 text-[10.5px] font-semibold uppercase tracking-wider text-mist-500">Engagement mix</p>
+          <p className="mb-2 text-[12px] font-semibold  text-mist-500">Engagement mix</p>
           {mix.total === 0 ? (
-            <p className="py-6 text-center text-[12.5px] text-mist-400">No likes or comments recorded yet.</p>
+            <p className="py-6 text-center text-[14px] text-mist-400">No likes or comments recorded yet.</p>
           ) : (
             <>
               <DonutChart
@@ -122,7 +122,7 @@ export async function YouTubeSection({
                   { name: "Comments", value: mix.comments, color: VIZ[3] },
                 ]}
               />
-              <div className="mt-2 space-y-1 text-[11.5px]">
+              <div className="mt-2 space-y-1 text-[13px]">
                 <div className="flex justify-between"><span className="text-mist-400">Likes</span><span className="tnum text-mist-100">{fmt.n(mix.likes)} · {fmt.pct(mix.likeShare, 0)}</span></div>
                 <div className="flex justify-between"><span className="text-mist-400">Comments</span><span className="tnum text-mist-100">{fmt.n(mix.comments)} · {fmt.pct(mix.commentShare, 0)}</span></div>
               </div>

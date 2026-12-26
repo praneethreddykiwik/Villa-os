@@ -215,7 +215,7 @@ export function generateIdeas(db: Database, brandId: string, now = new Date()): 
   if (stats.length >= 14) {
     const best = [...stats].sort((a, b) => b.engagements - a.engagements)[0];
     if (best && best.engagements > 0) {
-      const when = new Date(best.date).toLocaleDateString("en-IN", { weekday: "long" });
+      const when = new Date(best.date).toLocaleDateString("en-IN", { weekday: "long", timeZone: "Asia/Kolkata" });
       read.push(`Best engagement day on record: ${when} (${best.engagements} engagements on ${best.channel})`);
       out.push(
         idea(brandId, {
@@ -224,7 +224,7 @@ export function generateIdeas(db: Database, brandId: string, now = new Date()): 
           format: "reel",
           hook: "You already know which day your audience shows up.",
           outline: [
-            `Look at what went out around ${new Date(best.date).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}`,
+            `Look at what went out around ${new Date(best.date).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" })}`,
             "Isolate the one variable worth repeating — subject, length, or hour",
             "Rebuild it with this month's inventory",
             `Schedule for a ${when}`,

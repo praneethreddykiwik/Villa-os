@@ -1,3 +1,4 @@
+import { readBody } from "@/lib/api-body";
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { serverClient } from "@/lib/supabase/client";
@@ -18,7 +19,7 @@ export async function POST(req: Request) {
   const denied = await guard("marketing.publish");
   if (denied) return denied;
 
-  const { assetId, edit, formats } = (await req.json()) as {
+  const { assetId, edit, formats } = ((await readBody(req)) as unknown) as {
     assetId: string;
     edit: MediaEdit;
     formats: PostFormat[];

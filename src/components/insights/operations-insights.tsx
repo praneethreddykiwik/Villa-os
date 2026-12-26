@@ -21,6 +21,12 @@ import { listInsights, type AiInsight, type InsightSeverity } from "@/lib/osf/in
  * `sanitiseAiInsights` in lib/osf/insights.
  */
 
+/** The writer sometimes returns a field name ("staleLeads") where a label belongs. */
+const plain = (label: string) =>
+  /^[a-z]+([A-Z_][A-Za-z]*)+$/.test(label)
+    ? label.replace(/_/g, " ").replace(/([A-Z])/g, " $1").toLowerCase().replace(/\s+/g, " ").replace(/^./, (c) => c.toUpperCase())
+    : label;
+
 const TONE: Record<InsightSeverity, "bad" | "warn" | "brand" | "good"> = {
   critical: "bad",
   warning: "warn",
@@ -41,30 +47,30 @@ function Row({ insight }: { insight: AiInsight }) {
   return (
     <Card className={`border-l-2 ${RAIL[insight.severity]}`}>
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-[13.5px] font-medium text-mist-100">{insight.title}</span>
+        <span className="text-[14px] font-medium text-mist-100">{insight.title}</span>
         <Badge tone={TONE[insight.severity]}>{insight.severity}</Badge>
         {insight.generated_by_ai && <Badge tone="neutral">AI</Badge>}
         {insight.category && <Badge tone="neutral">{insight.category}</Badge>}
       </div>
 
-      <p className="mt-1.5 text-[12px] leading-relaxed text-mist-300">{insight.description}</p>
+      <p className="mt-1.5 text-[13px] leading-relaxed text-mist-300">{insight.description}</p>
 
       {insight.evidence?.length > 0 && (
         <div className="mt-2.5 flex flex-wrap gap-1.5">
           {insight.evidence.slice(0, 6).map((e, i) => (
             <span
               key={i}
-              className="rounded-md border border-ink-700 px-2 py-1 text-[11px] text-mist-300"
+              className="rounded-md border border-ink-700 px-2 py-1 text-[12px] text-mist-300"
               title={e.detail ?? undefined}
             >
-              {e.label} <span className="tnum font-medium text-mist-100">{String(e.value)}</span>
+              {plain(e.label)} <span className="tnum font-medium text-mist-100">{String(e.value)}</span>
             </span>
           ))}
         </div>
       )}
 
       {insight.recommendation && (
-        <p className="mt-2.5 text-[12px] text-mist-200">
+        <p className="mt-2.5 text-[13px] text-mist-200">
           <span className="text-mist-400">Do this: </span>
           {insight.recommendation}
         </p>
@@ -73,7 +79,7 @@ function Row({ insight }: { insight: AiInsight }) {
       {insight.action_href && insight.action_label && (
         <Link
           href={insight.action_href}
-          className="mt-2.5 inline-block text-[12px] font-medium text-brand-300 hover:text-brand-200"
+          className="mt-2.5 inline-block text-[13px] font-medium text-brand-300 hover:text-brand-200"
         >
           {insight.action_label} →
         </Link>
@@ -129,7 +135,7 @@ export async function OperationsInsights() {
         hint={
           `${live.length} item${live.length === 1 ? "" : "s"}` +
           (aiCount ? ` · ${aiCount} written by the AI analyst` : "") +
-          " · numbers measured in the database"
+          " · numbers from your own records"
         }
       />
       <div className="space-y-2.5">

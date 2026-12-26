@@ -43,39 +43,40 @@ function pct(now: number, before: number): string {
 
 function buildFacts(i: NarrativeInput): string {
   return [
-    `Impressions ${i.totals.impressions.toLocaleString()} (${pct(i.totals.impressions, i.previousTotals.impressions)})`,
-    `Reach ${i.totals.reach.toLocaleString()} (${pct(i.totals.reach, i.previousTotals.reach)})`,
-    `Engagements ${i.totals.engagements.toLocaleString()} (${pct(i.totals.engagements, i.previousTotals.engagements)})`,
+    `Impressions ${i.totals.impressions.toLocaleString("en-IN")} (${pct(i.totals.impressions, i.previousTotals.impressions)})`,
+    `Reach ${i.totals.reach.toLocaleString("en-IN")} (${pct(i.totals.reach, i.previousTotals.reach)})`,
+    `Engagements ${i.totals.engagements.toLocaleString("en-IN")} (${pct(i.totals.engagements, i.previousTotals.engagements)})`,
     `Engagement rate ${i.totals.engagementRate.toFixed(2)}%`,
-    `Net new followers ${i.totals.followerDelta.toLocaleString()}`,
+    `Net new followers ${i.totals.followerDelta.toLocaleString("en-IN")}`,
     `Posts published ${i.totals.posts}`,
-    `Ad spend $${i.ads.spend.toFixed(0)} (${pct(i.ads.spend, i.previousAds.spend)})`,
+    `Ad spend ₹${i.ads.spend.toFixed(0)} (${pct(i.ads.spend, i.previousAds.spend)})`,
     `ROAS ${i.ads.roas.toFixed(2)}x (was ${i.previousAds.roas.toFixed(2)}x)`,
-    `CPA $${i.ads.cpa.toFixed(2)}, CTR ${i.ads.ctr.toFixed(2)}%, CPM $${i.ads.cpm.toFixed(2)}`,
-    `Conversions ${i.ads.conversions.toFixed(0)} worth $${i.ads.conversionValue.toFixed(0)}`,
+    `CPA ₹${i.ads.cpa.toFixed(2)}, CTR ${i.ads.ctr.toFixed(2)}%, CPM ₹${i.ads.cpm.toFixed(2)}`,
+    `Conversions ${i.ads.conversions.toFixed(0)} worth ₹${i.ads.conversionValue.toFixed(0)}`,
     `Top recommendations: ${i.suggestions.slice(0, 3).map((s) => s.title).join(" | ") || "none"}`,
   ].join("\n");
 }
 
 /** Rule-based summary used when no API key is configured. */
 export function deterministicSummary(i: NarrativeInput): string {
-  const impressionsMove = ((i.totals.impressions - i.previousTotals.impressions) / (i.previousTotals.impressions || 1)) * 100;
-  const roasMove = i.ads.roas - i.previousAds.roas;
   const lead = i.suggestions[0];
+  const n = (v: number, one: string, many = `${one}s`) => `${v.toLocaleString("en-IN")} ${v === 1 ? one : many}`;
 
+  // Say only what happened. A sentence of zeroes reads as a fault.
   const parts: string[] = [];
-  parts.push(
-    `Over ${i.period}, ${i.brand.name} reached ${i.totals.reach.toLocaleString()} people with ` +
-      `${i.totals.impressions.toLocaleString()} impressions, ${impressionsMove >= 0 ? "up" : "down"} ` +
-      `${Math.abs(impressionsMove).toFixed(1)}% on the previous period, and added ` +
-      `${i.totals.followerDelta.toLocaleString()} followers across ${i.totals.posts} posts.`,
-  );
-  parts.push(
-    `Engagement rate held at ${i.totals.engagementRate.toFixed(2)}%. Paid spend of $${i.ads.spend.toFixed(0)} returned ` +
-      `$${i.ads.conversionValue.toFixed(0)} at ${i.ads.roas.toFixed(2)}x ROAS ` +
-      `(${roasMove >= 0 ? "up" : "down"} ${Math.abs(roasMove).toFixed(2)} on last period), with a $${i.ads.cpa.toFixed(2)} cost per conversion.`,
-  );
-  if (lead) parts.push(`The priority right now: ${leadClause(lead)}`);
+  const before = i.previousTotals.impressions;
+  const move = before ? ((i.totals.impressions - before) / before) * 100 : 0;
+  // From a tiny base a percentage is noise, so give the two figures instead.
+  const compared = !before ? "" : before < 100 ? `, against ${before.toLocaleString("en-IN")} the period before`
+    : `, ${move >= 0 ? "up" : "down"} ${Math.abs(move).toFixed(0)}% on the period before`;
+  parts.push(`Over ${i.period}, your posts were seen ${n(i.totals.impressions, "time")} by ${n(i.totals.reach, "person", "people")}${compared}.`);
+  if (i.totals.posts > 0 || i.totals.followerDelta !== 0) {
+    parts.push(`You published ${n(i.totals.posts, "post")} and gained ${n(i.totals.followerDelta, "follower")}.`);
+  }
+  if (i.ads.spend > 0) {
+    parts.push(`Ads cost ₹${Math.round(i.ads.spend).toLocaleString("en-IN")} and brought back ₹${Math.round(i.ads.conversionValue).toLocaleString("en-IN")}, or ${i.ads.roas.toFixed(2)} times the spend.`);
+  }
+  if (lead) parts.push(`Next: ${leadClause(lead)}`);
   return parts.join(" ");
 }
 
@@ -87,15 +88,15 @@ export function deterministicSummary(i: NarrativeInput): string {
 function leadClause(lead: Suggestion): string {
   const { value, unit, metric } = lead.projectedImpact;
   const title = lead.title.charAt(0).toLowerCase() + lead.title.slice(1);
-  if (unit.startsWith("$")) {
-    return `${title} — worth about $${Math.round(value).toLocaleString()}${unit === "$/30d" ? " over the next 30 days" : ""}.`;
+  if (unit.startsWith("₹")) {
+    return `${title} — worth about ₹${Math.round(value).toLocaleString("en-IN")}${unit === "₹/30d" ? " over the next 30 days" : ""}.`;
   }
   if (unit === "%" || unit.startsWith("%")) return `${title} — around ${Math.round(value)}% on ${metric.toLowerCase()}.`;
-  if (unit === "people") return `${title} — roughly ${Math.round(value).toLocaleString()} more people reached.`;
+  if (unit === "people") return `${title} — roughly ${Math.round(value).toLocaleString("en-IN")} more people reached.`;
   return `${title}.`;
 }
 
 /** One-line "why this matters" used on suggestion cards when space is tight. */
 export function shortWhy(s: Suggestion): string {
-  return `${s.projectedImpact.metric}: ${s.projectedImpact.value.toLocaleString()} ${s.projectedImpact.unit} · ${Math.round(s.confidence * 100)}% confidence`;
+  return `${s.projectedImpact.metric}: ${s.projectedImpact.value.toLocaleString("en-IN")} ${s.projectedImpact.unit} · ${Math.round(s.confidence * 100)}% confidence`;
 }

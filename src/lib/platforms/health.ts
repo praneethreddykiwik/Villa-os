@@ -1,3 +1,4 @@
+import { plainError } from "../plain-error";
 import { DRIVER } from "./types";
 import { channelMeta } from "./registry";
 import type { ChannelId, Connection } from "../types";
@@ -191,7 +192,7 @@ export async function checkChannel(c: Connection, now = Date.now()): Promise<Cha
     const value: ChannelHealth = {
       ...base,
       state: "unchecked",
-      detail: 'Running in mock mode, so no live check was made. Set PLATFORM_DRIVER=live.',
+      detail: 'Publishing is switched off on this copy, so this account was not checked.',
     };
     cache.set(c.id, { at: now, value });
     return value;
@@ -221,6 +222,10 @@ export async function checkChannel(c: Connection, now = Date.now()): Promise<Cha
       result = reportFromStored(c);
   }
 
+  if (result.state === "down" || result.state === "absent") {
+    if (result.state === "down") console.error(`[health] ${c.channel}: ${result.detail}`);
+    result.detail = plainError(result.detail, meta.label, "account");
+  }
   const value: ChannelHealth = { ...base, ...result };
   cache.set(c.id, { at: now, value });
   return value;
@@ -256,16 +261,16 @@ export function webhookHealth(): WebhookHealth[] {
   return [
     {
       name: "WhatsApp messages",
-      path: "/api/webhooks/whatsapp",
+      path: "/api/osf/whatsapp",
       carries: "Incoming buyer messages and delivery receipts",
       configured: reachable && Boolean(process.env.WHATSAPP_VERIFY_TOKEN?.trim()) && Boolean(process.env.META_APP_SECRET?.trim()),
       detail: !reachable
-        ? "No public address is set, so Meta has nowhere to deliver to."
+        ? "No public address is set yet, so messages cannot arrive. Your administrator can finish it."
         : !process.env.WHATSAPP_VERIFY_TOKEN?.trim()
           ? "The handshake token is not set, so verification will fail."
           : !process.env.META_APP_SECRET?.trim()
             ? "The signing secret is not set, so every delivery is rejected as unsigned."
-            : `Ready at ${base}/api/webhooks/whatsapp`,
+            : `Ready at ${base}/api/osf/whatsapp`,
     },
     {
       name: "Voice calls",
@@ -281,7 +286,7 @@ export function webhookHealth(): WebhookHealth[] {
     {
       name: "Automation",
       path: "/api/webhooks/n8n",
-      carries: "Events pushed in from your automation workflows",
+      carries: "Updates from your other tools",
       configured: reachable && Boolean(process.env.N8N_WEBHOOK_SECRET?.trim() || process.env.N8N_WEBHOOK_URL?.trim()),
       detail: !reachable
         ? "No public address is set."

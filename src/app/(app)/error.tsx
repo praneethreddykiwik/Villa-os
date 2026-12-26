@@ -23,7 +23,7 @@ export default function AppError({
       <div className="rounded-xl border border-ink-700 bg-ink-900 p-6">
         <h2 className="text-base font-semibold">Something went wrong</h2>
         <p className="mt-1 text-sm text-mist-300">
-          This section could not be loaded. It is usually a temporary problem with an upstream provider.
+          This section could not be loaded. This is usually temporary.
         </p>
         <button
           type="button"

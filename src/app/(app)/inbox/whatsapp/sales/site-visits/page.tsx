@@ -77,7 +77,7 @@ export default async function SiteVisitsPage({ searchParams }: { searchParams: S
     <>
       <PageHeader
         title="Site Visits"
-        sub="The visit desk: what still needs a slot, who is walking the site next, and what each completed visit actually produced."
+        sub="Requests to confirm, visits coming up, and what came of each one."
       />
 
       {error && (
@@ -86,7 +86,7 @@ export default async function SiteVisitsPage({ searchParams }: { searchParams: S
         </div>
       )}
 
-      <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
         <Stat label="Requested" value={stats.requested} sub="Awaiting a slot" />
         <Stat label="Scheduled" value={stats.scheduled} sub="Slot agreed or confirmed" />
         <Stat label="Completed" value={stats.completed} />
@@ -107,7 +107,7 @@ export default async function SiteVisitsPage({ searchParams }: { searchParams: S
         <div className="lg:col-span-2">
           <Card
             title="Queue"
-            hint="Requests without a time lead the queue — they are the ones a coordinator has to action."
+            hint="Requests with no time yet come first."
           >
             {upcoming.length === 0 ? (
               <Empty>
@@ -131,7 +131,7 @@ export default async function SiteVisitsPage({ searchParams }: { searchParams: S
       <Card
         className="mt-5"
         title="Closed visits"
-        hint={`Completed, missed and cancelled visits — ${rangeLabel(range).toLowerCase()}. Completing a visit is only half the record; the outcome is the other half.`}
+        hint={`Completed, missed and cancelled visits — ${rangeLabel(range).toLowerCase()}. Add what happened after each visit.`}
       >
         {closedInWindow.length === 0 ? (
           <Empty>
@@ -170,12 +170,12 @@ function DateChip({ visit }: { visit: SiteVisitRow }) {
           <span className="text-lg font-semibold leading-none tabular-nums text-[var(--color-ink)]">
             {parts.day}
           </span>
-          <span className="mt-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--color-faint)]">
+          <span className="mt-1 text-[12px] font-semibold  text-[var(--color-faint)]">
             {parts.month}
           </span>
         </>
       ) : (
-        <span className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--color-gold-300)]">
+        <span className="text-[12px] font-semibold  text-[var(--color-gold-300)]">
           No slot
         </span>
       )}
@@ -213,7 +213,7 @@ function RespondToRequest({ visit }: { visit: SiteVisitRow }) {
     >
       <input type="hidden" name="visitId" value={visit.id} />
 
-      <label className="block text-[11px] uppercase tracking-wide text-[var(--color-muted)]">
+      <label className="block text-[12px]  text-[var(--color-muted)]">
         Time
         <input
           type="datetime-local"
@@ -224,7 +224,7 @@ function RespondToRequest({ visit }: { visit: SiteVisitRow }) {
         />
       </label>
 
-      <label className="block text-[11px] uppercase tracking-wide text-[var(--color-muted)]">
+      <label className="block text-[12px]  text-[var(--color-muted)]">
         Note (only sent when you suggest a different time)
         <input
           type="text"
@@ -244,7 +244,7 @@ function RespondToRequest({ visit }: { visit: SiteVisitRow }) {
         </button>
       </div>
 
-      <p className="text-[11px] text-[var(--color-muted)]">
+      <p className="text-[12px] text-[var(--color-muted)]">
         Either way they get a WhatsApp message straight away. They are never told they were turned down.
       </p>
     </form>
@@ -422,7 +422,7 @@ function ScheduleForm({
   return (
     <Card
       title="Schedule a visit"
-      hint="Leaving the slot blank files this as a request rather than inventing a time nobody agreed."
+      hint="Leave the time blank if it is not agreed yet."
     >
       {leads.length === 0 ? (
         <Empty>

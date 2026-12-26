@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { Database } from "./types";
 import { EMPTY_OPS } from "./ops/types";
+import { rememberBaseline, scheduleFlush } from "./durable";
 
 /**
  * Storage is a single JSON document behind a narrow repository interface.
@@ -153,6 +154,7 @@ export function read(): Database {
   if (!cache || mtime !== cacheMtime) {
     cache = { ...EMPTY, ...(JSON.parse(fs.readFileSync(dbPath(), "utf8")) as Database) };
     cacheMtime = mtime;
+    rememberBaseline(cache);
 
     // Self-healing: if connections are missing (e.g. from an empty cold-start /tmp file on Vercel),
     // restore the default connections from buildBootstrap()
@@ -179,6 +181,19 @@ export function read(): Database {
 export function mutate<T>(fn: (db: Database) => T): T {
   const db = read();
   const result = fn(db);
+  persist(db);
+  scheduleFlush();
+  return result;
+}
+
+/** Take rows that came from permanent storage, without sending them back. */
+export function adopt(part: Partial<Database>): void {
+  const db = read();
+  Object.assign(db, part);
+  persist(db);
+}
+
+function persist(db: Database): void {
   const tmp = `${dbPath()}.${process.pid}.tmp`;
   // The temp file inherits the same restriction, or the atomic rename would
   // publish a 0644 copy of the tokens on every single write.
@@ -186,7 +201,6 @@ export function mutate<T>(fn: (db: Database) => T): T {
   fs.renameSync(tmp, dbPath());
   cacheMtime = fs.statSync(dbPath()).mtimeMs;
   cache = db;
-  return result;
 }
 
 /** Overwrite everything — used by the reseed endpoint. */
@@ -195,6 +209,7 @@ export function replaceAll(db: Database): void {
   fs.writeFileSync(dbPath(), JSON.stringify(db, null, 0), { mode: 0o600 });
   cache = db;
   cacheMtime = fs.statSync(dbPath()).mtimeMs;
+  scheduleFlush();
 }
 
 /**

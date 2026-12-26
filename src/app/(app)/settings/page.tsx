@@ -27,7 +27,7 @@ export default async function SettingsPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const sp = await searchParams;
-  const { db, brand, brandId } = pageContext(sp);
+  const { db, brand, brandId } = await pageContext(sp);
   const canEdit = hasPermission(await getSession(), "workflows.manage");
   const settings = await loadSettings(brandId);
 
@@ -48,25 +48,25 @@ export default async function SettingsPage({
             title="Business profile"
             hint="Both agents speak from this — the more specific it is, the better they sound"
           />
-          <dl className="space-y-3 text-[12.5px]">
+          <dl className="space-y-3 text-[14px]">
             <div>
-              <dt className="text-[11px] uppercase tracking-wider text-mist-400">Name</dt>
+              <dt className="text-[12px]  text-mist-400">Name</dt>
               <dd className="text-mist-100">{brand.name}</dd>
             </div>
             <div>
-              <dt className="text-[11px] uppercase tracking-wider text-mist-400">Industry</dt>
+              <dt className="text-[12px]  text-mist-400">Industry</dt>
               <dd className="text-mist-100">{brand.industry}</dd>
             </div>
             <div>
-              <dt className="text-[11px] uppercase tracking-wider text-mist-400">Tone of voice</dt>
+              <dt className="text-[12px]  text-mist-400">Tone of voice</dt>
               <dd className="leading-relaxed text-mist-300">{brand.voice}</dd>
             </div>
             <div>
-              <dt className="text-[11px] uppercase tracking-wider text-mist-400">Who you sell to</dt>
+              <dt className="text-[12px]  text-mist-400">Who you sell to</dt>
               <dd className="text-mist-300">{brand.audience}</dd>
             </div>
             <div>
-              <dt className="text-[11px] uppercase tracking-wider text-mist-400">What you offer</dt>
+              <dt className="text-[12px]  text-mist-400">What you offer</dt>
               <dd className="mt-1 flex flex-wrap gap-1.5">
                 {brand.offerings.map((o) => (
                   <Badge key={o} tone="neutral">
@@ -76,7 +76,7 @@ export default async function SettingsPage({
               </dd>
             </div>
             <div>
-              <dt className="text-[11px] uppercase tracking-wider text-mist-400">Timezone</dt>
+              <dt className="text-[12px]  text-mist-400">Timezone</dt>
               <dd className="text-mist-300">{brand.timezone}</dd>
             </div>
           </dl>
@@ -92,8 +92,8 @@ export default async function SettingsPage({
                 <div key={b.id} className="flex items-center gap-3 rounded-lg border border-ink-700 p-3">
                   <span className="h-7 w-7 rounded-lg" style={{ background: b.color }} />
                   <div className="min-w-0 flex-1">
-                    <div className="text-[12.5px] font-medium text-mist-100">{b.name}</div>
-                    <div className="text-[11px] text-mist-400">{b.industry}</div>
+                    <div className="text-[14px] font-medium text-mist-100">{b.name}</div>
+                    <div className="text-[12px] text-mist-400">{b.industry}</div>
                   </div>
                   {b.id === brandId && <Badge tone="brand">active</Badge>}
                 </div>

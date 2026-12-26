@@ -66,13 +66,13 @@ export function SuggestionCard({ s, compact = false }: { s: Suggestion; compact?
 
         <span className="min-w-0 flex-1">
           <span className="flex flex-wrap items-center gap-2">
-            <span className="text-[13.5px] font-medium leading-snug text-mist-100">{s.title}</span>
+            <span className="text-[14px] font-medium leading-snug text-mist-100">{s.title}</span>
             <Badge tone={tone as never}>{s.kind.replace(/_/g, " ")}</Badge>
             {state === "accepted" && <Badge tone="good"><Check size={10} /> applied</Badge>}
           </span>
-          <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-mist-400">
+          <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-mist-400">
             <span className="tnum font-semibold text-mist-200">
-              {s.projectedImpact.value.toLocaleString()} {s.projectedImpact.unit}
+              {s.projectedImpact.value.toLocaleString("en-IN")} {s.projectedImpact.unit}
             </span>
             <span>{s.projectedImpact.metric}</span>
             <span className="tnum">{Math.round(s.confidence * 100)}% confidence</span>
@@ -85,14 +85,14 @@ export function SuggestionCard({ s, compact = false }: { s: Suggestion; compact?
 
       {open && (
         <div className="border-t border-ink-800 px-4 py-3.5">
-          <p className="text-[12.5px] leading-relaxed text-mist-300">{s.rationale}</p>
+          <p className="text-[14px] leading-relaxed text-mist-300">{s.rationale}</p>
           {(s.action || state === "new") && (
             <div className="mt-3 flex flex-wrap items-center gap-2">
               {s.action && (
                 <button
                   disabled={busy || state !== "new"}
                   onClick={() => act("accepted")}
-                  className="rounded-lg bg-brand-500 px-3 py-1.5 text-[12px] font-medium text-[var(--a-on)] transition-colors hover:bg-brand-600 disabled:opacity-40"
+                  className="rounded-lg bg-brand-500 px-3 py-1.5 text-[13px] font-medium text-[var(--a-on)] transition-colors hover:bg-brand-600 disabled:opacity-40"
                 >
                   {busy ? "Applying…" : s.action.label}
                 </button>
@@ -100,12 +100,12 @@ export function SuggestionCard({ s, compact = false }: { s: Suggestion; compact?
               <button
                 disabled={busy || state !== "new"}
                 onClick={() => act("dismissed")}
-                className="flex items-center gap-1 rounded-lg border border-ink-700 px-2.5 py-1.5 text-[12px] text-mist-300 transition-colors hover:border-ink-600 hover:text-mist-100 disabled:opacity-40"
+                className="flex items-center gap-1 rounded-lg border border-ink-700 px-2.5 py-1.5 text-[13px] text-mist-300 transition-colors hover:border-ink-600 hover:text-mist-100 disabled:opacity-40"
               >
                 <X size={12} /> Dismiss
               </button>
               {result && (
-                <span className={clsx("text-[11px]", result.ok ? "text-good-400" : "text-bad-400")}>{result.message}</span>
+                <span className={clsx("text-[12px]", result.ok ? "text-good-400" : "text-bad-400")}>{result.message}</span>
               )}
             </div>
           )}

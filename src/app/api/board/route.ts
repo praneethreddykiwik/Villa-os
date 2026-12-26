@@ -1,3 +1,4 @@
+import { readBody } from "@/lib/api-body";
 import { NextResponse } from "next/server";
 import { mutate, read, resolveBrandId } from "@/lib/db";
 import { makeBoard, templateColumns } from "@/lib/board/templates";
@@ -46,7 +47,7 @@ export async function PATCH(req: Request) {
   // guard() has already resolved the session; the lookup is memoised per request.
   const actor = actorLabel(await getSession());
 
-  const body = (await req.json()) as {
+  const body = ((await readBody(req)) as unknown) as {
     boardId: string;
     name?: string;
     columns?: BoardColumn[];

@@ -32,7 +32,7 @@ export default async function InsightsPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const sp = await searchParams;
-  const { db, brand, brandId, range } = pageContext(sp);
+  const { db, brand, brandId, range } = await pageContext(sp);
   const suggestions = generateSuggestions(db, brandId, range);
 
   const critical = suggestions.filter((s) => s.severity === "critical");
@@ -50,40 +50,40 @@ export default async function InsightsPage({
       <TopBar brands={db.brands} brandId={brandId} title="AI Insights" subtitle={`${suggestions.length} recommendations for ${brand.name}`} />
 
       <div className="space-y-6 p-4 sm:p-6 lg:p-7">
-        <div className="grid gap-3 md:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           <Card>
-            <div className="text-[11px] uppercase tracking-wider text-mist-400">Needs attention</div>
+            <div className="text-[12px]  text-mist-400">Needs attention</div>
             <div className="tnum mt-1 text-2xl font-semibold text-bad-400">{critical.length}</div>
-            <p className="mt-1 text-[11px] text-mist-400">Losing money or reach right now</p>
+            <p className="mt-1 text-[12px] text-mist-400">Losing money or reach right now</p>
           </Card>
           <Card>
-            <div className="text-[11px] uppercase tracking-wider text-mist-400">Opportunities</div>
+            <div className="text-[12px]  text-mist-400">Opportunities</div>
             <div className="tnum mt-1 text-2xl font-semibold text-brand-400">{opportunities.length}</div>
-            <p className="mt-1 text-[11px] text-mist-400">Upside available at current spend</p>
+            <p className="mt-1 text-[12px] text-mist-400">Upside available at current spend</p>
           </Card>
           <Card>
-            <div className="text-[11px] uppercase tracking-wider text-mist-400">Revenue at stake</div>
+            <div className="text-[12px]  text-mist-400">Revenue at stake</div>
             <div className="tnum mt-1 text-2xl font-semibold text-good-400">
-              {fmt.money((byUnit.get("$/30d") ?? 0) + (byUnit.get("$") ?? 0))}
+              {fmt.money((byUnit.get("₹/30d") ?? 0) + (byUnit.get("₹") ?? 0))}
             </div>
-            <p className="mt-1 text-[11px] text-mist-400">Sum of monetary projections</p>
+            <p className="mt-1 text-[12px] text-mist-400">Sum of monetary projections</p>
           </Card>
           <Card>
-            <div className="text-[11px] uppercase tracking-wider text-mist-400">Reach at stake</div>
+            <div className="text-[12px]  text-mist-400">Reach at stake</div>
             <div className="tnum mt-1 text-2xl font-semibold text-mist-100">{fmt.n(byUnit.get("people") ?? 0)}</div>
-            <p className="mt-1 text-[11px] text-mist-400">Extra people reachable this month</p>
+            <p className="mt-1 text-[12px] text-mist-400">Extra people reachable this month</p>
           </Card>
         </div>
 
         <Card className="border-ink-700/60">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[11px] font-medium text-mist-400">Analysers that fired:</span>
+            <span className="text-[12px] font-medium text-mist-400">Analysers that fired:</span>
             {kinds.map((k) => (
               <Badge key={k} tone="neutral">{KIND_LABEL[k] ?? k}</Badge>
             ))}
-            <span className="ml-auto text-[11px] text-mist-400">
+            <span className="ml-auto text-[12px] text-mist-400">
               {hasLLM()
-                ? "Narratives written by the AI writer · numbers computed locally"
+                ? "Written by AI · numbers from your own records"
                 : "Running on the deterministic engine — connect the AI writer for written narratives"}
             </span>
           </div>

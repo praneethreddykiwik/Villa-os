@@ -69,22 +69,22 @@ export function DefaultChecklistEditor({ items: initial }: { items: DefaultItem[
         title="Default document set"
         hint={`Applied to every new case · ${items.length} items, ${requiredCount} required · the assistant lists the required ones on WhatsApp`}
         action={
-          <button onClick={() => setOpen((o) => !o)} className="flex items-center gap-1 rounded-lg border border-ink-700 px-2.5 py-1.5 text-[12px] text-mist-200 hover:border-ink-600">
+          <button onClick={() => setOpen((o) => !o)} className="flex items-center gap-1 rounded-lg border border-ink-700 px-2.5 py-1.5 text-[13px] text-mist-200 hover:border-ink-600">
             {open ? <ChevronUp size={12} /> : <ChevronDown size={12} />} {open ? "Hide" : "Edit"}
           </button>
         }
       />
       {!open && (
-        <p className="text-[12px] text-mist-300">
+        <p className="text-[13px] text-mist-300">
           {items.map((i) => `${i.customerLabel}${i.required ? "" : " (optional)"}`).join(" · ") || "No default items — new cases will start empty."}
         </p>
       )}
       {open && (
         <div className="space-y-2">
-          {error && <p className="rounded-lg bg-bad-500/10 px-3 py-2 text-[12px] text-bad-400">{error}</p>}
-          {note && <p className="rounded-lg bg-good-500/10 px-3 py-2 text-[12px] text-good-400">{note}</p>}
+          {error && <p className="rounded-lg bg-bad-500/10 px-3 py-2 text-[13px] text-bad-400">{error}</p>}
+          {note && <p className="rounded-lg bg-good-500/10 px-3 py-2 text-[13px] text-good-400">{note}</p>}
           {requiredCount > 8 && (
-            <p className="rounded-lg bg-warn-500/10 px-3 py-2 text-[12px] text-warn-400">
+            <p className="rounded-lg bg-warn-500/10 px-3 py-2 text-[13px] text-warn-400">
               More than 8 required items: the WhatsApp list shows the first 8 and asks for the rest once those are in.
             </p>
           )}
@@ -94,16 +94,16 @@ export function DefaultChecklistEditor({ items: initial }: { items: DefaultItem[
                 value={i.customerLabel}
                 onChange={(e) => patch(idx, { customerLabel: e.target.value })}
                 placeholder="Name the customer sees"
-                className="rounded-lg border border-ink-700 bg-ink-850 px-2.5 py-1.5 text-[12px] text-mist-100 outline-none focus:border-brand-500"
+                className="rounded-lg border border-ink-700 bg-ink-850 px-2.5 py-1.5 text-[13px] text-mist-100 outline-none focus:border-brand-500"
               />
               <input
                 value={i.description}
                 onChange={(e) => patch(idx, { description: e.target.value })}
                 placeholder="One-line description sent with it"
-                className="rounded-lg border border-ink-700 bg-ink-850 px-2.5 py-1.5 text-[12px] text-mist-100 outline-none focus:border-brand-500"
+                className="rounded-lg border border-ink-700 bg-ink-850 px-2.5 py-1.5 text-[13px] text-mist-100 outline-none focus:border-brand-500"
               />
               <div className="flex items-center gap-2">
-                <label className="flex items-center gap-1.5 text-[11.5px] text-mist-200">
+                <label className="flex items-center gap-1.5 text-[13px] text-mist-200">
                   <input type="checkbox" checked={i.required} onChange={(e) => patch(idx, { required: e.target.checked })} className="accent-[var(--color-brand-500)]" />
                   Required
                 </label>
@@ -116,15 +116,15 @@ export function DefaultChecklistEditor({ items: initial }: { items: DefaultItem[
           <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={() => setItems((all) => [...all, { documentType: "", customerLabel: "", description: "", required: true, acceptedFormats: ["jpg", "png", "pdf"] }])}
-              className="flex items-center gap-1 rounded-lg border border-ink-700 px-2.5 py-1.5 text-[12px] text-mist-200 hover:border-ink-600"
+              className="flex items-center gap-1 rounded-lg border border-ink-700 px-2.5 py-1.5 text-[13px] text-mist-200 hover:border-ink-600"
             >
               <Plus size={12} /> Add document
             </button>
-            <span className="text-[11px] text-mist-500">Accepted formats: JPG, PNG, PDF.</span>
+            <span className="text-[12px] text-mist-500">Accepted formats: JPG, PNG, PDF.</span>
             <button
               disabled={busy || items.some((i) => !i.customerLabel.trim())}
               onClick={save}
-              className="ml-auto flex items-center gap-1.5 rounded-lg bg-brand-500 px-3 py-1.5 text-[12px] font-medium text-[var(--a-on)] hover:bg-brand-600 disabled:opacity-50"
+              className="ml-auto flex items-center gap-1.5 rounded-lg bg-brand-500 px-3 py-1.5 text-[13px] font-medium text-[var(--a-on)] hover:bg-brand-600 disabled:opacity-50"
             >
               {busy ? <Loader2 size={12} className="animate-spin" /> : <Save size={12} />} Save default set
             </button>

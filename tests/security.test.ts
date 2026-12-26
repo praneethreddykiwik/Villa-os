@@ -992,15 +992,14 @@ describe("every API route states a permission, or authenticates by its own mecha
 
 describe("the WhatsApp assistant's instructions are configuration, not front-desk data", () => {
   /**
-   * /api/whatsapp/train writes `systemPrompt` — the instruction block the agent
-   * runs on when it answers real buyers. It had no permission check at all, so
-   * any signed-in account could rewrite what the company says to its customers.
+   * The knowledge base is what the agent quotes to real buyers, so an account
+   * that only reads customers must not be able to rewrite it.
    */
-  test("both methods require workflows.manage", () => {
-    const src = stripComments(read("src/app/api/whatsapp/train/route.ts"));
-    for (const method of ["POST", "GET"]) {
-      const body = src.split(`export async function ${method}`)[1]?.slice(0, 260) ?? "";
-      assert.match(body, /guard\("workflows\.manage"\)/, `${method} must be gated on workflows.manage`);
+  test("every method on the knowledge base is gated", () => {
+    const src = stripComments(read("src/app/api/ops/knowledge/route.ts"));
+    for (const [, method] of src.matchAll(/export async function (GET|POST|PATCH|DELETE)/g)) {
+      const body = src.split(`export async function ${method}`)[1]?.slice(0, 320) ?? "";
+      assert.match(body, /guard\(|requirePermission\(|requireOps\(/, `${method} must be gated`);
     }
   });
 
@@ -1166,11 +1165,20 @@ describe("the workflow URL is a capability, not a setting", () => {
 
   test("POST still requires publish rights", () => {
     const post = route.slice(route.indexOf("export async function POST"));
-    assert.match(post, /requirePermission\("marketing\.publish"\)/);
+    assert.match(post, /(?:requirePermission|guard)\("marketing\.publish"\)/);
   });
 });
 
 describe("brand access is scoped, and refuses when it cannot be", () => {
+  test("no route compares a workspace id with an organisation id", () => {
+    // They come from two different stores and never match, so the check refused
+    // every person: finishing a task or saving a lead had never worked.
+    for (const f of ["src/app/api/crm/tasks/route.ts", "src/app/api/crm/leads/route.ts"]) {
+      assert.doesNotMatch(stripComments(read(f)), /workspaceId ===/, f);
+      assert.match(read(f), /assertBrandAccess\(/, f);
+    }
+  });
+
   /**
    * The old body looked up the brand and then only asserted `session.orgId`
    * was truthy — it never related the two, so any signed-in user passed for

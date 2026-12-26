@@ -30,7 +30,7 @@ export default async function WhatsAppSettingsPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const sp = await searchParams;
-  const { db, brand, brandId } = pageContext(sp);
+  const { db, brand, brandId } = await pageContext(sp);
 
   return (
     <>
@@ -48,7 +48,7 @@ export default async function WhatsAppSettingsPage({
 
         <Card>
           <SectionTitle title="Prices and plans" hint="Where the rest of the assistant's answers come from" />
-          <p className="text-[12px] text-mist-400">
+          <p className="text-[13px] text-mist-400">
             Prices, plot sizes, amenities and possession dates are read from the property records, so they are
             edited once under Properties and both the chat and the voice agent follow.
           </p>
@@ -88,8 +88,8 @@ async function StatusSection() {
             className="flex items-start justify-between gap-4 border-b border-ink-700 py-3 last:border-0"
           >
             <div className="min-w-0">
-              <div className="text-[12.5px] font-medium text-mist-100">{row.label}</div>
-              <p className="mt-1 text-[11.5px] leading-relaxed text-mist-400">{row.detail}</p>
+              <div className="text-[14px] font-medium text-mist-100">{row.label}</div>
+              <p className="mt-1 text-[13px] leading-relaxed text-mist-400">{row.detail}</p>
             </div>
             <Badge tone={row.ready ? "good" : "warn"}>{row.ready ? "Ready" : "Not yet"}</Badge>
           </li>

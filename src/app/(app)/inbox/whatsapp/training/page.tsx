@@ -1,28 +1,9 @@
-import { pageContext } from "@/lib/page-context";
-import { TopBar } from "@/components/shell";
-import { WhatsAppTrainingPanel } from "@/components/voice/whatsapp-training-panel";
+import { redirect } from "next/navigation";
 
-export const dynamic = "force-dynamic";
-
-export default async function WhatsAppTrainingPage({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
-  const sp = await searchParams;
-  const { db, brand, brandId } = pageContext(sp);
-
-  return (
-    <>
-      <TopBar
-        brands={db.brands}
-        brandId={brandId}
-        title="WhatsApp AI"
-        subtitle={`Train the assistant · ${brand.name}`}
-      />
-      <div className="p-4 sm:p-6 lg:p-7">
-        <WhatsAppTrainingPanel brandId={brandId} />
-      </div>
-    </>
-  );
+/**
+ * This page used to save text that no assistant ever read. The working editor
+ * is the knowledge base under Settings, so old links and bookmarks go there.
+ */
+export default function TrainingPage() {
+  redirect("/settings/whatsapp");
 }

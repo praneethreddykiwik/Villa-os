@@ -1,5 +1,7 @@
+import { readBody } from "@/lib/api-body";
 import { NextResponse } from "next/server";
 import { read, mutate } from "@/lib/db";
+import { guard } from "@/lib/auth/guard";
 import { AuthError, requirePermission } from "@/lib/auth/session";
 import { checkWebhookUrl } from "@/lib/events/bus";
 
@@ -34,10 +36,13 @@ export async function GET() {
 
 /** POST /api/automation/workflow-url — updates the active workflow URL */
 export async function POST(req: Request) {
+  const denied = await guard("marketing.publish");
+  if (denied) return denied;
   try {
-    await requirePermission("marketing.publish");
-    const body = (await req.json()) as { url?: string };
-    const url = body.url?.trim() ?? "";
+    const body = ((await readBody(req)) as unknown) as { url?: string };
+    // An empty address clears the setting, so it has to be sent on purpose.
+    if (typeof body.url !== "string") return NextResponse.json({ ok: false, error: "Send the address to save." }, { status: 400 });
+    const url = body.url.trim();
 
     if (url) {
       const problem = checkWebhookUrl(url);
