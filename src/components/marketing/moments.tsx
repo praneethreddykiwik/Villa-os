@@ -15,7 +15,7 @@ function Chat() {
       <p className={css.in} style={n(0)}>Hi, is a 4 BHK still available? Can we see it this weekend?</p>
       <p className={css.typing} aria-hidden><i /><i /><i /></p>
       <div className={css.out} style={n(4)}>
-        <p>Yes. Here are the price list, the brochure and the location. Would Saturday at 11 suit you?</p>
+        <p>Yes. Here are the price list, the brochure and the location. Would Saturday at 11 suit you? We’ll call you in the morning to confirm.</p>
         <span className={css.file}><FileText size={16} aria-hidden /> Brochure</span>
         <span className={css.file}><MapPin size={16} aria-hidden /> Location</span>
       </div>
@@ -32,7 +32,7 @@ const WAVE = [22, 38, 60, 84, 52, 30, 68, 96, 74, 44, 26, 58, 88, 64, 36, 50, 78
 function Call() {
   return (
     <>
-      <p className={css.callHead}><span><Phone size={17} aria-hidden /></span> Meera, first call</p>
+      <p className={css.callHead}><span><Phone size={17} aria-hidden /></span> Calling Meera</p>
       <div className={css.wave} aria-hidden>{WAVE.map((h, i) => <i key={i} style={{ ...n(i), height: `${h}%` }} />)}</div>
       <p className={css.said} style={n(3)}>“Saturday works. My parents will come too.”</p>
       <p className={css.noted} style={n(5)}><Check size={16} aria-hidden /> Visit booked, three people coming</p>
@@ -51,7 +51,7 @@ function Visit() {
 }
 
 function FollowUps() {
-  const items = [["Sunday", "Send the floor plan her father asked for"], ["Wednesday", "Call with the bank’s loan answer"], ["Next Saturday", "Second visit, with her sister"]];
+  const items = [["Sunday", "Send the floor plan her father asked for"], ["Wednesday", "Call with the bank’s loan answer"], ["Next Saturday", "Second visit, with her sister. She says yes"]];
   return <ol className={css.tasks}>{items.map(([d, t], i) => <li key={d} style={n(i * 2)}><i><Check size={14} strokeWidth={3} aria-hidden /></i><span><b>{d}</b>{t}</span></li>)}</ol>;
 }
 
@@ -60,7 +60,7 @@ function Ledger() {
     <>
       <p className={css.total}><span>Villa total</span><b>₹3.40 Cr</b></p>
       <div className={css.meter} aria-hidden><i /></div>
-      <dl className={css.split}><div><dt>Received</dt><dd>₹2.04 Cr</dd></div><div><dt>Left to pay</dt><dd>₹1.36 Cr</dd></div></dl>
+      <dl className={css.split}><div><dt>Received</dt><dd>₹3.40 Cr</dd></div><div><dt>Left to pay</dt><dd>Nothing</dd></div></dl>
     </>
   );
 }

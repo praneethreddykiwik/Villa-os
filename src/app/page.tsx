@@ -35,54 +35,54 @@ const JOURNEY = [
     time: "11:47 pm",
     kind: "chat",
     title: "She gets an answer, not a blue tick",
-    body: "She asks about a 4 BHK. The price from your own list, the brochure and the location go back in the same chat.",
+    body: "Meera asks about a 4 BHK. The price list, the brochure and the location go back in the same chat, with a time to visit and a promise to call in the morning.",
     screen: "WhatsApp",
-    usual: "Someone sees it at ten the next morning. By then she has messaged two other builders.",
+    usual: "Someone sees her message at ten the next morning. By then she has written to two other builders.",
   },
   {
     day: "Thursday",
     time: "11:48 pm",
     kind: "lead",
     title: "Your team already knows who she is",
-    body: "Her name, number and what she is looking for are saved from the conversation and given to a salesperson.",
+    body: "Her name, her number and what she wants are saved from the chat and given to Arjun in sales. He sees them when he starts work.",
     screen: "Leads",
-    usual: "Her number stays on one person’s phone until they remember to pass it on.",
+    usual: "Her number sits on one person’s phone until they remember to pass it on.",
   },
   {
     day: "Friday",
     time: "10:05 am",
     kind: "call",
     title: "She gets the call she was promised",
-    body: "The call list is worked in order, inside the hours you set. If she misses it, she is tried again later.",
+    body: "Calls start at the hour you set, and she is on the list. She says Saturday suits her. If she had missed the call, she would be tried again later.",
     screen: "Voice calls",
-    usual: "The list is long, so the first few names get called and the rest wait.",
+    usual: "The list is long, so the first few names get called. Hers is not one of them.",
   },
   {
     day: "Saturday",
     time: "11:00 am",
     kind: "visit",
-    title: "Someone is at the gate to meet her",
-    body: "The visit is on the calendar with a name against it, so she never has to explain herself twice.",
+    title: "Arjun is at the gate to meet her",
+    body: "The visit is on his calendar, and he has read her chat. He knows she wants a 4 BHK and that her parents are coming, so she doesn’t have to explain it again.",
     screen: "Site visits",
     usual: "She drives out to the site and nobody there was told she was coming.",
   },
   {
-    day: "After that",
-    time: "The next weeks",
+    day: "The weeks after",
+    time: "Until she’s sure",
     kind: "follow",
     title: "You don’t go quiet while she decides",
-    body: "Families take time over a home. Each follow-up has a date and an owner until she says yes or no.",
+    body: "Her father wants the floor plan. The bank needs an answer. Her sister hasn’t seen it yet. Each one gets a date and a person to do it, and then she says yes.",
     screen: "Follow-ups",
-    usual: "Two polite messages, then silence. Nobody can say why she stopped replying.",
+    usual: "She gets two polite messages, then nothing. She buys somewhere else and nobody can say why.",
   },
   {
-    day: "At the end",
+    day: "In the end",
     time: "Registration",
     kind: "ledger",
-    title: "You both know what has been paid",
-    body: "Her villa, the total, what has come in and what is left are in one record the whole way to registration.",
+    title: "The villa is hers, and the numbers agree",
+    body: "From her booking onwards, her villa, the total and every payment have been in one record. On registration day there is nothing left to argue about.",
     screen: "Customers",
-    usual: "Three spreadsheets, three balances and an awkward phone call.",
+    usual: "Three spreadsheets, three different balances and an awkward phone call.",
   },
 ] satisfies Array<{ day: string; time: string; kind: ScreenKey; title: string; body: string; screen: string; usual: string }>;
 
@@ -121,19 +121,19 @@ export default async function Home() {
 
       <Stage>
         <section className={css.hero} data-beat={0}>
-          <h1>She messaged at 11:47&nbsp;pm. Is she still yours in the morning?</h1>
+          <h1>Meera messaged at 11:47&nbsp;pm. Is she still yours in the morning?</h1>
           <p>
-            Villa buyers write when they’re finally home from work. {PRODUCT_NAME} answers them then, and
-            stays with them through the visit, the booking and the registration.
+            She has just got home from work and wants to see a villa this weekend. Your office opens at ten.{" "}
+            {PRODUCT_NAME} answers her now, and stays with her until the villa is hers.
           </p>
           <a href={WALKTHROUGH} className={css.cta}>Book a walkthrough</a>
           <figure className={css.unread}>
-            <figcaption>11:47 pm, not answered yet</figcaption>
+            <figcaption>Meera, 11:47 pm, not answered yet</figcaption>
             <p>Hi, is a 4 BHK still available? Can we see it this weekend?</p>
           </figure>
         </section>
 
-        <h2 className={css.sr}>Follow one buyer, from her first message to her keys</h2>
+        <h2 className={css.sr}>Follow Meera from her first message to the day the villa is hers</h2>
         {JOURNEY.map((s, i) => (
           <article key={s.kind} className={css.beat} data-beat={i + 1}>
             <div className={css.words}>
@@ -148,7 +148,7 @@ export default async function Home() {
 
         <section className={css.aerial} data-beat={JOURNEY.length + 1}>
           <div>
-            <h2>That was one villa. Here are the other {SERENITY_PLOTS.length - 1}.</h2>
+            <h2>That was Meera’s villa. Here are the other {SERENITY_PLOTS.length - 1}.</h2>
             <p>
               Each one stands where it does on the plan of Glentree Serenity, and each one starts with
               somebody’s message.
@@ -211,8 +211,8 @@ export default async function Home() {
 
       <section className={css.close} data-light>
         <div className={css.wrap}>
-          <h2>Good morning. She’s still yours.</h2>
-          <p>Bring this week’s enquiries. We’ll go through your own list together, one buyer at a time, and see what would have happened to each of them.</p>
+          <h2>Tonight, someone like Meera will message you.</h2>
+          <p>She can still be yours in the morning. Bring this week’s enquiries, and we’ll go through them together, one buyer at a time, to see where each of them would be now.</p>
           <a href={WALKTHROUGH} className={css.cta}>Book a walkthrough</a>
         </div>
         <footer className={css.wrap}>
