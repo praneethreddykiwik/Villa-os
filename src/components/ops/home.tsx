@@ -13,7 +13,6 @@ import {
   Users,
   Wallet,
 } from "lucide-react";
-import { browserClient } from "@/lib/supabase/client";
 import { Badge, Card } from "../ui";
 
 /**
@@ -62,7 +61,7 @@ const DESTINATIONS: Array<{
     label: "Loan Cases",
     description: "Documents, eligibility and bank submissions",
     icon: Wallet,
-    needs: "loans.read",
+    needs: "loans.write",
   },
   {
     href: "/ops/messages",
@@ -84,14 +83,7 @@ export function OpsHome({
   const allowed = new Set(session.permissions);
 
   async function signOut() {
-    try {
-      await browserClient().auth.signOut();
-    } catch {
-      /* fall through to server call */
-    }
-    // If this rejects the navigation below must still run: the local Supabase
-    // session is already gone, so staying put would leave the operator looking
-    // at a signed-in page that no longer works, with Sign out apparently dead.
+    // If this rejects the navigation below must still run, or Sign out looks dead.
     try {
       await fetch("/api/ops/session", { method: "DELETE" });
     } catch {

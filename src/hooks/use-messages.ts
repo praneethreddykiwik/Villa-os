@@ -49,10 +49,20 @@ export interface UseMessages {
   resolveMedia: (path: string) => Promise<string | null>;
 }
 
+/** The caller's id and a fresh access token, re-asked for a minute before it lapses. */
+let pass: { userId: string; accessToken: string; expiresAt: number } | null = null;
+async function getPass() {
+  if (!pass || pass.expiresAt * 1000 < Date.now() + 60_000) {
+    const res = await fetch("/api/ops/realtime-token", { cache: "no-store" });
+    pass = res.ok ? await res.json() : null;
+  }
+  return pass;
+}
+
 export function useMessages(visible = true): UseMessages {
   const [sb] = useState<SupabaseClient | null>(() => {
     try {
-      return browserClient();
+      return browserClient(async () => (await getPass())?.accessToken ?? null);
     } catch {
       return null;
     }
@@ -89,8 +99,8 @@ export function useMessages(visible = true): UseMessages {
 
     (async () => {
       try {
-        const { data: auth } = await sb.auth.getUser();
-        if (!auth.user) {
+        const auth = await getPass();
+        if (!auth) {
           setError("Not signed in.");
           setLoading(false);
           return;
@@ -98,7 +108,7 @@ export function useMessages(visible = true): UseMessages {
         const { data: profile, error: pErr } = await sb
           .from("profiles")
           .select("id, org_id, full_name, email")
-          .eq("id", auth.user.id)
+          .eq("id", auth.userId)
           .single();
         if (pErr) throw pErr;
         if (cancelled) return;
@@ -107,12 +117,12 @@ export function useMessages(visible = true): UseMessages {
         const all = await fetchProfiles(sb);
         const byId = new Map(all.map((p) => [p.id, p]));
         setProfiles(all);
-        setMe(byId.get(auth.user.id) ?? null);
+        setMe(byId.get(auth.userId) ?? null);
 
         const { messages: page, hasMore: more } = await fetchMessages(sb, byId, { limit: PAGE_SIZE });
-        const readIds = await fetchReadIds(sb, auth.user.id, page.map((m) => m.id));
+        const readIds = await fetchReadIds(sb, auth.userId, page.map((m) => m.id));
         if (cancelled) return;
-        setMessages(page.map((m) => ({ ...m, isReadByMe: m.senderId === auth.user.id || readIds.has(m.id) })));
+        setMessages(page.map((m) => ({ ...m, isReadByMe: m.senderId === auth.userId || readIds.has(m.id) })));
         setHasMore(more);
       } catch (e) {
         if (!cancelled) setError((e as Error).message);

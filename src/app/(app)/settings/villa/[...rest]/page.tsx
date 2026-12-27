@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { refusal } from "@/lib/auth/page-gate";
 
 /**
  * The villa profile's tabs moved up a level when it became Settings.
@@ -12,6 +13,9 @@ export default async function VillaProfileSubpathRedirect({
 }: {
   params: Promise<{ rest: string[] }>;
 }) {
+  const refused = await refusal();
+  if (refused) return refused;
+
   const { rest } = await params;
   // Each segment is re-encoded: it arrives decoded, and a stray slash or
   // percent in it would otherwise change which path this resolves to.

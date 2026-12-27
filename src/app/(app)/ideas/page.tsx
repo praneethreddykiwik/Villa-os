@@ -4,6 +4,7 @@ import { pageContext, qs } from "@/lib/page-context";
 import { TopBar } from "@/components/shell";
 import { Card, Badge, Empty } from "@/components/ui";
 import { GenerateIdeasButton } from "@/components/ideas/generate-button";
+import { refusal } from "@/lib/auth/page-gate";
 
 export const dynamic = "force-dynamic";
 
@@ -17,6 +18,9 @@ export default async function IdeasPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const refused = await refusal();
+  if (refused) return refused;
+
   const sp = await searchParams;
   const { db, brand, brandId } = await pageContext(sp);
   const link = qs(sp);

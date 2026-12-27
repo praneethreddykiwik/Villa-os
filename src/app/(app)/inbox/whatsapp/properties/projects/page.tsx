@@ -22,6 +22,7 @@ import {
   type ProjectCardRow,
   type ProjectStats,
 } from "@/lib/osf/properties";
+import { refusal } from "@/lib/auth/page-gate";
 
 export const dynamic = "force-dynamic";
 
@@ -56,6 +57,9 @@ export default async function ProjectsPage({
 }: {
   searchParams: Promise<{ error?: string }>;
 }) {
+  const refused = await refusal();
+  if (refused) return refused;
+
   const { error } = await searchParams;
   // Adding a project decides what the agents will talk about at all, so it
   // takes the publish permission rather than the read one.

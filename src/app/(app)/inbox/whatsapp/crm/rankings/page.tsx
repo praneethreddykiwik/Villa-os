@@ -15,6 +15,7 @@ import { clientRanking, type RankedClient } from "@/lib/osf/analytics";
 import { STAGE_LABELS, STAGE_TONES, humanise, type PipelineStage } from "@/lib/osf/crm";
 import { gatedLoad } from "@/lib/osf/queries";
 import { SENTIMENT_TONES, SentimentPill } from "./sentiment";
+import { refusal } from "@/lib/auth/page-gate";
 
 export const dynamic = "force-dynamic";
 
@@ -47,6 +48,9 @@ function filterHref(temp?: string, sent?: string): string {
  * exactly that rather than averaging into the middle.
  */
 export default async function RankingsPage({ searchParams }: { searchParams: Promise<Search> }) {
+  const refused = await refusal();
+  if (refused) return refused;
+
   const sp = await searchParams;
   const temp = one(sp.temp);
   const sent = one(sp.sent);

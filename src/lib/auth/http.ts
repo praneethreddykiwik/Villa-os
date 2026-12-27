@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import { AuthError } from "./session";
 
+/** Answers carry customers' details: no browser, proxy or shared machine keeps a copy. */
+const PRIVATE = { "Cache-Control": "private, no-store" };
+
 /**
  * Uniform API error handling.
  *
@@ -10,18 +13,18 @@ import { AuthError } from "./session";
  */
 export function apiError(e: unknown): NextResponse {
   if (e instanceof AuthError) {
-    return NextResponse.json({ ok: false, error: e.message }, { status: e.status });
+    return NextResponse.json({ ok: false, error: e.message }, { status: e.status, headers: PRIVATE });
   }
   const id = crypto.randomUUID();
   console.error(`[api:${id}]`, e instanceof Error ? e.stack : e);
   return NextResponse.json(
     { ok: false, error: "Something went wrong. Quote this reference if you report it.", ref: id },
-    { status: 500 },
+    { status: 500, headers: PRIVATE },
   );
 }
 
 export function apiOk<T extends Record<string, unknown>>(data: T, status = 200): NextResponse {
-  return NextResponse.json({ ok: true, ...data }, { status });
+  return NextResponse.json({ ok: true, ...data }, { status, headers: PRIVATE });
 }
 
 /**
@@ -34,7 +37,7 @@ export function apiOk<T extends Record<string, unknown>>(data: T, status = 200):
  * codebase branches on `!json.ok` — so the rejection reads as a success.
  */
 export function apiFail(error: string, status = 400): NextResponse {
-  return NextResponse.json({ ok: false, error }, { status });
+  return NextResponse.json({ ok: false, error }, { status, headers: PRIVATE });
 }
 
 /**

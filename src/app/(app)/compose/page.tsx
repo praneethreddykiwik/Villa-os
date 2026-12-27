@@ -6,6 +6,7 @@ import { adapterFor, connectionProblem, isUsableConnection } from "@/lib/platfor
 import { TopBar } from "@/components/shell";
 import type { ComposerAccount, ComposerMedia } from "@/components/composer";
 import { Composer } from "@/components/browser-only";
+import { refusal } from "@/lib/auth/page-gate";
 
 export const dynamic = "force-dynamic";
 
@@ -14,6 +15,9 @@ export default async function ComposePage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const refused = await refusal();
+  if (refused) return refused;
+
   const sp = await searchParams;
   const { db, brand, brandId } = await pageContext(sp);
   const canPublish = hasPermission(await getSession(), "marketing.publish");

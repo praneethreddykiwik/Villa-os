@@ -20,11 +20,11 @@ export async function POST(request: Request) {
   let stage: unknown;
 
   if (contentType.includes("application/json")) {
-    const body = await request.json().catch(() => ({}) as Record<string, unknown>);
+    const body = ((await request.json().catch(() => null)) ?? {});
     leadId = body.leadId;
     stage = body.stage;
   } else {
-    const form = await request.formData();
+    const form = await request.formData().catch(() => new FormData());
     leadId = form.get("leadId");
     stage = form.get("stage");
   }

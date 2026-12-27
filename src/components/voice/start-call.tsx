@@ -31,13 +31,13 @@ export function StartCallDialog({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ brandId, agentId, phone }),
       });
-      const json = await res.json();
+      const json = await res.json().catch(() => ({}));
       if (!res.ok || !json.ok) throw new Error(json.error || "Failed to start call");
       setOpen(false);
       setPhone("");
       onComplete?.();
     } catch (e) {
-      setError((e as Error).message);
+      setError(/fetch/i.test((e as Error).message) ? "The connection dropped. Check the call list before trying again." : (e as Error).message);
     } finally {
       setLoading(false);
     }
@@ -56,12 +56,13 @@ export function StartCallDialog({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Start an AI call" onKeyDown={(e) => { if (e.key === "Escape") setOpen(false); }}>
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setOpen(false)} />
       <div className="relative w-full max-w-sm rounded-2xl border border-ink-800 bg-ink-950 p-6 shadow-2xl">
         <button
           type="button"
           onClick={() => setOpen(false)}
+          aria-label="Close"
           className="absolute right-4 top-4 text-mist-400 hover:text-mist-100"
         >
           <X size={16} />
@@ -74,7 +75,9 @@ export function StartCallDialog({
               Phone Number
             </label>
             <input
-              type="text"
+              type="tel"
+              autoFocus
+              aria-label="Phone number"
               required
               placeholder="+919876543210"
               value={phone}

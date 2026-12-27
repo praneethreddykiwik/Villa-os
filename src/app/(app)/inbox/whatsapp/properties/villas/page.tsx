@@ -21,6 +21,7 @@ import {
   villaCatalog,
   type CatalogEntry,
 } from "@/lib/osf/properties";
+import { refusal } from "@/lib/auth/page-gate";
 
 export const dynamic = "force-dynamic";
 
@@ -41,6 +42,9 @@ export default async function VillasPage({
 }: {
   searchParams: Promise<{ project?: string; error?: string }>;
 }) {
+  const refused = await refusal();
+  if (refused) return refused;
+
   const { project, error } = await searchParams;
   // Reading the catalogue is marketing.read; changing a price the agent quotes
   // out loud is marketing.publish — the same permission the stock board needs.

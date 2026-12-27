@@ -2,6 +2,7 @@ import { pageContext } from "@/lib/page-context";
 import { TopBar } from "@/components/shell";
 import { Badge } from "@/components/ui";
 import { V2Form } from "@/components/automation/v2-form";
+import { refusal } from "@/lib/auth/page-gate";
 
 export const dynamic = "force-dynamic";
 
@@ -10,6 +11,9 @@ export default async function PublishV2Page({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const refused = await refusal();
+  if (refused) return refused;
+
   const sp = await searchParams;
   const { db, brand, brandId } = await pageContext(sp);
 

@@ -41,7 +41,7 @@ export async function GET(req: NextRequest) {
     const key = uploadPostApiKey();
     if (!key) {
       return NextResponse.json(
-        { ok: false, error: "Upload-Post API key is not configured in .env" },
+        { ok: false, error: "Posting is not set up yet." },
         { status: 400 }
       );
     }
@@ -68,15 +68,13 @@ export async function GET(req: NextRequest) {
     // Run users and analytics fetch in parallel
     let profiles: any[] = [];
     let activeProfileObj: any = null;
-    let facebookPageId = "1368849489636077";
+    let facebookPageId = "";
     let facebookPageName = "";
     const profileUsername = requestedProfile || "default";
 
     const analyticsUrl = `https://api.upload-post.com/api/analytics/${encodeURIComponent(
       profileUsername
-    )}?platforms=instagram,facebook,linkedin,youtube&page_id=${encodeURIComponent(
-      facebookPageId
-    )}&days=${days}`;
+    )}?platforms=instagram,facebook,linkedin,youtube&days=${days}`;
 
     let rawAnalytics: any = {};
     /**
@@ -125,16 +123,16 @@ export async function GET(req: NextRequest) {
       try {
         rawAnalytics = await analyticsResult.value.json();
       } catch (e) {
-        upstreamError = `Could not parse the Upload-Post response: ${e instanceof Error ? e.message : String(e)}`;
+        upstreamError = "The numbers came back unreadable.";
       }
     } else if (analyticsResult.status === "rejected") {
       const r = analyticsResult.reason;
       upstreamError =
         r?.name === "TimeoutError"
-          ? "Upload-Post did not respond in time."
-          : `Upload-Post request failed: ${r instanceof Error ? r.message : String(r)}`;
+          ? "The social accounts did not answer in time."
+          : "The social accounts could not be reached.";
     } else {
-      upstreamError = `Upload-Post returned HTTP ${analyticsResult.value.status}.`;
+      upstreamError = "The social accounts could not be read right now.";
     }
 
     // 3. Process Instagram Data
@@ -168,7 +166,7 @@ export async function GET(req: NextRequest) {
       : [];
     const facebook = {
       connected: Boolean(activeProfileObj?.social_accounts?.facebook),
-      pageId: "61594222312601",
+      pageId: facebookPageId,
       pageName: facebookPageName,
       managerName: activeProfileObj?.social_accounts?.facebook?.display_name || "",
       handle: facebookPageName || "",
@@ -209,7 +207,7 @@ export async function GET(req: NextRequest) {
       avatar: activeProfileObj?.social_accounts?.linkedin?.social_images || null,
       isPersonalProfile: true,
       note:
-        "LinkedIn only provides analytics for organization/company pages you administer, not personal profiles. This is a LinkedIn API limitation. Connect a LinkedIn page you manage to view its analytics.",
+        "LinkedIn only provides analytics for organization/company pages you administer, not personal profiles. Connect a LinkedIn page you manage to view its analytics.",
     };
 
     // 7. Compute Unified Total Reach / Views 30-Day Timeseries for Top Chart
@@ -258,7 +256,7 @@ export async function GET(req: NextRequest) {
       summary: {
         totalReach: instagram.reach + facebook.reach + youtube.reach,
         totalViews: instagram.views + facebook.impressions + youtube.views,
-        totalLikes: instagram.likes + (facebook.followers ? 1 : 0) + youtube.likes,
+        totalLikes: instagram.likes + youtube.likes,
         totalFollowers: instagram.followers + facebook.followers + youtube.followers,
       },
       platforms: {
@@ -286,7 +284,7 @@ export async function GET(req: NextRequest) {
     );
   } catch (error) {
     return NextResponse.json(
-      { ok: false, error: error instanceof Error ? error.message : String(error) },
+      { ok: false, error: "The numbers could not be loaded." },
       { status: 500 }
     );
   }

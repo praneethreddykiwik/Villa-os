@@ -159,7 +159,7 @@ export function CalendarView({
 
   const move = (dir: number) => {
     const next = new Date(cursor);
-    if (view === "month") next.setMonth(next.getMonth() + dir);
+    if (view === "month") next.setMonth(next.getMonth() + dir, 1); // the 31st plus a month skips February
     else if (view === "week") next.setDate(next.getDate() + dir * 7);
     else next.setDate(next.getDate() + dir);
     setCursor(next);

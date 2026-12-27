@@ -181,7 +181,9 @@ export function updateConfig(orgId: string, patch: Partial<WorkflowConfig>): Wor
   return mutate((db) => {
     const i = db.workflowConfigs.findIndex((c) => c.orgId === orgId);
     const base = i >= 0 ? db.workflowConfigs[i] : defaultConfig(orgId);
-    const next: WorkflowConfig = { ...base, ...patch, orgId, updatedAt: new Date().toISOString() };
+    // Only settings that exist. Anything else would be stored and never read.
+    const known = Object.fromEntries(Object.entries(patch).filter(([k]) => Object.hasOwn(defaultConfig(orgId), k) || Object.hasOwn(base, k)));
+    const next: WorkflowConfig = { ...base, ...known, orgId, updatedAt: new Date().toISOString() };
     if (i >= 0) db.workflowConfigs[i] = next;
     else db.workflowConfigs.push(next);
     return next;

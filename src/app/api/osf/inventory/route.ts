@@ -27,7 +27,7 @@ export async function POST(request: Request) {
 
   let fields: Record<string, unknown>;
   if (isJson) {
-    fields = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+    fields = (((await request.json().catch(() => null)) ?? {})) as Record<string, unknown>;
   } else {
     fields = Object.fromEntries((await request.formData()).entries());
   }

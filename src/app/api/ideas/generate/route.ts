@@ -1,4 +1,4 @@
-import { guard } from "@/lib/auth/guard";
+import { guard, tooMany } from "@/lib/auth/guard";
 import { apiError, apiFail, apiOk } from "@/lib/auth/http";
 import { mutate, read, resolveBrandId } from "@/lib/db";
 import { generateIdeas } from "@/lib/ideas/generate";
@@ -16,6 +16,8 @@ import { generateIdeas } from "@/lib/ideas/generate";
 export async function POST(req: Request) {
   const denied = await guard("marketing.publish");
   if (denied) return denied;
+  const busy = await tooMany();
+  if (busy) return busy;
 
   try {
     const db = read();

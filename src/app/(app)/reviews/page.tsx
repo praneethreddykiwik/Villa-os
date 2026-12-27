@@ -3,6 +3,7 @@ import { TopBar } from "@/components/shell";
 import { Card, SectionTitle, Stat, Bar, fmt } from "@/components/ui";
 import { RatingGauge, StackedBars } from "@/components/charts";
 import { ReviewsPanel } from "@/components/reviews-panel";
+import { refusal } from "@/lib/auth/page-gate";
 
 export const dynamic = "force-dynamic";
 
@@ -11,6 +12,9 @@ export default async function ReviewsPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const refused = await refusal();
+  if (refused) return refused;
+
   const sp = await searchParams;
   const { db, brand, brandId } = await pageContext(sp);
   const reviews = db.reviews.filter((r) => r.brandId === brandId).sort((a, b) => b.createdAt.localeCompare(a.createdAt));

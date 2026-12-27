@@ -10,7 +10,7 @@ Eight code-level defects were fixed and each is pinned by a regression test that
 ### SEC-001 Default staff password committed to two public repositories
 Severity: **Critical**
 Location: `scripts/recreate-all-users.mjs:6,37`, `scripts/set-simple-passwords.mjs:5,12`
-Impact: The literal `tree123` was the password for all seven staff accounts, including `admin@glentree.com`, with `must_change_password: false`. Both `koushik1133/glen-villa-final` and `praneethreddykiwik/Villa-os` return HTTP 200 unauthenticated, so anyone who found either repo had working admin credentials for the platform — which holds real customer names, phone numbers and conversation history.
+Impact: The literal `(removed from this file)` was the password for all seven staff accounts, including `admin@glentree.com`, with `must_change_password: false`. Both `koushik1133/glen-villa-final` and `praneethreddykiwik/Villa-os` return HTTP 200 unauthenticated, so anyone who found either repo had working admin credentials for the platform — which holds real customer names, phone numbers and conversation history.
 Reproduction: Clone either public repo, read the literal, sign in at `/signin`.
 Fix: Both scripts now take `STAFF_PASSWORD` from the environment or generate 20 random characters from a `crypto.randomBytes` alphabet, refuse anything under 12 characters, set `must_change_password: true`, and write the credential to the gitignored `.provisioned-credentials.txt` (mode 600) instead of printing it to stdout.
 Verification: `tests/security.test.ts` — "provisioning scripts carry no credential" asserts no default literal, no `must_change_password: false`, and that `STAFF_PASSWORD` is honoured.
@@ -103,7 +103,7 @@ No change made. Reported here rather than quietly dropped, because a withdrawn f
 ## Actions still required — these cannot be done from the codebase
 
 1. **Make both repositories private.** `koushik1133/glen-villa-final` and `praneethreddykiwik/Villa-os` both return HTTP 200 unauthenticated.
-2. **Rotate all seven staff passwords.** The scripts no longer contain a default, but `tree123` is still the live password on every account and remains in git history — fixing the file does not unpublish it. Run `node scripts/set-simple-passwords.mjs`, which now generates a strong password, forces rotation and writes it to the gitignored credentials file.
+2. **Rotate all seven staff passwords.** The scripts no longer contain a default, but `(removed from this file)` is still the live password on every account and remains in git history — fixing the file does not unpublish it. Run `node scripts/set-simple-passwords.mjs`, which now generates a strong password, forces rotation and writes it to the gitignored credentials file.
 3. **Rotate `EVOLUTION_API_KEY`.** It was transmitted in chat and the instance is live (`state: open`).
 4. **Purge the password from git history** in both remotes after rotating. Removing it from HEAD is not a fix; every clone and fork still has it.
 5. **Schedule the Next 16 upgrade** to clear the postcss advisory, with a full regression run.

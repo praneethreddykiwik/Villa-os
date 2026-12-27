@@ -7,6 +7,7 @@ import type { AgentReply, Conversation, Lead } from "./types";
 import { storeInboundMedia, type InboundMedia } from "./whatsapp/inbound-media";
 import { env } from "./env";
 import { deliverApprovedAssets } from "./agent/execute";
+import { isOptOut, shareOptOut } from "../contact/optout";
 
 /**
  * The single inbound path.
@@ -355,6 +356,22 @@ export async function handleInbound(params: {
     }
   }
 
+  // Decided here, not by the assistant: it can be down, busy, paused or simply
+  // choose to chat, and "STOP" has to work every time.
+  if (!lead.opted_out && isOptOut(params.text)) {
+    const { error } = await supabase
+      .from("villa_leads")
+      .update({ opted_out: true, opted_out_at: new Date().toISOString(), consent_status: "opted_out" })
+      .eq("id", lead.id);
+    if (error) throw new Error(`Could not record opt-out: ${error.message}`);
+    lead.opted_out = true;
+    await shareOptOut(lead.phone);
+    const body = "Understood. We won't message or call you again.";
+    await params.deliver({ text: body });
+    await supabase.from("villa_messages").insert({ conversation_id: conversation.id, lead_id: lead.id, role: "agent", body });
+    return { status: "skipped", reason: "opted_out", lead };
+  }
+
   // Recorded above, deliberately not answered. Same shape as every other
   // "stored but no reply" outcome so callers need no special case.
   if (params.reply === false) {
@@ -418,6 +435,13 @@ export async function handleInbound(params: {
   // it up in the transcript. Staying quiet beats replying twice.
   if (result === null) {
     return { status: "skipped", reason: "busy", lead };
+  }
+
+  // The assistant may have just recorded an opt-out. Nothing follows one.
+  const { data: now } = await supabase.from("villa_leads").select("opted_out").eq("id", lead.id).maybeSingle();
+  if (now?.opted_out) {
+    await shareOptOut(lead.phone);
+    return { status: "handled", result, lead };
   }
 
   // GUARANTEE: someone who asked where the project is gets the map link.

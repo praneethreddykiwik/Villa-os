@@ -3,6 +3,7 @@ import { TopBar } from "@/components/shell";
 import { Card, SectionTitle } from "@/components/ui";
 import { getConfig } from "@/lib/voice/settings";
 import { VoiceSettingsForm } from "@/components/voice/voice-settings-form";
+import { refusal } from "@/lib/auth/page-gate";
 
 export const dynamic = "force-dynamic";
 
@@ -18,6 +19,9 @@ export default async function VillaVoiceSettingsPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const refused = await refusal();
+  if (refused) return refused;
+
   const sp = await searchParams;
   const { db, brand, brandId } = await pageContext(sp);
   const config = getConfig(brandId, brand.name);

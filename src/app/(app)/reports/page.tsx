@@ -11,6 +11,7 @@ import { TopBar } from "@/components/shell";
 import { Card, SectionTitle, Stat, Badge, Dot, fmt } from "@/components/ui";
 import { TrendArea, VIZ } from "@/components/charts";
 import { PrintButton } from "@/components/print-button";
+import { refusal } from "@/lib/auth/page-gate";
 
 export const dynamic = "force-dynamic";
 
@@ -23,6 +24,9 @@ export default async function ReportsPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const refused = await refusal();
+  if (refused) return refused;
+
   const sp = await searchParams;
   const { db, brand, brandId, range, days } = await pageContext(sp);
 

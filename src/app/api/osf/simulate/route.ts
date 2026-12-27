@@ -21,7 +21,7 @@ export async function POST(request: Request) {
   if (denied) return denied;
   let payload: { phone?: string; text?: string; name?: string };
   try {
-    payload = await request.json();
+    payload = (await request.json()) ?? {};
   } catch {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }

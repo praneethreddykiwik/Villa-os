@@ -19,7 +19,8 @@ export function handleError(e: unknown): NextResponse {
 }
 
 export function ok<T>(data: T, status = 200): NextResponse {
-  return NextResponse.json({ ok: true, ...data }, { status });
+  // Customer records: no browser or proxy may keep a copy.
+  return NextResponse.json({ ok: true, ...data }, { status, headers: { "Cache-Control": "private, no-store" } });
 }
 
 /**

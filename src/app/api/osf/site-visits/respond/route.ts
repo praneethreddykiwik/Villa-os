@@ -34,7 +34,12 @@ export async function POST(request: Request) {
   const note = (body.get("note") ?? "").trim();
   const next = safePath(body.get("next"), PAGE);
 
-  const fail = (error: string) => NextResponse.json({ ok: false, error }, { status: 400 });
+  const fail = (error: string) => {
+    if ((request.headers.get("accept") ?? "").includes("application/json")) return NextResponse.json({ ok: false, error }, { status: 400 });
+    const back = new URL(next, "http://local.invalid");
+    back.searchParams.set("error", error);
+    return NextResponse.redirect(new URL(`${back.pathname}${back.search}`, request.url), { status: 303 });
+  };
 
   if (!visitId) return fail("No visit was named.");
   if (action !== "confirm" && action !== "alternative") return fail("Unknown action.");

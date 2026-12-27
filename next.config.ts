@@ -25,7 +25,7 @@ const nextConfig: NextConfig = {
   experimental: {
     middlewareClientMaxBodySize: "500mb",
     serverActions: {
-      bodySizeLimit: "500mb",
+      bodySizeLimit: "1mb",
     },
     optimizePackageImports: ["lucide-react", "recharts", "date-fns", "motion", "zod"],
     /**

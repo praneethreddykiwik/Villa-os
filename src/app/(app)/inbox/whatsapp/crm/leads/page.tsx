@@ -27,6 +27,7 @@ import {
   teamMembers,
 } from "@/lib/osf/crm";
 import { gatedLoad } from "@/lib/osf/queries";
+import { refusal } from "@/lib/auth/page-gate";
 
 export const dynamic = "force-dynamic";
 
@@ -60,6 +61,9 @@ function href(active: Active, drop?: keyof Active): string {
 }
 
 export default async function LeadsPage({ searchParams }: { searchParams: Promise<Search> }) {
+  const refused = await refusal();
+  if (refused) return refused;
+
   const sp = await searchParams;
 
   // Anything unrecognised is dropped rather than passed to PostgREST, so a
@@ -114,10 +118,10 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
     <>
       <PageHeader
         title="Leads"
-        sub="Everyone who has messaged, newest activity first. Scores are internal and never shown to the customer."
+        sub={`${leads.length >= 200 ? "Showing the 200 most recent. Use the filters or search to find older ones." : "Everyone who has messaged, newest activity first."} Scores are internal and never shown to the customer.`}
         actions={
           <div className="sm:text-right">
-            <p className="stat text-xl">{formatNumber(leads.length)}</p>
+            <p className="stat text-xl">{leads.length >= 200 ? "200+" : formatNumber(leads.length)}</p>
             <p className="label mt-0.5">
               {hot} hot · {unassigned} unassigned
             </p>

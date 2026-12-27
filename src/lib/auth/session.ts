@@ -1,3 +1,4 @@
+import { SESSION_COOKIE } from "./request-guard";
 import { cache } from "react";
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
@@ -114,6 +115,7 @@ async function supabaseFromCookies() {
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
+      cookieOptions: SESSION_COOKIE,
       cookies: {
         getAll: () => store.getAll(),
         setAll: (list) => {
@@ -308,13 +310,13 @@ export async function requireSession(): Promise<Session> {
 
 /**
  * Server-to-server callers (cron, webhooks) present a shared secret instead of
- * a user session. Compared in constant time; refuses to run at all when the
+ * a user session, in a header: addresses end up in logs. Compared in constant time; refuses to run at all when the
  * secret is unset, so a missing env var fails closed rather than open.
  */
 export async function requireWorkerSecret(req: Request): Promise<void> {
   const expected = process.env.WORKER_SECRET;
   if (!expected) throw new AuthError("Worker access is not configured.", 503);
-  const presented = req.headers.get("x-worker-secret") ?? new URL(req.url).searchParams.get("secret") ?? "";
+  const presented = req.headers.get("x-worker-secret") ?? "";
   const { timingSafeEqual } = await import("node:crypto");
   const a = Buffer.from(presented);
   const b = Buffer.from(expected);

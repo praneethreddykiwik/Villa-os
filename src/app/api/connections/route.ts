@@ -32,7 +32,7 @@ export async function POST(req: Request) {
     
     let body: { brandId?: string; channel: ChannelId; action?: "connect" | "disconnect" | "reconnect" };
     try {
-      body = (await req.json()) as typeof body;
+      body = ((await req.json()) ?? {}) as typeof body;
     } catch {
       return NextResponse.json({ ok: false, error: "The request body must be JSON." }, { status: 400 });
     }
@@ -170,7 +170,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, error: setup, missingEnv }, { status: 400 });
   } catch (error) {
     if (error instanceof Error) {
-      return NextResponse.json({ ok: false, error: error.message }, { status: (error as any).status || 500 });
+      return NextResponse.json({ ok: false, error: (error as { status?: number }).status ? error.message : "That could not be saved. Try again." }, { status: (error as any).status || 500 });
     }
     return NextResponse.json({ ok: false, error: "Internal server error" }, { status: 500 });
   }
@@ -209,7 +209,7 @@ export async function GET(req: Request) {
     return NextResponse.json({ ok: true, connections });
   } catch (error) {
     if (error instanceof Error) {
-      return NextResponse.json({ ok: false, error: error.message }, { status: (error as any).status || 500 });
+      return NextResponse.json({ ok: false, error: (error as { status?: number }).status ? error.message : "That could not be saved. Try again." }, { status: (error as any).status || 500 });
     }
     return NextResponse.json({ ok: false, error: "Internal server error" }, { status: 500 });
   }

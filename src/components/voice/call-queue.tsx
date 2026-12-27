@@ -112,7 +112,9 @@ export function CallQueue({ brandId, onChange }: { brandId: string; onChange?: (
   /** Append to the box rather than queueing directly — the operator still sees
    *  exactly who is about to be called before anything rings. */
   function addLead(phone: string) {
-    setNumbers((n) => (n.trim() ? `${n.trim()}\n${phone}` : phone));
+    // Leads keep their country code without the "+" that dialling needs.
+    const dial = /^\d{11,15}$/.test(phone) ? `+${phone}` : phone;
+    setNumbers((n) => (n.trim() ? `${n.trim()}\n${dial}` : dial));
     setLeads((ls) => ls.filter((l) => l.phone !== phone));
   }
 

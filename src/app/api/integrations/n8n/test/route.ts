@@ -32,7 +32,7 @@ export async function POST(req: Request) {
 
     let body: { subscriberId?: unknown };
     try {
-      body = (await req.json()) as typeof body;
+      body = ((await req.json()) ?? {}) as typeof body;
     } catch {
       return apiFail("The request body must be JSON.", 400);
     }

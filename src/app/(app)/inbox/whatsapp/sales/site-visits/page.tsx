@@ -30,6 +30,7 @@ import {
   splitVisits,
   type SiteVisitRow,
 } from "@/lib/osf/sales";
+import { refusal } from "@/lib/auth/page-gate";
 
 export const dynamic = "force-dynamic";
 
@@ -45,6 +46,9 @@ function leadLabel(v: SiteVisitRow): string {
 }
 
 export default async function SiteVisitsPage({ searchParams }: { searchParams: Search }) {
+  const refused = await refusal();
+  if (refused) return refused;
+
   const page = await gatedLoad({ table: "villa_site_visits", migration: "001_schema.sql" }, () =>
     Promise.all([
       searchParams,
@@ -79,6 +83,12 @@ export default async function SiteVisitsPage({ searchParams }: { searchParams: S
         title="Site Visits"
         sub="Requests to confirm, visits coming up, and what came of each one."
       />
+
+      {params.unsent === "1" && (
+        <div role="alert" className="mb-6 rounded-2xl border border-[var(--color-gold-line)] bg-[var(--color-gold-soft)] p-4 text-sm text-[var(--color-ink)]">
+          <strong>The visit was saved, but the customer was not told.</strong> The WhatsApp message did not go out. Call them or message them yourself.
+        </div>
+      )}
 
       {error && (
         <div className="mb-6 rounded-2xl border border-[color-mix(in_oklab,var(--c-bad)_30%,transparent)] bg-[color-mix(in_oklab,var(--c-bad)_8%,transparent)] p-4 text-sm text-[var(--color-danger)]">
@@ -245,7 +255,7 @@ function RespondToRequest({ visit }: { visit: SiteVisitRow }) {
       </div>
 
       <p className="text-[12px] text-[var(--color-muted)]">
-        Either way they get a WhatsApp message straight away. They are never told they were turned down.
+        Either way we send them a WhatsApp message, and tell you here if it could not be delivered.
       </p>
     </form>
   );

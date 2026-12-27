@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 export async function POST(req: Request) {
   const denied = await guard("marketing.publish");
   if (denied) return denied;
-  const body = (await req.json().catch(() => ({}))) as { brandId?: string; pageId?: string };
+  const body = (((await req.json().catch(() => null)) ?? {})) as { brandId?: string; pageId?: string };
   const pageId = String(body.pageId ?? "").trim();
   if (!/^\d{5,25}$/.test(pageId)) {
     return NextResponse.json({ ok: false, error: "A Facebook Page id is a number (5–25 digits)." }, { status: 400 });

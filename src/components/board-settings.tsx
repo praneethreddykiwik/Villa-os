@@ -58,6 +58,9 @@ export function BoardSettings({
         onSaved(json.board);
         if (json.orphans > 0) setNote(`${json.orphans} card(s) now sit in removed columns — rehome them from the board.`);
         else setNote(null);
+      } else {
+        setNote(json.error ?? "That could not be saved.");
+        setColumns(board.columns);
       }
       return json;
     } finally {

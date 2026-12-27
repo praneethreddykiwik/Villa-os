@@ -163,10 +163,12 @@ async function buildHistory(conversationId: string): Promise<Anthropic.MessagePa
     .from("villa_messages")
     .select("*")
     .eq("conversation_id", conversationId)
-    .order("created_at", { ascending: true })
+    // Newest first, then turned round: the other way keeps the START of a long
+    // chat and forgets everything said since.
+    .order("created_at", { ascending: false })
     .limit(HISTORY_LIMIT);
 
-  const rows = (data ?? []) as Message[];
+  const rows = ((data ?? []) as Message[]).reverse();
   const out: Anthropic.MessageParam[] = [];
 
   for (const m of rows) {

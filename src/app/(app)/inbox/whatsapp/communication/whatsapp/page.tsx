@@ -20,7 +20,9 @@ import { configStatus, env } from "@/lib/osf/env";
 import { gatedLoad } from "@/lib/osf/queries";
 import { ConversationList, MessageThread, NoThreadSelected, ThreadHeader } from "../thread";
 import ReplyBox from "./ReplyBox";
+import { getSession, hasPermission } from "@/lib/auth/session";
 import { StartChat } from "./StartChat";
+import { refusal } from "@/lib/auth/page-gate";
 
 export const dynamic = "force-dynamic";
 
@@ -31,7 +33,11 @@ export default async function WhatsAppPage({
 }: {
   searchParams: Promise<{ c?: string; error?: string; sent?: string; skipped?: string; failed?: string }>;
 }) {
+  const refused = await refusal();
+  if (refused) return refused;
+
   const { c, error, sent, skipped, failed } = await searchParams;
+  const mayReply = hasPermission(await getSession(), "customers.write");
 
   const page = await gatedLoad(null, () =>
     Promise.all([
@@ -176,7 +182,7 @@ export default async function WhatsAppPage({
                 // contradicted the thread directly beneath it.
                 messageCount={thread.messages.length}
               >
-                {thread.lead && <AiControl leadId={thread.lead.id} paused={thread.lead.ai_paused} conversationId={thread.conversation.id} />}
+                {thread.lead && mayReply && <AiControl leadId={thread.lead.id} paused={thread.lead.ai_paused} conversationId={thread.conversation.id} />}
               </ThreadHeader>
 
               {thread.lead?.ai_paused && (
@@ -204,6 +210,10 @@ export default async function WhatsAppPage({
               ) : thread.lead?.opted_out ? (
                 <p className="mt-5 border-t border-[var(--color-line)] pt-4 text-sm text-[var(--color-muted)]">
                   The composer is withheld because this customer opted out.
+                </p>
+              ) : !mayReply ? (
+                <p className="mt-5 border-t border-[var(--color-line)] pt-4 text-sm text-[var(--color-muted)]">
+                  You can read this conversation, but your role does not include replying.
                 </p>
               ) : (
                 <ReplyBox

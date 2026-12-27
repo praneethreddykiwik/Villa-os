@@ -54,7 +54,20 @@ interface Entry {
 }
 
 /** Insertion-ordered, which is what makes the LRU-ish eviction below work. */
-const store = new Map<string, Entry>();
+interface Shared {
+  store: Map<string, Entry>;
+  /** Signed-out cookies, so a request already in flight cannot put one back. */
+  ended: Map<string, number>;
+}
+
+/**
+ * Pages and API routes are bundled separately, so a plain module-level Map
+ * exists twice in one process: signing out on a page left the API routes'
+ * copy warm. Hanging it on globalThis gives the whole process one cache.
+ */
+const SHARED = Symbol.for("propreal.session-cache");
+const holder = globalThis as unknown as Record<symbol, Shared | undefined>;
+const { store, ended } = (holder[SHARED] ??= { store: new Map(), ended: new Map() });
 
 /** Digest of the caller's auth cookie. Never the raw token. */
 export function cacheKeyFor(cookieValue: string): string {
@@ -173,6 +186,7 @@ export function getCachedSession(key: string, now = Date.now()): SessionResult |
 }
 
 export function setCachedSession(key: string, result: SessionResult, now = Date.now()): void {
+  if ((ended.get(key) ?? 0) > now) return;
   const ttl = result.status === "active" ? TTL_MS : FAILURE_TTL_MS;
   store.delete(key);
   store.set(key, { result, expiresAt: now + ttl });
@@ -184,9 +198,11 @@ export function setCachedSession(key: string, result: SessionResult, now = Date.
 }
 
 /** Drop one entry (sign-out), or everything when no key is given. */
-export function clearSessionCache(key?: string): void {
-  if (key) store.delete(key);
-  else store.clear();
+export function clearSessionCache(key?: string, now = Date.now()): void {
+  if (!key) return store.clear();
+  store.delete(key);
+  for (const [k, until] of ended) if (until <= now) ended.delete(k);
+  ended.set(key, now + TTL_MS);
 }
 
 /** Drop every entry. Used after role or account-status writes. */

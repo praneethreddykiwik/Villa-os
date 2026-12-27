@@ -16,6 +16,7 @@ import { AdsCard } from "@/components/analytics/ads-card";
 import { UploadPostLiveStudioLazy } from "@/components/analytics/uploadpost-live-studio-lazy";
 import { CardSkeleton } from "@/components/skeletons";
 import { RefreshOnce } from "@/components/refresh-once";
+import { refusal } from "@/lib/auth/page-gate";
 
 export const dynamic = "force-dynamic";
 
@@ -24,6 +25,9 @@ export default async function AnalyticsPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const refused = await refusal();
+  if (refused) return refused;
+
   const sp = await searchParams;
   // Rows older than ten minutes kick a background refresh; the page renders the
   // store as it stands and RefreshOnce pulls the new numbers in a moment later.

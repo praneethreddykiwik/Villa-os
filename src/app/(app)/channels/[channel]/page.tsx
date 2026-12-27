@@ -16,6 +16,7 @@ import { InstagramStudio } from "@/components/channels/instagram-studio";
 import { LinkedInStudio } from "@/components/channels/linkedin-studio";
 import { SocialOverviewPanel } from "@/components/channels/social-overview-panel";
 import { formatsOn, hasSignal, isChannelTab, snapshotFor, toChannelId } from "../_data";
+import { refusal } from "@/lib/auth/page-gate";
 
 export const dynamic = "force-dynamic";
 
@@ -34,6 +35,9 @@ export default async function ChannelPage({
   params: Promise<{ channel: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const refused = await refusal();
+  if (refused) return refused;
+
   const [{ channel: segment }, sp] = await Promise.all([params, searchParams]);
 
   const channel = toChannelId(segment);

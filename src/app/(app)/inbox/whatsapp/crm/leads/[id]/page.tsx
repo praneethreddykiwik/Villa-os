@@ -56,6 +56,7 @@ import {
   type TeamRef,
 } from "@/lib/osf/crm";
 import { gatedLoad } from "@/lib/osf/queries";
+import { refusal } from "@/lib/auth/page-gate";
 
 export const dynamic = "force-dynamic";
 
@@ -75,6 +76,9 @@ export default async function LeadDetailPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ error?: string }>;
 }) {
+  const refused = await refusal();
+  if (refused) return refused;
+
   const [{ id }, { error }] = await Promise.all([params, searchParams]);
 
   const page = await gatedLoad(null, () => leadDetail(id));

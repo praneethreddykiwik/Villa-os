@@ -15,7 +15,7 @@ const RULES: Array<[RegExp, Permission]> = [
   // Operations
   [/^\/ops\/admin/, "analytics.view"],
   [/^\/ops\/sales/, "sales.read"],
-  [/^\/ops\/loans/, "loans.read"],
+  [/^\/ops\/loans/, "loans.write"],
   [/^\/ops\/customers/, "customers.read"],
   [/^\/ops\/messages/, "customers.read"],
   // The WhatsApp workspace. Its screens moved under /inbox/whatsapp when the
@@ -26,6 +26,7 @@ const RULES: Array<[RegExp, Permission]> = [
   [/^\/inbox\/whatsapp\/(settings|whatsapp|simulator|automation|training)/, "workflows.manage"],
   [/^\/inbox\/whatsapp\/(marketing|properties)/, "marketing.read"],
   [/^\/inbox\/whatsapp\/(analytics|activity|ai|overview)/, "analytics.view"],
+  [/^\/inbox\/whatsapp\/?$/, "customers.read"], // sends people without analytics.view to the conversations
   [/^\/inbox\/whatsapp\/communication/, "customers.read"],
   // The directory is a front-desk tool — "have we spoken to this number
   // before?" — and it carried customers.read when it lived at /crm/contacts.

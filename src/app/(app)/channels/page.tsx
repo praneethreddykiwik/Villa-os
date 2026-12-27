@@ -8,6 +8,7 @@ import { TopBar } from "@/components/shell";
 import { Badge, Card, Dot, Empty, SectionTitle, fmt } from "@/components/ui";
 import { CHANNEL_TABS, hasSignal, snapshotFor } from "./_data";
 import { RefreshOnce } from "@/components/refresh-once";
+import { refusal } from "@/lib/auth/page-gate";
 
 export const dynamic = "force-dynamic";
 
@@ -24,6 +25,9 @@ export default async function ChannelsIndexPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const refused = await refusal();
+  if (refused) return refused;
+
   const sp = await searchParams;
   // Rows older than ten minutes kick a background refresh; the page renders the
   // store as it stands and RefreshOnce pulls the new numbers in a moment later.

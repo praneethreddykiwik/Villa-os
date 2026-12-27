@@ -167,6 +167,6 @@ Then, end to end:
 3. `/ops/sales` — the lead appears, scored, with an AI briefing and an assigned manager.
 4. Sign in as that manager → open the customer → log the call and hit **Mark financing required** in the call-flow panel.
 5. Sign in as the assigned loan officer → `/ops/loans` → open the case → apply a checklist template → **Request from customer**.
-6. Run the worker: `curl -X POST "localhost:4321/api/ops/followups?secret=$WORKER_SECRET"` — the customer receives a request naming one real checklist item.
+6. Run the worker: `curl -X POST -H "x-worker-secret: $WORKER_SECRET" localhost:4321/api/ops/followups` — the customer receives a request naming one real checklist item.
 7. Upload a document on the case page, then **Reject** it with a reason — the customer receives that exact reason and the case returns to `DOCUMENTS_INCOMPLETE`. **Accept** instead and completion advances.
 8. Accept every required document → the case flips to `READY_FOR_ANALYSIS`, the officer is notified, and `/ops/customers/<id>` shows the complete audit timeline.

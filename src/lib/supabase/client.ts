@@ -1,5 +1,6 @@
-import { createBrowserClient, createServerClient } from "@supabase/ssr";
+import { createServerClient } from "@supabase/ssr";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { SESSION_COOKIE } from "../auth/request-guard";
 
 /**
  * SUPABASE CLIENTS
@@ -33,12 +34,16 @@ export function hasServiceRole(): boolean {
   return Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY);
 }
 
-/** Browser client. Anon key only — RLS is the security boundary. */
-export function browserClient(): SupabaseClient {
+/**
+ * Browser client. Anon key plus the caller's own short-lived access token, asked
+ * for when needed; RLS is the security boundary. It has no `auth`: the session
+ * itself lives in a cookie no script can read.
+ */
+export function browserClient(accessToken: () => Promise<string | null>): SupabaseClient {
   const url = supabaseUrl();
   const key = anonKey();
   if (!url || !key) throw new Error("Supabase is not configured (NEXT_PUBLIC_SUPABASE_URL / _ANON_KEY)");
-  return createBrowserClient(url, key);
+  return createClient(url, key, { accessToken });
 }
 
 export interface CookieStore {
@@ -57,6 +62,7 @@ export function serverClient(cookies: CookieStore): SupabaseClient {
   const key = anonKey();
   if (!url || !key) throw new Error("Supabase is not configured");
   return createServerClient(url, key, {
+    cookieOptions: SESSION_COOKIE,
     cookies: {
       getAll: () => cookies.getAll(),
       setAll: (list) => {

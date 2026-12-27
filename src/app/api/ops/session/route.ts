@@ -2,13 +2,14 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { cacheKeyFromCookies, clearSessionCache, getSession } from "@/lib/auth/session";
 import { apiError, apiOk } from "@/lib/auth/http";
+import { isSupabaseConfigured, serverClient } from "@/lib/supabase/client";
 import { clientKey, rateLimit } from "@/lib/ops/ratelimit";
 
 /**
  * Session introspection and sign-out.
  *
  * Signing IN no longer happens here. Credentials go directly to Supabase Auth
- * from the browser, which sets an httpOnly session cookie. This app never sees,
+ * through the sign-in action, which sets an httpOnly session cookie. This app never
  * stores or hashes a password — which removes an entire class of risk, and means
  * disabling someone in Supabase disables them everywhere immediately.
  */
@@ -56,9 +57,8 @@ export async function GET(req: Request) {
 }
 
 /**
- * Sign out. Clearing the cookie is done by the Supabase client in the browser;
- * this endpoint additionally expires it server-side so a stale cookie left by a
- * failed client-side signOut cannot be replayed.
+ * Sign out: revoke the session with the auth service, then expire the cookie. The
+ * browser cannot do either, because the cookie is not readable there.
  */
 export async function DELETE() {
   // The session-cache module documents "sign-out calls clearSessionCache() for
@@ -67,13 +67,16 @@ export async function DELETE() {
   // and left the resolved entry warm for the rest of its 30s TTL. Anyone
   // holding a copy of the token (a shared machine, a proxy log) kept the old
   // answer for that window. Making the statement true costs three lines.
-  const key = cacheKeyFromCookies((await cookies()).getAll().map((c) => ({ name: c.name, value: c.value })));
+  const store = await cookies();
+  const names = store.getAll().map((c) => c.name).filter((n) => /^sb-.+-auth-token/.test(n));
+  const key = cacheKeyFromCookies(store.getAll().map((c) => ({ name: c.name, value: c.value })));
   if (key) clearSessionCache(key);
+  // Best effort: the cookie goes either way.
+  if (isSupabaseConfigured() && names.length) await serverClient(store).auth.signOut().catch(() => undefined);
 
   const res = apiOk({ signedOut: true });
-  const ref = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").match(/https:\/\/([^.]+)\./)?.[1];
-  for (const name of [`sb-${ref}-auth-token`, `sb-${ref}-auth-token.0`, `sb-${ref}-auth-token.1`, "ops_session"]) {
-    res.cookies.set(name, "", { httpOnly: true, path: "/", maxAge: 0, sameSite: "strict", secure: process.env.NODE_ENV === "production" });
+  for (const name of [...names, "ops_session"]) {
+    res.cookies.set(name, "", { httpOnly: true, path: "/", maxAge: 0, sameSite: "lax", secure: Boolean(process.env.VERCEL) });
   }
   return res;
 }

@@ -70,7 +70,7 @@ export async function POST(req: Request) {
     // in exactly the field that decides whose phone rings.
     const raw =
       Array.isArray(body.phones) ? body.phones.map(String)
-      : typeof body.phones === "string" ? body.phones.split(/[\s,;]+/)
+      : typeof body.phones === "string" ? body.phones.split(/[,;\r\n]+|\s+(?=\+)/)
       : [];
     const phones = raw.map((p) => p.trim()).filter(Boolean);
 

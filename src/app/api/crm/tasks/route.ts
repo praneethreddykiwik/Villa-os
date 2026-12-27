@@ -1,4 +1,4 @@
-import { readBody } from "@/lib/api-body";
+import { notText, readBody } from "@/lib/api-body";
 import { NextResponse } from "next/server";
 import { mutate, read, resolveBrandId } from "@/lib/db";
 import { uid } from "@/lib/ids";
@@ -12,6 +12,8 @@ export async function POST(req: Request) {
   if (denied) return denied;
 
   const body = ((await readBody(req)) as unknown) as Partial<CrmTask> & { brandId: string; title: string; dueAt: string };
+  const wrong = notText(body, "brandId", "title", "type", "dueAt", "assignedTo", "leadId", "contactId", "priority", "notes");
+  if (wrong) return NextResponse.json({ ok: false, error: `${wrong} must be text.` }, { status: 400 });
   if (!body.brandId || !body.title?.trim() || Number.isNaN(Date.parse(body.dueAt ?? ""))) {
     return NextResponse.json({ ok: false, error: "A task needs a title and a due date." }, { status: 400 });
   }
@@ -49,6 +51,9 @@ export async function PATCH(req: Request) {
     if (denied) return denied;
 
     const body = ((await readBody(req)) as unknown) as { taskId: string; status?: CrmTask["status"]; dueAt?: string };
+    if (notText(body, "taskId", "status", "dueAt") || (body.dueAt && Number.isNaN(Date.parse(body.dueAt)))) {
+      return NextResponse.json({ ok: false, error: "That change is not valid." }, { status: 400 });
+    }
     if (!body.taskId) {
       return NextResponse.json({ ok: false, error: "taskId is required" }, { status: 400 });
     }

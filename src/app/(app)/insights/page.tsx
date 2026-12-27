@@ -7,6 +7,7 @@ import { SuggestionCard } from "@/components/suggestion-card";
 import { hasLLM } from "@/lib/ai/provider";
 import { OperationsInsights } from "@/components/insights/operations-insights";
 import { CardSkeleton } from "@/components/skeletons";
+import { refusal } from "@/lib/auth/page-gate";
 
 export const dynamic = "force-dynamic";
 
@@ -31,6 +32,9 @@ export default async function InsightsPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const refused = await refusal();
+  if (refused) return refused;
+
   const sp = await searchParams;
   const { db, brand, brandId, range } = await pageContext(sp);
   const suggestions = generateSuggestions(db, brandId, range);

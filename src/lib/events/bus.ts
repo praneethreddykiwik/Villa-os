@@ -188,6 +188,8 @@ function isPrivateAddress(host: string): boolean {
   if (host === "::1" || host === "::") return true;
   // IPv6 unique-local (fc00::/7) and link-local (fe80::/10).
   if (/^f[cd][0-9a-f]{2}:/.test(host) || /^fe[89ab][0-9a-f]:/.test(host)) return true;
+  // Multicast, and two retired ways (::a.b.c.d and 6to4) of wrapping an IPv4 address.
+  if (/^ff/.test(host) || /^2002:/.test(host) || /^::(?!ffff:)[0-9a-f.:]+$/.test(host)) return true;
   // An IPv4 carried inside IPv6 — IPv4-mapped (::ffff:a.b.c.d, which Node also
   // spells ::ffff:hex:hex) and NAT64 (64:ff9b::/96) — reaches the IPv4 host, so
   // it inherits the IPv4 verdict.
@@ -204,7 +206,10 @@ function isPrivateV4(ip: string): boolean {
     (a === 169 && b === 254) ||
     (a === 172 && b >= 16 && b <= 31) ||
     (a === 192 && b === 168) ||
-    (a === 100 && b >= 64 && b <= 127) // CGNAT 100.64.0.0/10
+    (a === 100 && b >= 64 && b <= 127) || // CGNAT 100.64.0.0/10
+    (a === 192 && b === 0) || // protocol assignments
+    (a === 198 && (b === 18 || b === 19)) || // test networks
+    a >= 224 // multicast and reserved
   );
 }
 

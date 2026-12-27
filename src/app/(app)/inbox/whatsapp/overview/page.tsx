@@ -34,6 +34,7 @@ import { STAGE_TONES, humanise, type PipelineStage } from "@/lib/osf/crm";
 import { SentimentPill } from "../crm/rankings/sentiment";
 import { configStatus } from "@/lib/osf/env";
 import { gatedLoad } from "@/lib/osf/queries";
+import { refusal } from "@/lib/auth/page-gate";
 
 export const dynamic = "force-dynamic";
 
@@ -45,6 +46,9 @@ function pct(ratio: number | null): string {
 }
 
 export default async function OverviewPage({ searchParams }: { searchParams: Promise<Search> }) {
+  const refused = await refusal();
+  if (refused) return refused;
+
   const sp = await searchParams;
   const range = parseRange(sp.range);
   const w = analyticsWindow(rangeToDays(range));

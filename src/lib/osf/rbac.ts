@@ -113,7 +113,7 @@ export async function currentMember(): Promise<Member | null> {
     const { data: byEmail } = await db()
       .from("villa_team_members")
       .select("id, name, email, role, department, is_active, auth_user_id")
-      .ilike("email", email)
+      .ilike("email", email.replace(/[\\%_]/g, "\\$&"))
       .is("auth_user_id", null)
       .maybeSingle();
 

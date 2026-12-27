@@ -6,7 +6,7 @@ import { isStorageSrc, resolveSrc } from "@/lib/media/store";
 import { mutate, read } from "@/lib/db";
 import { renderForFormats } from "@/lib/media/render";
 import type { MediaEdit, PostFormat } from "@/lib/types";
-import { guard } from "@/lib/auth/guard";
+import { guard, tooMany } from "@/lib/auth/guard";
 
 /**
  * Render a Studio edit into one file per required aspect ratio.
@@ -18,6 +18,8 @@ export async function POST(req: Request) {
   // which requires marketing.publish. Read permission is not enough to write.
   const denied = await guard("marketing.publish");
   if (denied) return denied;
+  const busy = await tooMany();
+  if (busy) return busy;
 
   const { assetId, edit, formats } = ((await readBody(req)) as unknown) as {
     assetId: string;

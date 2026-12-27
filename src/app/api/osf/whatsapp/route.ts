@@ -53,6 +53,10 @@ function mediaRefOf(
 export async function POST(request: Request) {
   // The signature is computed over the exact bytes Meta sent, so read the body
   // as text and parse it ourselves — request.json() would discard the original.
+  // Refused on its stated size, before a stranger can make us read it all.
+  if (Number(request.headers.get("content-length") ?? 0) > 1024 * 1024) {
+    return new Response("payload too large", { status: 413 });
+  }
   const raw = await request.text();
 
   if (!verifySignature(raw, request.headers.get("x-hub-signature-256"))) {
@@ -176,7 +180,7 @@ async function processWebhook(body: WhatsAppWebhookBody) {
             console.log(`[whatsapp] skipped (${outcome.reason}) for ${maskPhone(message.from)}`);
           }
         } catch (e) {
-          console.error(`[whatsapp] failed handling message from +${message.from}`, e);
+          console.error(`[whatsapp] failed handling message from ${maskPhone(message.from)}`, e);
           // Never leave a customer hanging on an internal fault.
           await sendText(
             message.from,

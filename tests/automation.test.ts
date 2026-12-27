@@ -116,9 +116,10 @@ describe("file checks", () => {
 });
 
 describe("workflow URL configuration", () => {
-  test("an unset URL names the setting instead of failing vaguely", () => {
+  test("an unset URL is explained without naming internal settings", () => {
     delete process.env.N8N_VIDEO_FORM_URL;
-    assert.match(V.videoFormUrlProblem() ?? "", /N8N_VIDEO_FORM_URL/);
+    assert.match(V.videoFormUrlProblem() ?? "", /not been set up/);
+    assert.doesNotMatch(V.videoFormUrlProblem() ?? "", /_URL|environment/);
   });
 
   test("a blank value counts as unset, not as a usable URL", () => {

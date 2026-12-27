@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui";
 import { N8nPanel } from "@/components/automation/n8n-panel";
 import { INBOUND_PATH } from "@/lib/automation/types";
 import { recentSubmissions, videoFormUrlProblem } from "@/lib/automation/video-post";
+import { refusal } from "@/lib/auth/page-gate";
 
 export const dynamic = "force-dynamic";
 
@@ -27,6 +28,9 @@ export default async function AutomationPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const refused = await refusal();
+  if (refused) return refused;
+
   const sp = await searchParams;
   const { db, brand, brandId } = await pageContext(sp);
 

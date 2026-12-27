@@ -57,7 +57,7 @@ export async function POST(req: Request) {
       return apiFail(`That upload is ${(declared / 1048576).toFixed(0)} MB. The limit is ${MAX_BYTES / 1048576} MB.`, 413);
     }
 
-    const form = await req.formData();
+    const form = await req.formData().catch(() => new FormData());
     const file = form.get("file");
     if (!(file instanceof File)) {
       return apiFail("No file received. Attach it as the `file` field.", 400);
@@ -156,7 +156,7 @@ export async function GET() {
 
     const assets = await listMedia(sb, session.orgId);
     const withUrls = await Promise.all(
-      assets.map(async (a) => ({ ...a, url: await signedUrl(sb, a.storagePath) })),
+      assets.map(async (a) => ({ ...a, url: await signedUrl(sb, a.storagePath).catch(() => null) })),
     );
     return apiOk({ assets: withUrls });
   } catch (e) {

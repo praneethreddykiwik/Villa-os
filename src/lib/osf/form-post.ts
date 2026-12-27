@@ -23,7 +23,7 @@ export async function readPost(request: Request): Promise<PostBody> {
   const values: Record<string, string> = {};
 
   if (json) {
-    const raw = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+    const raw = ((await request.json().catch(() => null)) ?? {}) as Record<string, unknown>;
     for (const [key, value] of Object.entries(raw)) {
       if (value === null || value === undefined) continue;
       values[key] = typeof value === "string" ? value : String(value);
@@ -130,6 +130,11 @@ export function respond(
   redirectTo: string,
   result: ActionResult,
 ): NextResponse {
+  // The database's own words name tables and columns. They go to the log.
+  if (!result.ok && /violates|constraint|invalid input|syntax for|relation "|column |duplicate key|schema cache|PGRST/i.test(result.error)) {
+    console.error("[form-post]", result.error);
+    result = { ok: false, error: "That could not be saved. Check what you entered and try again." };
+  }
   if (body.json) {
     return result.ok
       ? NextResponse.json(result)

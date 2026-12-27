@@ -20,6 +20,7 @@ import { RefreshOnce } from "@/components/refresh-once";
 import { AdsCard } from "@/components/analytics/ads-card";
 import { SalesOverview, SalesOverviewSkeleton } from "@/components/dashboard/sales-overview";
 import { getSession, hasPermission } from "@/lib/auth/session";
+import { refusal } from "@/lib/auth/page-gate";
 
 export const dynamic = "force-dynamic";
 
@@ -28,6 +29,9 @@ export default async function DashboardPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const refused = await refusal();
+  if (refused) return refused;
+
   const sp = await searchParams;
   // Rows older than ten minutes kick a background refresh; the page renders the
   // store as it stands and RefreshOnce pulls the new numbers in a moment later.

@@ -9,6 +9,7 @@ import { buildBriefing } from "@/lib/ops/sales";
 import { Badge, Bar, Card, SectionTitle, Stat } from "@/components/ui";
 import { CustomerControls } from "@/components/ops/customer-controls";
 import { SalesActions } from "@/components/ops/sales-actions";
+import { refusal } from "@/lib/auth/page-gate";
 
 export const dynamic = "force-dynamic";
 
@@ -16,6 +17,9 @@ export const dynamic = "force-dynamic";
 const ACTOR_TONE = { ai: "brand", human: "good", customer: "neutral", system: "neutral" } as const;
 
 export default async function Customer360({ params }: { params: Promise<{ id: string }> }) {
+  const refused = await refusal();
+  if (refused) return refused;
+
   // params and the session are independent — resolve them together rather than
   // paying the session round trip after the params promise has already settled.
   const [{ id }, session] = await Promise.all([params, sessionFromCookies()]);

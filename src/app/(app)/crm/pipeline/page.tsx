@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { refusal } from "@/lib/auth/page-gate";
 
 /**
  * Moved to the records the agents actually write.
@@ -19,6 +20,9 @@ export default async function PipelineRedirect({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const refused = await refusal();
+  if (refused) return refused;
+
   const sp = await searchParams;
   const qs = new URLSearchParams();
   for (const [k, v] of Object.entries(sp)) {

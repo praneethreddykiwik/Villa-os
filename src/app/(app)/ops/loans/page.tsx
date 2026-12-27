@@ -6,10 +6,14 @@ import { sessionFromCookies } from "@/lib/ops/auth";
 import { defaultChecklist, loanWorkspace } from "@/lib/ops/loan";
 import { Badge, Bar, Card, SectionTitle, Stat } from "@/components/ui";
 import { DefaultChecklistEditor } from "@/components/ops/default-checklist-editor";
+import { refusal } from "@/lib/auth/page-gate";
 
 export const dynamic = "force-dynamic";
 
 export default async function LoanWorkspacePage() {
+  const refused = await refusal();
+  if (refused) return refused;
+
   const session = await sessionFromCookies();
   if (!session) redirect("/ops");
   if (!["ADMIN", "LOAN_OFFICER"].includes(session.role)) redirect("/ops");

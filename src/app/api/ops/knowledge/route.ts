@@ -53,7 +53,7 @@ export async function POST(req: Request) {
   const denied = await guard("workflows.manage");
   if (denied) return denied;
   try {
-    const body = (await req.json().catch(() => ({}))) as EntryBody;
+    const body = (((await req.json().catch(() => null)) ?? {})) as EntryBody;
     const brandId = brandFrom(new URL(req.url), body);
     if (!brandId) return fail("No brand configured.", 404);
     if (body.resync) {
@@ -74,7 +74,7 @@ export async function PATCH(req: Request) {
   const denied = await guard("workflows.manage");
   if (denied) return denied;
   try {
-    const body = (await req.json().catch(() => ({}))) as EntryBody;
+    const body = (((await req.json().catch(() => null)) ?? {})) as EntryBody;
     const brandId = brandFrom(new URL(req.url), body);
     const e = body.entry;
     if (!e?.id) return fail("entry.id is required.", 400);

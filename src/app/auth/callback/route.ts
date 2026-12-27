@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
 import { isSupabaseConfigured } from "@/lib/supabase/client";
 import { logAuthEvent, stampLastLogin } from "@/lib/auth/audit";
+import { SESSION_COOKIE, safeNext } from "@/lib/auth/request-guard";
 import { clientKey } from "@/lib/ops/ratelimit";
 
 /**
@@ -21,11 +22,8 @@ import { clientKey } from "@/lib/ops/ratelimit";
 export async function GET(req: NextRequest) {
   const url = new URL(req.url);
   const code = url.searchParams.get("code");
-  const raw = url.searchParams.get("next") ?? "/ops";
-
-  // Never redirect off-site. "//evil.example" is a protocol-relative URL, so
-  // checking only for a leading slash is not enough.
-  const next = raw.startsWith("/") && !raw.startsWith("//") ? raw : "/ops";
+  // Never redirect off-site.
+  const next = safeNext(url.searchParams.get("next"));
 
   const fail = (reason: string) =>
     NextResponse.redirect(new URL(`/signin?error=${encodeURIComponent(reason)}`, url.origin));
@@ -38,6 +36,7 @@ export async function GET(req: NextRequest) {
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
+      cookieOptions: SESSION_COOKIE,
       cookies: {
         getAll: () => store.getAll(),
         setAll: (list) => {

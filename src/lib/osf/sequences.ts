@@ -135,6 +135,9 @@ export async function runDueSequenceSteps(): Promise<{
       counts[outcome] += 1;
     } catch (e) {
       counts.failed += 1;
+      // Six hours, not ten minutes: whatever refused it will refuse it again.
+      await supabase.from("villa_sequence_enrollments")
+        .update({ next_run_at: new Date(Date.now() + 6 * 3_600_000).toISOString() }).eq("id", enrollment.id);
       console.error(`[sequences] step failed for enrollment ${enrollment.id}`, e);
     }
   }
@@ -225,7 +228,11 @@ async function fireStep(
         .eq("id", step.asset_id)
         .maybeSingle();
       if (asset?.shareable_by_ai) {
-        await sendMedia(lead.phone as string, asset.url, asset.kind as AssetKind);
+        // The words have already arrived. Failing the step here would send them
+        // again on the next run, and every run after that.
+        await sendMedia(lead.phone as string, asset.url, asset.kind as AssetKind).catch((e) =>
+          console.error(`[sequences] file not sent for enrollment ${enrollment.id}`, e),
+        );
       }
     }
   } else if (step.template_id) {

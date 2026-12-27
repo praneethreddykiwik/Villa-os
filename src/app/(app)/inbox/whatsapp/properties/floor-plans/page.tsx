@@ -20,6 +20,7 @@ import {
   type AssetRow,
   type PlanGroup,
 } from "@/lib/osf/properties";
+import { refusal } from "@/lib/auth/page-gate";
 
 export const dynamic = "force-dynamic";
 
@@ -39,6 +40,9 @@ export default async function FloorPlansPage({
 }: {
   searchParams: Promise<{ kind?: string }>;
 }) {
+  const refused = await refusal();
+  if (refused) return refused;
+
   const { kind } = await searchParams;
 
   const page = await gatedLoad({ table: "villa_assets", migration: "001_schema.sql" }, planAssets);

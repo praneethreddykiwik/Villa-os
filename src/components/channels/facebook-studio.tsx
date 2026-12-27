@@ -22,11 +22,15 @@ interface FacebookStudioResponse {
     url: string;
   };
   totals?: {
-    reach: number;
-    impressions: number;
-    plays: number;
-    followers?: number;
+    reach: number | null;
+    impressions: number | null;
+    plays: number | null;
+    followers: number | null;
+    likes: number | null;
+    comments: number | null;
   };
+  /** True only when the platform itself answered just now. */
+  live?: boolean;
   posts?: FacebookUploadItem[];
   lastSyncedAt?: string;
   error?: string;
@@ -65,7 +69,7 @@ export function FacebookStudio({ brandId }: { brandId: string }) {
     setRefreshing(true);
     let failed = false;
 
-    return fetch(`/api/channels/facebook/posts`, { cache: "no-store", signal: signal() })
+    return fetch(`/api/channels/facebook/posts?brandId=${encodeURIComponent(brandId)}`, { cache: "no-store", signal: signal() })
       .then((r) => r.json() as Promise<FacebookStudioResponse>)
       .then((res) => {
         if (res.ok) {
@@ -87,7 +91,7 @@ export function FacebookStudio({ brandId }: { brandId: string }) {
         setRefreshing(false);
       })
       .then(() => !failed);
-  }, [signal]);
+  }, [brandId, signal]);
 
   useEffect(() => {
     void fetchStudio();
@@ -101,10 +105,7 @@ export function FacebookStudio({ brandId }: { brandId: string }) {
   const completed = posts.filter((p) => p.status === "completed");
   const latest = completed[0] || posts[0];
 
-  const totalReach = totals?.reach ?? 88;
-  const totalViews = totals?.plays ?? totals?.impressions ?? 96;
-  const totalLikes = 1;
-  const totalComments = 0;
+  const known = (n: number | null | undefined) => (n === null || n === undefined ? "—" : fmt.n(n));
 
   return (
     <div className="space-y-6">
@@ -118,18 +119,18 @@ export function FacebookStudio({ brandId }: { brandId: string }) {
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-lg font-bold tracking-tight text-mist-100">
-                  {page?.name || "Kiwik.One"}
+                  {page?.name || "Facebook"}
                 </h2>
-                <Badge tone="good" className="text-[12px]">
-                  <CheckCircle2 size={10} className="mr-0.5" /> Studio Connected
-                </Badge>
+                {page && (
+                  <Badge tone="good" className="text-[12px]">
+                    <CheckCircle2 size={10} className="mr-0.5" /> Connected
+                  </Badge>
+                )}
               </div>
               <p className="mt-0.5 flex items-center gap-2 text-xs text-mist-400">
                 <span className="font-semibold text-mist-300">Facebook Page</span>
                 <span>·</span>
-                <span>Page ID: {page?.id || "61594222312601"}</span>
-                <span>·</span>
-                <span>Software company</span>
+                <span>{page ? "Connected" : error ? "Not connected" : "Loading…"}</span>
               </p>
             </div>
           </div>
@@ -137,8 +138,8 @@ export function FacebookStudio({ brandId }: { brandId: string }) {
           <div className="flex items-center gap-3">
             {/* Live Indicator */}
             <div className="flex items-center gap-2 rounded-lg border border-ink-800 bg-ink-900/70 px-3 py-1 text-[12px] backdrop-blur-md">
-              <span className="beacon-dot bg-good-400" />
-              <span className="font-medium text-good-400">Live</span>
+              <span className={data?.live ? "beacon-dot bg-good-400" : "h-1.5 w-1.5 rounded-full bg-mist-500"} />
+              <span className={data?.live ? "font-medium text-good-400" : "font-medium text-mist-400"}>{data?.live ? "Live" : "No live numbers"}</span>
               <span className="tnum text-[12px] text-mist-500">
                 {lastUpdated ? `updated ${clock(lastUpdated)}` : "connecting…"}
               </span>
@@ -154,7 +155,7 @@ export function FacebookStudio({ brandId }: { brandId: string }) {
               </button>
             </div>
 
-            {page && (
+            {page?.url && (
               <a
                 href={page.url}
                 target="_blank"
@@ -173,11 +174,11 @@ export function FacebookStudio({ brandId }: { brandId: string }) {
         <div className="mt-5 grid grid-cols-2 gap-3 border-t border-ink-800/60 pt-4 sm:grid-cols-5">
           {page ? (
             <>
-              <StudioStatCard icon={Users} label="Page Audience" value={`${fmt.full(totalReach)} reach`} tone="text-brand-400" />
-              <StudioStatCard icon={Tv2} label="Reels & Videos" value={fmt.full(completed.length || 1)} tone="text-mist-300" />
-              <StudioStatCard icon={Eye} label="Reel Plays" value={fmt.n(totalViews)} tone="text-brand-400" />
-              <StudioStatCard icon={ThumbsUp} label="Reel Likes" value={fmt.n(totalLikes)} tone="text-good-400" />
-              <StudioStatCard icon={MessageCircle} label="Comments" value={fmt.n(totalComments)} tone="text-warn-400" />
+              <StudioStatCard icon={Users} label="Followers" value={known(totals?.followers)} tone="text-brand-400" />
+              <StudioStatCard icon={Tv2} label="Reels & Videos" value={fmt.full(completed.length)} tone="text-mist-300" />
+              <StudioStatCard icon={Eye} label="Plays" value={known(totals?.plays)} tone="text-brand-400" />
+              <StudioStatCard icon={ThumbsUp} label="Likes" value={known(totals?.likes)} tone="text-good-400" />
+              <StudioStatCard icon={MessageCircle} label="Comments" value={known(totals?.comments)} tone="text-warn-400" />
             </>
           ) : (
             Array.from({ length: 5 }, (_, i) => <StatSkeleton key={i} />)
@@ -190,7 +191,7 @@ export function FacebookStudio({ brandId }: { brandId: string }) {
         <Card className="border-blue-500/20 bg-gradient-to-br from-blue-950/15 via-ink-950/40 to-ink-900/40">
           <SectionTitle
             title="Latest Reel Performance"
-            hint="Real-time performance and audience response for your most recent Facebook upload"
+            hint="How your most recent Facebook post is doing"
             action={
               latest.postUrl ? (
                 <a
@@ -224,9 +225,6 @@ export function FacebookStudio({ brandId }: { brandId: string }) {
               <span className="pointer-events-none absolute bottom-2 left-2 flex items-center gap-1 rounded bg-black/75 px-1.5 py-0.5 text-[12px] font-semibold text-white backdrop-blur-md">
                 <Play size={9} fill="currentColor" /> Reel
               </span>
-              <span className="pointer-events-none absolute bottom-2 right-2 rounded bg-black/75 px-1.5 py-0.5 text-[12px] font-semibold text-white backdrop-blur-md">
-                90s
-              </span>
             </div>
 
             {/* Performance metrics breakdown */}
@@ -234,7 +232,7 @@ export function FacebookStudio({ brandId }: { brandId: string }) {
               <div>
                 <div className="flex items-center gap-2">
                   <span className="rounded-lg bg-blue-500/15 px-2 py-0.5 text-[12px] font-medium text-blue-700 dark:text-blue-300 border border-blue-500/30">
-                    Ranking: 1 of {completed.length || 1}
+                    Latest of {completed.length}
                   </span>
                   <span className="text-[12px] text-mist-400">Published {relative(latest.uploadedAt)}</span>
                 </div>
@@ -249,7 +247,7 @@ export function FacebookStudio({ brandId }: { brandId: string }) {
                     <Eye size={13} />
                     <span className="text-[12px] font-medium  text-mist-500">Plays</span>
                   </div>
-                  <p className="tnum mt-1 text-[18px] font-bold text-mist-100">{fmt.n(totalViews)}</p>
+                  <p className="tnum mt-1 text-[18px] font-bold text-mist-100">{known(latest.impressions)}</p>
                   <p className="text-[12px] text-mist-400">Facebook Views</p>
                 </div>
 
@@ -258,7 +256,7 @@ export function FacebookStudio({ brandId }: { brandId: string }) {
                     <ThumbsUp size={13} />
                     <span className="text-[12px] font-medium  text-mist-500">Likes</span>
                   </div>
-                  <p className="tnum mt-1 text-[18px] font-bold text-good-400">{fmt.n(totalLikes)}</p>
+                  <p className="tnum mt-1 text-[18px] font-bold text-good-400">{known(latest.likes)}</p>
                   <p className="text-[12px] text-mist-400">Reactions</p>
                 </div>
 
@@ -267,7 +265,7 @@ export function FacebookStudio({ brandId }: { brandId: string }) {
                     <MessageCircle size={13} />
                     <span className="text-[12px] font-medium  text-mist-500">Comments</span>
                   </div>
-                  <p className="tnum mt-1 text-[18px] font-bold text-mist-100">{fmt.n(totalComments)}</p>
+                  <p className="tnum mt-1 text-[18px] font-bold text-mist-100">{known(latest.comments)}</p>
                   <p className="text-[12px] text-mist-400">Discussion</p>
                 </div>
 
@@ -276,7 +274,7 @@ export function FacebookStudio({ brandId }: { brandId: string }) {
                     <Globe2 size={13} />
                     <span className="text-[12px] font-medium  text-mist-500">Reach</span>
                   </div>
-                  <p className="tnum mt-1 text-[18px] font-bold text-brand-400">{fmt.n(totalReach)}</p>
+                  <p className="tnum mt-1 text-[18px] font-bold text-brand-400">{known(latest.reach)}</p>
                   <p className="text-[12px] text-mist-400">Unique accounts</p>
                 </div>
               </div>
@@ -289,7 +287,7 @@ export function FacebookStudio({ brandId }: { brandId: string }) {
       <Card>
         <SectionTitle
           title="Channel Content"
-          hint={`Every video and reel published to ${page?.name || "Kiwik.One"}, synchronized live`}
+          hint={`Every video and reel published to ${page?.name || "Facebook"}`}
         />
 
         {loading ? (
@@ -391,9 +389,9 @@ function FacebookStudioRow({
         <td className="py-2.5 text-mist-400">
           <span title={fullStamp(post.uploadedAt)}>{relative(post.uploadedAt)}</span>
         </td>
-        <td className="tnum py-2.5 text-right font-semibold text-mist-100">{fmt.n(post.impressions ?? 96)}</td>
-        <td className="tnum py-2.5 text-right text-good-400">1</td>
-        <td className="tnum py-2.5 text-right text-mist-300">0</td>
+        <td className="tnum py-2.5 text-right font-semibold text-mist-100">{post.impressions === undefined ? "—" : fmt.n(post.impressions)}</td>
+        <td className="tnum py-2.5 text-right text-good-400">{post.likes ?? "—"}</td>
+        <td className="tnum py-2.5 text-right text-mist-300">{post.comments ?? "—"}</td>
         <td className="py-2.5 text-right">
           {post.postUrl ? (
             <a

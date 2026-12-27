@@ -1,3 +1,4 @@
+import { plainError } from "../plain-error";
 import { logActivity } from "./activities";
 import { configStatus, env } from "./env";
 import { db } from "./supabase";
@@ -575,7 +576,7 @@ export async function sendWhatsAppText(input: {
       return { ok: false, error: "This lead has no phone number to send to." };
     }
   } catch (e) {
-    return { ok: false, error: e instanceof Error ? e.message : "Send failed." };
+    return notSent(e, channelLabel(target.conversation.channel));
   }
 
   await recordOutbound({
@@ -585,6 +586,13 @@ export async function sendWhatsAppText(input: {
     activityDescription: "Rep replied on WhatsApp",
   });
   return { ok: true, messageId };
+}
+
+/** The full reason goes to the log; the person typing gets words they can act on. */
+function notSent(e: unknown, network: string): { ok: false; error: string } {
+  const raw = e instanceof Error ? e.message : "Send failed.";
+  console.error("[reply]", raw);
+  return { ok: false, error: plainError(raw, network, "reply") };
 }
 
 /** Meta's rule: lowercase letters, digits and underscores only. */
@@ -605,7 +613,7 @@ export async function sendWhatsAppTemplate(input: {
   if (!TEMPLATE_NAME.test(name)) {
     return {
       ok: false,
-      error: `"${input.templateName}" isn't a valid template name — Meta allows lowercase letters, digits and underscores.`,
+      error: `"${input.templateName}" isn't a valid template name. Use lowercase letters, digits and underscores.`,
     };
   }
 
@@ -640,7 +648,7 @@ export async function sendWhatsAppTemplate(input: {
       params: input.params ?? [],
     }));
   } catch (e) {
-    return { ok: false, error: e instanceof Error ? e.message : "WhatsApp send failed." };
+    return notSent(e, "WhatsApp");
   }
 
   // The rendered body lives in Meta's template library, not here, so the thread

@@ -3,6 +3,7 @@ import { plainError } from "@/lib/plain-error";
 import { pageContext } from "@/lib/page-context";
 import { TopBar } from "@/components/shell";
 import { Card, SectionTitle, Badge } from "@/components/ui";
+import { refusal } from "@/lib/auth/page-gate";
 
 export const dynamic = "force-dynamic";
 
@@ -19,6 +20,9 @@ export default async function ActivityPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const refused = await refusal();
+  if (refused) return refused;
+
   const sp = await searchParams;
   const { db, brand, brandId } = await pageContext(sp);
   const items = db.activity.filter((a) => a.brandId === brandId);

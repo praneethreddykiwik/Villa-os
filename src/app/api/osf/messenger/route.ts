@@ -66,6 +66,10 @@ export async function POST(request: Request) {
   const config = messengerConfig();
   if (!config) return new NextResponse("Invalid signature", { status: 401 });
 
+  // Refused on its stated size, before a stranger can make us read it all.
+  if (Number(request.headers.get("content-length") ?? 0) > 1024 * 1024) {
+    return new Response("payload too large", { status: 413 });
+  }
   const raw = await request.text();
 
   if (!verifySignature(raw, request.headers.get("x-hub-signature-256"), config.appSecret)) {

@@ -58,7 +58,7 @@ export function videoFormUrl(): string {
 export function videoFormUrlProblem(): string | null {
   const url = videoFormUrl();
   if (!url) {
-    return `Publishing workflow URL is not configured. Set ${VIDEO_FORM_URL_SETTING} in the environment or save one under "Configure Endpoint".`;
+    return "Video publishing has not been set up yet.";
   }
   const problem = checkWebhookUrl(url);
   return problem ? `Workflow URL is not usable: ${problem}` : null;

@@ -18,21 +18,22 @@ interface InstagramStudioResponse {
   profile?: {
     handle: string;
     displayName: string;
-    followers: number;
-    following: number;
+    followers: number | null;
     totalPosts: number;
     profilePic: string;
     url: string;
   };
   totals?: {
-    views: number;
-    reach?: number;
-    impressions?: number;
-    profileViews?: number;
-    likes: number;
-    comments: number;
-    saves?: number;
+    views: number | null;
+    reach: number | null;
+    impressions: number | null;
+    profileViews: number | null;
+    likes: number | null;
+    comments: number | null;
+    saves: number | null;
   };
+  /** True only when the platform itself answered just now. */
+  live?: boolean;
   media?: InstagramMediaItem[];
   lastSyncedAt?: string;
   error?: string;
@@ -71,7 +72,7 @@ export function InstagramStudio({ brandId }: { brandId: string }) {
     setRefreshing(true);
     let failed = false;
 
-    return fetch(`/api/channels/instagram/posts`, { cache: "no-store", signal: signal() })
+    return fetch(`/api/channels/instagram/posts?brandId=${encodeURIComponent(brandId)}`, { cache: "no-store", signal: signal() })
       .then((r) => r.json() as Promise<InstagramStudioResponse>)
       .then((res) => {
         if (res.ok) {
@@ -93,7 +94,7 @@ export function InstagramStudio({ brandId }: { brandId: string }) {
         setRefreshing(false);
       })
       .then(() => !failed);
-  }, [signal]);
+  }, [brandId, signal]);
 
   useEffect(() => {
     void fetchStudio();
@@ -105,6 +106,7 @@ export function InstagramStudio({ brandId }: { brandId: string }) {
   const totals = data?.totals;
   const media = data?.media ?? [];
   const latest = media[0];
+  const known = (n: number | null | undefined) => (n === null || n === undefined ? "—" : fmt.n(n));
 
   return (
     <div className="space-y-6">
@@ -129,14 +131,16 @@ export function InstagramStudio({ brandId }: { brandId: string }) {
                 <h2 className="text-lg font-bold tracking-tight text-mist-100">
                   {profile?.displayName || "Instagram Studio"}
                 </h2>
-                <Badge tone="good" className="text-[12px]">
-                  <CheckCircle2 size={10} className="mr-0.5" /> Studio Connected
-                </Badge>
+                {profile && (
+                  <Badge tone="good" className="text-[12px]">
+                    <CheckCircle2 size={10} className="mr-0.5" /> Connected
+                  </Badge>
+                )}
               </div>
               <p className="mt-0.5 flex items-center gap-2 text-xs text-mist-400">
-                <span className="font-semibold text-mist-300">{profile?.handle || "@kiwik.one1"}</span>
+                <span className="font-semibold text-mist-300">{profile?.handle || "Instagram"}</span>
                 <span>·</span>
-                <span>{profile ? `${fmt.full(profile.followers)} followers` : "Loading channel…"}</span>
+                <span>{profile ? `${known(profile.followers)} followers` : error ? "Not connected" : "Loading channel…"}</span>
                 <span>·</span>
                 <span>{profile ? `${fmt.full(profile.totalPosts)} posts` : "—"}</span>
               </p>
@@ -146,8 +150,8 @@ export function InstagramStudio({ brandId }: { brandId: string }) {
           <div className="flex items-center gap-3">
             {/* Live Indicator */}
             <div className="flex items-center gap-2 rounded-lg border border-ink-800 bg-ink-900/70 px-3 py-1 text-[12px] backdrop-blur-md">
-              <span className="beacon-dot bg-good-400" />
-              <span className="font-medium text-good-400">Live</span>
+              <span className={data?.live ? "beacon-dot bg-good-400" : "h-1.5 w-1.5 rounded-full bg-mist-500"} />
+              <span className={data?.live ? "font-medium text-good-400" : "font-medium text-mist-400"}>{data?.live ? "Live" : "No live numbers"}</span>
               <span className="tnum text-[12px] text-mist-500">
                 {lastUpdated ? `updated ${clock(lastUpdated)}` : "connecting…"}
               </span>
@@ -182,11 +186,11 @@ export function InstagramStudio({ brandId }: { brandId: string }) {
         <div className="mt-5 grid grid-cols-2 gap-3 border-t border-ink-800/60 pt-4 sm:grid-cols-5">
           {profile && totals ? (
             <>
-              <StudioStatCard icon={Users} label="Followers" value={fmt.full(profile.followers)} tone="text-brand-400" />
-              <StudioStatCard icon={Globe2} label="Unique Reach" value={fmt.n(totals.reach ?? totals.views)} tone="text-good-400" />
-              <StudioStatCard icon={Eye} label="Reel Views" value={fmt.n(totals.views)} tone="text-brand-400" />
-              <StudioStatCard icon={Heart} label="Total Likes" value={fmt.n(totals.likes)} tone="text-bad-400" />
-              <StudioStatCard icon={MessageCircle} label="Total Comments" value={fmt.n(totals.comments)} tone="text-warn-400" />
+              <StudioStatCard icon={Users} label="Followers" value={known(profile.followers)} tone="text-brand-400" />
+              <StudioStatCard icon={Globe2} label="Unique Reach" value={known(totals.reach)} tone="text-good-400" />
+              <StudioStatCard icon={Eye} label="Reel Views" value={known(totals.views)} tone="text-brand-400" />
+              <StudioStatCard icon={Heart} label="Total Likes" value={known(totals.likes)} tone="text-bad-400" />
+              <StudioStatCard icon={MessageCircle} label="Total Comments" value={known(totals.comments)} tone="text-warn-400" />
             </>
           ) : (
             Array.from({ length: 5 }, (_, i) => <StatSkeleton key={i} />)
@@ -236,7 +240,7 @@ export function InstagramStudio({ brandId }: { brandId: string }) {
               <div>
                 <div className="flex items-center gap-2">
                   <span className="rounded-lg bg-pink-500/15 px-2 py-0.5 text-[12px] font-medium text-pink-700 dark:text-pink-300 border border-pink-500/30">
-                    Ranking by views: 1 of {media.length}
+                    Latest of {media.length}
                   </span>
                   <span className="text-[12px] text-mist-400">Published {relative(latest.publishedAt)}</span>
                 </div>
@@ -260,7 +264,7 @@ export function InstagramStudio({ brandId }: { brandId: string }) {
                     <Globe2 size={13} />
                     <span className="text-[12px] font-medium  text-mist-500">Reach</span>
                   </div>
-                  <p className="tnum mt-1 text-[18px] font-bold text-good-400">{fmt.full(latest.reach ?? latest.views)}</p>
+                  <p className="tnum mt-1 text-[18px] font-bold text-good-400">{known(latest.reach)}</p>
                   <p className="text-[12px] text-mist-400">Unique accounts</p>
                 </div>
 
@@ -287,7 +291,7 @@ export function InstagramStudio({ brandId }: { brandId: string }) {
                     <Sparkles size={13} />
                     <span className="text-[12px] font-medium  text-mist-500">Saves</span>
                   </div>
-                  <p className="tnum mt-1 text-[18px] font-bold text-brand-400">{fmt.full(latest.saves ?? 0)}</p>
+                  <p className="tnum mt-1 text-[18px] font-bold text-brand-400">{known(latest.saves)}</p>
                   <p className="text-[12px] text-mist-400">Bookmarks</p>
                 </div>
               </div>
@@ -300,7 +304,7 @@ export function InstagramStudio({ brandId }: { brandId: string }) {
       <Card>
         <SectionTitle
           title="Channel Content"
-          hint={`All reels and posts on ${profile?.handle || "@kiwik.one1"}, synchronized live`}
+          hint={`All reels and posts on ${profile?.handle || "Instagram"}`}
         />
 
         {loading ? (

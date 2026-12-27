@@ -23,6 +23,7 @@ import {
 } from "@/lib/osf/crm";
 import { gatedLoad } from "@/lib/osf/queries";
 import StageMove from "./StageMove";
+import { refusal } from "@/lib/auth/page-gate";
 
 export const dynamic = "force-dynamic";
 
@@ -34,6 +35,9 @@ export default async function PipelinePage({
 }: {
   searchParams: Promise<{ error?: string }>;
 }) {
+  const refused = await refusal();
+  if (refused) return refused;
+
   const { error } = await searchParams;
   const page = await gatedLoad(null, pipelineBoard);
 

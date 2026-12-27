@@ -2,13 +2,15 @@ import { readBody } from "@/lib/api-body";
 import { NextResponse } from "next/server";
 import { mutate, read } from "@/lib/db";
 import { draftReply } from "@/lib/ai/reviews";
-import { guard } from "@/lib/auth/guard";
+import { guard, tooMany } from "@/lib/auth/guard";
 import { apiError, apiFail, apiOk } from "@/lib/auth/http";
 
 /** Draft (or publish) a review reply. Drafting never posts — a human clicks send. */
 export async function POST(req: Request) {
   const denied = await guard("customers.write");
   if (denied) return denied;
+  const busy = await tooMany();
+  if (busy) return busy;
 
   try {
     let body: { reviewId?: string; publish?: boolean; text?: string };
@@ -54,6 +56,8 @@ export async function POST(req: Request) {
 export async function PUT(req: Request) {
   const denied = await guard("customers.write");
   if (denied) return denied;
+  const busy = await tooMany();
+  if (busy) return busy;
 
   const { brandId, minRating = 4 } = ((await readBody(req)) as unknown) as { brandId: string; minRating?: number };
   const db = read();

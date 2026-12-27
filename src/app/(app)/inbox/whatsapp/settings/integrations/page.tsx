@@ -9,6 +9,7 @@ import {
   type IntegrationState,
   type IntegrationStatus,
 } from "@/lib/osf/settings";
+import { refusal } from "@/lib/auth/page-gate";
 
 export const dynamic = "force-dynamic";
 
@@ -50,6 +51,9 @@ const PLAIN: Record<string, [name: string, role: string]> = {
 const CATEGORY_ORDER = ["Data", "AI", "Messaging", "Security", "Automation", "Advertising"];
 
 export default async function IntegrationsPage({ searchParams }: { searchParams: Promise<Search> }) {
+  const refused = await refusal();
+  if (refused) return refused;
+
   const sp = await searchParams;
   const error = Array.isArray(sp.error) ? sp.error[0] : sp.error;
 

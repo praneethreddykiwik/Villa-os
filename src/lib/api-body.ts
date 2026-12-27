@@ -14,3 +14,14 @@ export async function readBody<T extends object>(req: Request): Promise<Partial<
     return {};
   }
 }
+
+/**
+ * The first of these fields that is present but is not plain text, or null.
+ *
+ * An object saved where a name belongs does not fail when it is saved; it fails
+ * later, on every screen that tries to show it, for everybody.
+ */
+export function notText(body: object, ...fields: string[]): string | null {
+  const b = body as Record<string, unknown>;
+  return fields.find((f) => b[f] !== undefined && b[f] !== null && typeof b[f] !== "string") ?? null;
+}

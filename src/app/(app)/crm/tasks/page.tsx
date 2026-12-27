@@ -4,6 +4,7 @@ import { TopBar } from "@/components/shell";
 import { Stat } from "@/components/ui";
 import { TasksList } from "@/components/crm/tasks-list";
 import { CrmEmpty } from "../_empty";
+import { refusal } from "@/lib/auth/page-gate";
 
 export const dynamic = "force-dynamic";
 
@@ -12,6 +13,9 @@ export default async function TasksPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const refused = await refusal();
+  if (refused) return refused;
+
   const sp = await searchParams;
   const { db, brand, brandId } = await pageContext(sp);
   const tasks = db.crmTasks.filter((t) => t.brandId === brandId);

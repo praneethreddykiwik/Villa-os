@@ -4,6 +4,7 @@ import { DEFAULT_EDIT, hasFfmpeg } from "@/lib/media/render";
 import { TopBar } from "@/components/shell";
 import { Studio } from "@/components/studio";
 import { Badge } from "@/components/ui";
+import { refusal } from "@/lib/auth/page-gate";
 
 export const dynamic = "force-dynamic";
 
@@ -12,6 +13,9 @@ export default async function StudioPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const refused = await refusal();
+  if (refused) return refused;
+
   const sp = await searchParams;
   const { db, brand, brandId } = await pageContext(sp);
   const media = db.media.filter((m) => m.brandId === brandId);

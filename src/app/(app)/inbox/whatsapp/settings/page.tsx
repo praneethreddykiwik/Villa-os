@@ -3,6 +3,7 @@ import { AlertCircle, Plug, Save, Shield } from "lucide-react";
 import { Card, PageHeader, SetupNotice, formatDate } from "@/components/osf/ui";
 import { gatedLoad } from "@/lib/osf/queries";
 import { loadTenant, logoIsSameOrigin } from "@/lib/osf/settings";
+import { refusal } from "@/lib/auth/page-gate";
 
 export const dynamic = "force-dynamic";
 
@@ -20,6 +21,9 @@ const TIMEZONES = [
 ];
 
 export default async function SettingsPage({ searchParams }: { searchParams: Promise<Search> }) {
+  const refused = await refusal();
+  if (refused) return refused;
+
   const sp = await searchParams;
   const error = Array.isArray(sp.error) ? sp.error[0] : sp.error;
 

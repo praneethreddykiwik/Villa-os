@@ -1,4 +1,4 @@
-import { readBody } from "@/lib/api-body";
+import { notText, readBody } from "@/lib/api-body";
 import { NextResponse } from "next/server";
 import { mutate, read, resolveBrandId } from "@/lib/db";
 import { uid } from "@/lib/ids";
@@ -54,9 +54,10 @@ export async function PATCH(req: Request) {
       assignedTo?: string;
       kycStatus?: Lead["kycStatus"];
       siteVisitAt?: string;
-      patch?: Partial<Lead>;
     };
 
+    const wrong = notText(body, "leadId", "status", "assignedTo", "kycStatus", "siteVisitAt");
+    if (wrong) return NextResponse.json({ ok: false, error: `${wrong} must be text.` }, { status: 400 });
     if (!body.leadId) {
       return NextResponse.json({ ok: false, error: "leadId is required" }, { status: 400 });
     }
@@ -89,7 +90,6 @@ export async function PATCH(req: Request) {
       if (body.assignedTo) lead.assignedTo = body.assignedTo;
       if (body.kycStatus) lead.kycStatus = body.kycStatus;
       if (body.siteVisitAt) lead.siteVisitAt = body.siteVisitAt;
-      if (body.patch) Object.assign(lead, body.patch);
 
       lead.updatedAt = now;
       lead.score = scoreLead(lead);
@@ -118,6 +118,8 @@ export async function POST(req: Request) {
 
     const body = ((await readBody(req)) as unknown) as Partial<Lead> & { brandId: string; name: string; phone: string };
     
+    const wrong = notText(body, "brandId", "name", "phone", "email", "city", "status", "source", "brokerId", "projectInterest", "unitType", "assignedTo", "notes");
+    if (wrong) return NextResponse.json({ ok: false, error: `${wrong} must be text.` }, { status: 400 });
     if (!body.brandId || !body.name || !body.phone) {
       return NextResponse.json({ ok: false, error: "Missing required fields: brandId, name, phone" }, { status: 400 });
     }

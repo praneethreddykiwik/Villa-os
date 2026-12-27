@@ -1,7 +1,7 @@
 import { read, resolveBrandId } from "@/lib/db";
 import { guard } from "@/lib/auth/guard";
 import { apiError, apiFail, apiOk } from "@/lib/auth/http";
-import { actorLabel, getSession } from "@/lib/auth/session";
+import { actorLabel, getSession, hasPermission } from "@/lib/auth/session";
 import {
   ensureInventorySeed,
   InventoryError,
@@ -158,7 +158,15 @@ export async function PATCH(req: Request) {
       return apiFail("Nothing to change: send status, handoverStage or assignedTo.");
     }
 
-    const actor = actorLabel(await getSession());
+    const session = await getSession();
+    const actor = actorLabel(session);
+    // Overriding the sale rules is a manager's decision, not a field anyone can send.
+    if (body.override && !(session && hasPermission(session, "workflows.manage"))) {
+      return apiFail("Only a manager can override the sale rules.", 403);
+    }
+    if (body.customerId && !read().crmContacts.some((c) => c.id === body.customerId) && !read().customers.some((c) => c.id === body.customerId)) {
+      return apiFail("That customer does not exist.");
+    }
     const unit = setUnitStatus(body.unitId, (body.status as UnitStatus | undefined) ?? null, actor, {
       leadId: body.leadId,
       customerId: body.customerId,

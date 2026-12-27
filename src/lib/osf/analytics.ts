@@ -970,14 +970,13 @@ export type CsvValue = string | number | boolean | null | undefined;
  * A cell beginning `=`, `+` or `@` is evaluated as a formula by Excel and
  * Sheets, so a lead who enters `=HYPERLINK("http://evil","Click")` as their
  * name gets code running on whoever opens the export. Those get an apostrophe
- * prefix, which both tools strip on display. A leading `-` is guarded only
- * when a digit does not follow — quoting every negative number would corrupt
- * far more rows than it protects.
+ * prefix, which both tools strip on display. A leading `-` is guarded unless
+ * the whole cell is a plain number: "-2+3+cmd|..." starts with a digit too.
  */
 function csvField(value: CsvValue): string {
   if (value === null || value === undefined) return "";
   let s = typeof value === "string" ? value : String(value);
-  if (/^[=+@\t\r]/.test(s) || /^-(?![0-9.])/.test(s)) s = `'${s}`;
+  if (/^[=+@\t\r]/.test(s) || (s[0] === "-" && !/^-\d[\d,]*(\.\d+)?%?$/.test(s))) s = `'${s}`;
   if (/[",\r\n]/.test(s) || s !== s.trim()) return `"${s.replace(/"/g, '""')}"`;
   return s;
 }

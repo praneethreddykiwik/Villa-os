@@ -29,6 +29,7 @@ import {
   type TypeBoard,
   type UnitRow,
 } from "@/lib/osf/properties";
+import { refusal } from "@/lib/auth/page-gate";
 
 export const dynamic = "force-dynamic";
 
@@ -48,6 +49,9 @@ export default async function InventoryPage({
 }: {
   searchParams: Promise<{ unit?: string; error?: string }>;
 }) {
+  const refused = await refusal();
+  if (refused) return refused;
+
   const { unit: selectedId, error } = await searchParams;
 
   const page = await gatedLoad({ table: "villa_units", migration: "001_schema.sql" }, availabilityBoard);
@@ -122,8 +126,7 @@ export default async function InventoryPage({
           >
             <span className="block font-medium text-[var(--color-ink)]">No units are loaded.</span>
             <span className="mx-auto mt-2 block max-w-xl">
-              <code className="rounded bg-[var(--color-canvas)] px-1.5 py-0.5 text-xs">villa_units</code> is
-              empty, so there is no availability to show — and the AI agent will decline to answer
+              There is no availability to show yet, and the AI agent will decline to answer
               &ldquo;what&rsquo;s left?&rdquo; and hand the question to sales instead. That refusal is
               correct. Load the approved inventory sheet with the form above and the board, the counts
               and the agent all start working from the same rows.

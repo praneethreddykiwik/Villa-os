@@ -454,9 +454,17 @@ export async function revokeAuthAccess(memberId: string): Promise<WriteResult> {
   const authUserId = (member as { auth_user_id: string | null } | null)?.auth_user_id;
   if (!authUserId) return { ok: false, error: "This member has no sign-in account" };
 
-  const { error } = await db().auth.admin.deleteUser(authUserId);
-  if (error) return { ok: false, error: error.message };
+  // Shut the door first. Deleting the account can be refused (records point at it),
+  // and that used to end here with the person still able to sign in.
+  const { error: offError } = await db().from("villa_team_members").update({ is_active: false }).eq("id", memberId);
+  if (offError) return { ok: false, error: offError.message };
 
-  await db().from("villa_team_members").update({ auth_user_id: null, is_active: false }).eq("id", memberId);
+  const { error } = await db().auth.admin.deleteUser(authUserId);
+  if (error) {
+    const { error: banError } = await db().auth.admin.updateUserById(authUserId, { ban_duration: "876000h" });
+    if (banError) return { ok: false, error: banError.message };
+    return { ok: true };
+  }
+  await db().from("villa_team_members").update({ auth_user_id: null }).eq("id", memberId);
   return { ok: true };
 }

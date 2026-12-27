@@ -25,7 +25,7 @@ export async function POST(request: Request) {
   if (denied) return denied;
   if (!transcriptionConfigured()) {
     return NextResponse.json(
-      { error: "GROQ_API_KEY is not set — voice transcription needs it." },
+      { error: "Voice notes cannot be read yet: this has not been set up." },
       { status: 503 },
     );
   }
@@ -33,7 +33,7 @@ export async function POST(request: Request) {
   let bytes: Buffer;
   let mimeType: string;
   try {
-    const form = await request.formData();
+    const form = await request.formData().catch(() => new FormData());
     const audio = form.get("audio");
     if (!(audio instanceof Blob)) {
       return NextResponse.json({ error: "No audio supplied" }, { status: 400 });

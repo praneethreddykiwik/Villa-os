@@ -6,6 +6,7 @@ import { TopBar } from "@/components/shell";
 import { Card, SectionTitle, Stat, Badge, fmt } from "@/components/ui";
 import { TrendArea, VIZ } from "@/components/charts";
 import { SuggestionCard } from "@/components/suggestion-card";
+import { refusal } from "@/lib/auth/page-gate";
 
 export const dynamic = "force-dynamic";
 
@@ -32,6 +33,9 @@ export default async function LocalPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const refused = await refusal();
+  if (refused) return refused;
+
   const sp = await searchParams;
   const { db, brand, brandId, range } = await pageContext(sp);
 

@@ -245,7 +245,7 @@ const FETCH_TIMEOUT_MS = 15_000;
 
 async function api<T>(path: string, params: Record<string, string | number | undefined>, opts: { ttlMs?: number; fresh?: boolean } = {}): Promise<T> {
   const key = youtubeApiKey();
-  if (!key) throw new YouTubeError("not_configured", "YouTube is not configured. Set YOUTUBE_API_KEY (or GOOGLE_SHEETS_API_KEY) with the YouTube Data API enabled.");
+  if (!key) throw new YouTubeError("not_configured", "YouTube numbers are not set up yet. Ask your administrator.");
 
   const url = new URL(`${API}/${path}`);
   for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== "") url.searchParams.set(k, String(v));

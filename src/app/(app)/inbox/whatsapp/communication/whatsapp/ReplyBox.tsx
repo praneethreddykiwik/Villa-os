@@ -86,6 +86,14 @@ export default function ReplyBox({
    */
   const [sending, setSending] = useState(false);
 
+  // A reply that failed comes back to this page. Put the words back in the box.
+  const draftKey = `reply:${conversationId}`;
+  useEffect(() => {
+    const kept = sessionStorage.getItem(draftKey);
+    sessionStorage.removeItem(draftKey);
+    if (kept && new URLSearchParams(window.location.search).has("error")) setText(kept);
+  }, [draftKey]);
+
   useEffect(() => {
     setNow(Date.now());
     const id = setInterval(() => setNow(Date.now()), 30_000);
@@ -164,20 +172,20 @@ export default function ReplyBox({
           {templatesAvailable ? (
             <>
               <p className="mt-1.5 text-sm leading-relaxed text-[var(--color-ink)]">
-                Meta only accepts a free-form message within 24 hours of the customer&apos;s last
-                inbound one. That window has closed, so the only message the WhatsApp Cloud API
-                will deliver to this number is a <strong>pre-approved template</strong>. Sending
+                WhatsApp only accepts a free-form message within 24 hours of the customer&apos;s last
+                one. That time has passed, so the only message it will deliver to this number is
+                a <strong>pre-approved template</strong>. Sending
                 one re-opens the window as soon as the customer replies.
               </p>
               <p className="mt-2 text-xs text-[var(--color-muted)]">
-                Templates are created and approved in the Meta Business Manager, not here — this
+                Templates are created and approved in your WhatsApp business account, not here. This
                 box takes the approved template&apos;s name.
               </p>
             </>
           ) : (
             <p className="mt-1.5 text-sm leading-relaxed text-[var(--color-ink)]">
-              Meta only accepts a message within 24 hours of the customer&apos;s last inbound one,
-              and {channelName} has no template to re-open it with. Nothing can be sent on this
+              {channelName} only accepts a message within 24 hours of the customer&apos;s last one,
+              and has no template to re-open it with. Nothing can be sent on this
               thread until they write again. If it matters now, reach them on another channel.
             </p>
           )}
@@ -193,6 +201,7 @@ export default function ReplyBox({
               event.preventDefault();
               return;
             }
+            sessionStorage.setItem(draftKey, text);
             setSending(true);
           }}
         >
@@ -211,11 +220,7 @@ export default function ReplyBox({
 
           <div className="mt-2.5 flex flex-wrap items-center justify-between gap-3">
             <p className="text-xs text-[var(--color-muted)]">
-              Sending sets{" "}
-              <code className="rounded bg-[var(--color-raised)] px-1.5 py-0.5 text-[12px] text-[var(--color-gold-100)]">
-                ai_paused
-              </code>{" "}
-              so the agent stops replying on this thread.
+              Sending pauses the AI, so it stops replying on this thread.
             </p>
             <div className="flex items-center gap-3">
               <span

@@ -10,6 +10,7 @@ import { ConnectPanel, type ConnectRow } from "@/components/connect-panel";
 import { CONNECT_SPECS } from "@/lib/platforms/oauth";
 import { UPLOAD_POST_PREFIX } from "@/lib/uploadpost/connections";
 import { getSession, hasPermission } from "@/lib/auth/session";
+import { refusal } from "@/lib/auth/page-gate";
 
 export const dynamic = "force-dynamic";
 
@@ -18,6 +19,9 @@ export default async function ConnectionsPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const refused = await refusal();
+  if (refused) return refused;
+
   const sp = await searchParams;
   const { db, brand, brandId } = await pageContext(sp);
   const connections = db.connections.filter((c) => c.brandId === brandId);

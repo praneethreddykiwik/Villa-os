@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useMemo, useState } from "react";
 import { ArrowLeft, ChevronDown, LogOut } from "lucide-react";
-import { browserClient } from "@/lib/supabase/client";
 import { NAV_GROUPS, activeHref } from "./nav-config";
 
 /**
@@ -20,11 +19,6 @@ export default function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
 
   async function signOut() {
-    try {
-      await browserClient().auth.signOut();
-    } catch {
-      /* fall through to server call */
-    }
     await fetch("/api/ops/session", { method: "DELETE" });
     window.location.href = "/ops";
   }

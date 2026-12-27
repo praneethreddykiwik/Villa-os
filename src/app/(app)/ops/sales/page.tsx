@@ -6,6 +6,7 @@ import { sessionFromCookies } from "@/lib/ops/auth";
 import { salesWorkspace } from "@/lib/ops/sales";
 import { getConfig } from "@/lib/ops/config";
 import { Badge, Card, SectionTitle, Stat } from "@/components/ui";
+import { refusal } from "@/lib/auth/page-gate";
 
 export const dynamic = "force-dynamic";
 
@@ -14,6 +15,9 @@ export const dynamic = "force-dynamic";
  * overdue and urgent work is above the fold, the full lead list below it.
  */
 export default async function SalesWorkspacePage() {
+  const refused = await refusal();
+  if (refused) return refused;
+
   const session = await sessionFromCookies();
   if (!session) redirect("/ops");
   if (!["ADMIN", "SALES_MANAGER"].includes(session.role)) redirect("/ops");

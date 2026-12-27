@@ -30,7 +30,7 @@ export async function POST(request: Request) {
 
   let body: { role?: unknown; permission?: unknown; allowed?: unknown };
   try {
-    body = (await request.json()) as typeof body;
+    body = ((await request.json()) ?? {}) as typeof body;
   } catch {
     return NextResponse.json({ ok: false, error: "Send a JSON object." }, { status: 400 });
   }

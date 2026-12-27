@@ -4,6 +4,7 @@ import { TopBar } from "@/components/shell";
 import { Card, SectionTitle, Badge } from "@/components/ui";
 import { BOUNDS, loadSettings } from "@/lib/villa/settings";
 import { VillaSettingsForm } from "@/components/settings/villa-settings-form";
+import { refusal } from "@/lib/auth/page-gate";
 
 export const dynamic = "force-dynamic";
 
@@ -26,6 +27,9 @@ export default async function SettingsPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const refused = await refusal();
+  if (refused) return refused;
+
   const sp = await searchParams;
   const { db, brand, brandId } = await pageContext(sp);
   const canEdit = hasPermission(await getSession(), "workflows.manage");

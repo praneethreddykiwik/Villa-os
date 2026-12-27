@@ -4,6 +4,7 @@ import { CHANNEL_ORDER } from "@/lib/platforms/registry";
 import { TopBar } from "@/components/shell";
 import { Stat } from "@/components/ui";
 import { Inbox } from "@/components/inbox";
+import { refusal } from "@/lib/auth/page-gate";
 
 export const dynamic = "force-dynamic";
 
@@ -12,6 +13,9 @@ export default async function EngagementPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const refused = await refusal();
+  if (refused) return refused;
+
   const sp = await searchParams;
   const { db, brand, brandId } = await pageContext(sp);
   const items = db.conversations

@@ -487,7 +487,7 @@ export interface NewSiteVisitInput {
   notes?: string | null;
 }
 
-export async function scheduleSiteVisit(input: NewSiteVisitInput): Promise<Result<{ id: string }>> {
+export async function scheduleSiteVisit(input: NewSiteVisitInput, actor = "Dashboard"): Promise<Result<{ id: string }>> {
   if (!input.leadId) return { ok: false, error: "Pick the lead this visit is for." };
 
   const visitType = input.visitType === "virtual" ? "virtual" : "site";
@@ -495,9 +495,17 @@ export async function scheduleSiteVisit(input: NewSiteVisitInput): Promise<Resul
   if (input.scheduledAtLocal && !scheduledAt) {
     return { ok: false, error: "Could not read that date and time." };
   }
+  if (scheduledAt) {
+    const at = Date.parse(scheduledAt);
+    if (at < Date.now() - 86_400_000) return { ok: false, error: "That date has already passed." };
+    if (at > Date.now() + 366 * 86_400_000) return { ok: false, error: "Pick a date within the next year." };
+    const { data: same } = await db().from("villa_site_visits").select("id")
+      .eq("lead_id", input.leadId).eq("scheduled_at", scheduledAt).neq("status", "cancelled").limit(1);
+    if (same?.length) return { ok: false, error: "This visit is already booked." };
+  }
   if (input.visitorCount !== null && input.visitorCount !== undefined) {
-    if (!Number.isFinite(input.visitorCount) || input.visitorCount < 1) {
-      return { ok: false, error: "Visitor count must be at least 1." };
+    if (!Number.isFinite(input.visitorCount) || input.visitorCount < 1 || input.visitorCount > 50) {
+      return { ok: false, error: "Visitor count must be between 1 and 50." };
     }
   }
 
@@ -525,7 +533,7 @@ export async function scheduleSiteVisit(input: NewSiteVisitInput): Promise<Resul
   await logActivity({
     leadId: input.leadId,
     type: "site_visit",
-    actorName: "Console",
+    actorName: actor,
     description: scheduledAt
       ? `${VISIT_TYPE_LABELS[visitType]} scheduled for ${formatDateTimeIst(scheduledAt)}`
       : `${VISIT_TYPE_LABELS[visitType]} logged as requested`,
@@ -535,16 +543,19 @@ export async function scheduleSiteVisit(input: NewSiteVisitInput): Promise<Resul
   return { ok: true, data: { id: (data as { id: string }).id } };
 }
 
-export async function updateSiteVisitStatus(id: string, status: string): Promise<Result<{ id: string }>> {
+export async function updateSiteVisitStatus(id: string, status: string, actor = "Dashboard"): Promise<Result<{ id: string }>> {
   if (!id) return { ok: false, error: "Missing visit." };
   if (!isVisitStatus(status)) return { ok: false, error: `Unknown visit status: ${status}` };
 
   const { data: current } = await db()
     .from("villa_site_visits")
-    .select("lead_id, completed_at")
+    .select("lead_id, completed_at, status")
     .eq("id", id)
     .maybeSingle();
   if (!current) return { ok: false, error: "That site visit no longer exists." };
+  if (current.status === "completed" && status !== "completed") {
+    return { ok: false, error: "This visit already took place. Schedule a new one instead." };
+  }
 
   const patch: Record<string, unknown> = { status, updated_at: new Date().toISOString() };
   // "Completed" is the claim that the customer actually walked the site, so it
@@ -557,7 +568,7 @@ export async function updateSiteVisitStatus(id: string, status: string): Promise
   await logActivity({
     leadId: (current as { lead_id: string }).lead_id,
     type: "site_visit",
-    actorName: "Console",
+    actorName: actor,
     description: `Site visit marked ${VISIT_STATUS_LABELS[status].toLowerCase()}`,
     metadata: { visit_id: id, status },
   });
@@ -794,7 +805,7 @@ export interface NewBookingInput {
  * lead's source/campaign are copied onto the booking so revenue attribution
  * survives any later edit to the lead record.
  */
-export async function createBooking(input: NewBookingInput): Promise<Result<BookingRow>> {
+export async function createBooking(input: NewBookingInput, actor = "Dashboard"): Promise<Result<BookingRow>> {
   if (!input.leadId) return { ok: false, error: "Pick a lead to book." };
   if (!Number.isFinite(input.valueInr) || input.valueInr < 0) {
     return { ok: false, error: "Booking value must be a whole number of rupees." };
@@ -815,6 +826,24 @@ export async function createBooking(input: NewBookingInput): Promise<Result<Book
 
   if (leadError) return { ok: false, error: leadError.message };
   if (!lead) return { ok: false, error: "That lead no longer exists." };
+
+  // Pressing the button twice, or two people doing it, must not sell twice.
+  const { data: live } = await db().from("villa_bookings").select("booking_number, unit_id")
+    .eq("lead_id", input.leadId).neq("status", "cancelled");
+  const repeat = (live ?? []).find((b) => !input.unitId || !b.unit_id || b.unit_id === input.unitId);
+  if (repeat) return { ok: false, error: `This lead already has booking ${repeat.booking_number}.` };
+
+  // Taking the villa is one step in the database, so only one buyer can win it.
+  if (input.unitId) {
+    const { data: taken, error: unitError } = await db().from("villa_units")
+      .update({ status: "under_booking", updated_at: new Date().toISOString() })
+      .eq("id", input.unitId).in("status", ["available", "reserved"]).select("id");
+    if (unitError) return { ok: false, error: "Could not check that villa. Please try again." };
+    if (!taken?.length) return { ok: false, error: "That villa is no longer available." };
+  }
+  const releaseUnit = async () => {
+    if (input.unitId) await db().from("villa_units").update({ status: "available" }).eq("id", input.unitId).eq("status", "under_booking");
+  };
 
   const name = input.customerName?.trim() || (lead.name as string | null);
   const bookingDate = istToday();
@@ -859,18 +888,22 @@ export async function createBooking(input: NewBookingInput): Promise<Result<Book
       break;
     }
     lastError = error?.message ?? lastError;
-    if (error?.code !== "23505") return { ok: false, error: lastError };
+    if (error?.code !== "23505") break;
     sequence += 1;
   }
 
-  if (!created) return { ok: false, error: lastError };
+  if (!created) {
+    console.error("[bookings] not created:", lastError);
+    await releaseUnit();
+    return { ok: false, error: "The booking could not be saved. Please try again." };
+  }
 
   await db().from("villa_leads").update({ pipeline_stage: "booked" }).eq("id", lead.id as string);
 
   await logActivity({
     leadId: lead.id as string,
     type: "booking",
-    actorName: "Console",
+    actorName: actor,
     description: `Booking ${created.booking_number} created`,
     metadata: { booking_id: created.id, value_inr: created.value_inr },
   });
@@ -878,16 +911,19 @@ export async function createBooking(input: NewBookingInput): Promise<Result<Book
   return { ok: true, data: created };
 }
 
-export async function updateBookingStatus(id: string, status: string): Promise<Result<{ id: string }>> {
+export async function updateBookingStatus(id: string, status: string, actor = "Dashboard"): Promise<Result<{ id: string }>> {
   if (!id) return { ok: false, error: "Missing booking." };
   if (!isBookingStatus(status)) return { ok: false, error: `Unknown booking status: ${status}` };
 
   const { data: current } = await db()
     .from("villa_bookings")
-    .select("lead_id, booking_number, agreement_date, registration_date")
+    .select("lead_id, booking_number, agreement_date, registration_date, status, unit_id")
     .eq("id", id)
     .maybeSingle();
   if (!current) return { ok: false, error: "Booking not found." };
+  if (current.status === "cancelled" && status !== "cancelled") {
+    return { ok: false, error: "This booking was cancelled. Create a new one instead." };
+  }
 
   const patch: Record<string, unknown> = { status };
   // The milestone dates are what the transition *means*, so stamp them here
@@ -897,11 +933,14 @@ export async function updateBookingStatus(id: string, status: string): Promise<R
 
   const { error } = await db().from("villa_bookings").update(patch).eq("id", id);
   if (error) return { ok: false, error: error.message };
+  if (current.unit_id && (status === "cancelled" || status === "registered")) {
+    await db().from("villa_units").update({ status: status === "cancelled" ? "available" : "sold" }).eq("id", current.unit_id);
+  }
 
   await logActivity({
     leadId: (current.lead_id as string | null) ?? null,
     type: "booking",
-    actorName: "Console",
+    actorName: actor,
     description: `Booking ${current.booking_number} → ${BOOKING_STATUS_LABELS[status]}`,
     metadata: { booking_id: id, status },
   });
@@ -943,7 +982,7 @@ export interface NewPaymentInput {
   status?: string;
 }
 
-export async function addPayment(input: NewPaymentInput): Promise<Result<{ id: string }>> {
+export async function addPayment(input: NewPaymentInput, actor = "Dashboard"): Promise<Result<{ id: string }>> {
   if (!input.bookingId) return { ok: false, error: "Missing booking." };
   if (!input.milestone?.trim()) return { ok: false, error: "Give the milestone a name." };
   if (!Number.isFinite(input.amountInr) || input.amountInr <= 0) {
@@ -951,6 +990,17 @@ export async function addPayment(input: NewPaymentInput): Promise<Result<{ id: s
   }
 
   const status = input.status && isPaymentStatus(input.status) ? input.status : "pending";
+
+  const { data: booking } = await db().from("villa_bookings").select("value_inr, status, lead_id").eq("id", input.bookingId).maybeSingle();
+  if (!booking) return { ok: false, error: "Booking not found." };
+  if (booking.status === "cancelled") return { ok: false, error: "This booking was cancelled." };
+  const already = await listPayments(input.bookingId);
+  if (already.some((p) => p.milestone.trim().toLowerCase() === input.milestone.trim().toLowerCase())) {
+    return { ok: false, error: `"${input.milestone.trim()}" is already on this booking.` };
+  }
+  if (already.reduce((sum, p) => sum + toInt(p.amount_inr), 0) + input.amountInr > toInt(booking.value_inr)) {
+    return { ok: false, error: "That would take the payments past the value of the booking." };
+  }
 
   const { data, error } = await db()
     .from("villa_payments")
@@ -968,10 +1018,17 @@ export async function addPayment(input: NewPaymentInput): Promise<Result<{ id: s
   if (error) return { ok: false, error: error.message };
 
   await resyncCollected(input.bookingId);
+  await logActivity({
+    leadId: (booking.lead_id as string | null) ?? null,
+    type: "booking",
+    actorName: actor,
+    description: `Payment added: ${input.milestone.trim()}, ₹${Math.trunc(input.amountInr).toLocaleString("en-IN")} (${status})`,
+    metadata: { booking_id: input.bookingId, status },
+  });
   return { ok: true, data: { id: (data as { id: string }).id } };
 }
 
-export async function setPaymentStatus(paymentId: string, status: string): Promise<Result<{ id: string }>> {
+export async function setPaymentStatus(paymentId: string, status: string, actor = "Dashboard"): Promise<Result<{ id: string }>> {
   if (!paymentId) return { ok: false, error: "Missing milestone." };
   if (!isPaymentStatus(status)) return { ok: false, error: `Unknown payment status: ${status}` };
 
@@ -984,7 +1041,16 @@ export async function setPaymentStatus(paymentId: string, status: string): Promi
 
   if (error) return { ok: false, error: error.message };
 
-  await resyncCollected((data as { booking_id: string }).booking_id);
+  const bookingId = (data as { booking_id: string }).booking_id;
+  await resyncCollected(bookingId);
+  const { data: owner } = await db().from("villa_bookings").select("lead_id").eq("id", bookingId).maybeSingle();
+  await logActivity({
+    leadId: (owner?.lead_id as string | null) ?? null,
+    type: "booking",
+    actorName: actor,
+    description: `Payment marked ${status}`,
+    metadata: { booking_id: bookingId, payment_id: paymentId, status },
+  });
   return { ok: true, data: { id: paymentId } };
 }
 

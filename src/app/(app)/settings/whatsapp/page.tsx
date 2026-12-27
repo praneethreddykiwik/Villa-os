@@ -6,6 +6,7 @@ import { Card, SectionTitle, Badge } from "@/components/ui";
 import { CardSkeleton } from "@/components/skeletons";
 import { KnowledgeEditor } from "@/components/knowledge-editor";
 import { whatsappClientStatus } from "@/lib/osf/whatsapp/client-status";
+import { refusal } from "@/lib/auth/page-gate";
 
 export const dynamic = "force-dynamic";
 
@@ -29,6 +30,9 @@ export default async function WhatsAppSettingsPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const refused = await refusal();
+  if (refused) return refused;
+
   const sp = await searchParams;
   const { db, brand, brandId } = await pageContext(sp);
 

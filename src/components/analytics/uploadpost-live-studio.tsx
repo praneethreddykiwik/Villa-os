@@ -423,11 +423,11 @@ export function UploadPostLiveStudio({ brandId, days = 30 }: { brandId?: string;
                   </div>
                   <div>
                     <h3 className="text-[15px] font-semibold text-mist-100">Instagram</h3>
-                    <p className="text-[13px] text-mist-400">{ig?.handle || "kiwik.one1"}</p>
+                    <p className="text-[13px] text-mist-400">{ig?.handle || ""}</p>
                   </div>
                 </div>
                 <a
-                  href={`https://www.instagram.com/${ig?.handle || "kiwik.one1"}/`}
+                  href={`https://www.instagram.com/${ig?.handle || ""}/`}
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex items-center gap-1 text-[13px] text-mist-400 hover:text-mist-100"
@@ -448,7 +448,7 @@ export function UploadPostLiveStudio({ brandId, days = 30 }: { brandId?: string;
                 />
                 <MetricPill
                   label="Reach"
-                  value={ig?.reach ?? 101}
+                  value={ig?.reach ?? 0}
                   icon={Radio}
                   active={activeMetric === "reach"}
                   onClick={() => setActiveMetric("reach")}
@@ -456,7 +456,7 @@ export function UploadPostLiveStudio({ brandId, days = 30 }: { brandId?: string;
                 />
                 <MetricPill
                   label="Views"
-                  value={ig?.views ?? 117}
+                  value={ig?.views ?? 0}
                   icon={Eye}
                   active={activeMetric === "views"}
                   onClick={() => setActiveMetric("views")}
@@ -465,7 +465,7 @@ export function UploadPostLiveStudio({ brandId, days = 30 }: { brandId?: string;
                 />
                 <MetricPill
                   label="Accounts engaged"
-                  value={ig?.accountsEngaged ?? 14}
+                  value={ig?.accountsEngaged ?? 0}
                   icon={Users}
                   active={activeMetric === "engaged"}
                   onClick={() => setActiveMetric("engaged")}
@@ -473,7 +473,7 @@ export function UploadPostLiveStudio({ brandId, days = 30 }: { brandId?: string;
                 />
                 <MetricPill
                   label="Likes"
-                  value={ig?.likes ?? 12}
+                  value={ig?.likes ?? 0}
                   icon={Heart}
                   active={activeMetric === "likes"}
                   onClick={() => setActiveMetric("likes")}
@@ -481,7 +481,7 @@ export function UploadPostLiveStudio({ brandId, days = 30 }: { brandId?: string;
                 />
                 <MetricPill
                   label="Saves"
-                  value={ig?.saves ?? 1}
+                  value={ig?.saves ?? 0}
                   icon={Bookmark}
                   active={activeMetric === "saves"}
                   onClick={() => setActiveMetric("saves")}
@@ -559,7 +559,7 @@ export function UploadPostLiveStudio({ brandId, days = 30 }: { brandId?: string;
                   </div>
                   <div>
                     <h3 className="text-[15px] font-semibold text-mist-100">Facebook</h3>
-                    <p className="text-[13px] text-mist-400">{fb?.managerName || "Praneeth Ramaswamy"}</p>
+                    <p className="text-[13px] text-mist-400">{fb?.managerName || ""}</p>
                   </div>
                 </div>
 
@@ -569,7 +569,7 @@ export function UploadPostLiveStudio({ brandId, days = 30 }: { brandId?: string;
                     Select Facebook Page
                   </span>
                   <div className="flex items-center gap-1.5 rounded-xl border border-ink-700 bg-ink-850 px-3 py-1.5 text-[13px] text-mist-200">
-                    <span>{fb?.pageName || "Kiwik.One"}</span>
+                    <span>{fb?.pageName || "Facebook"}</span>
                     <ChevronDown size={13} className="text-mist-400" />
                   </div>
                 </div>
@@ -587,7 +587,7 @@ export function UploadPostLiveStudio({ brandId, days = 30 }: { brandId?: string;
                 />
                 <MetricPill
                   label="Reach"
-                  value={fb?.reach ?? 87}
+                  value={fb?.reach ?? 0}
                   icon={Radio}
                   active={activeMetric === "reach"}
                   onClick={() => setActiveMetric("reach")}
@@ -595,7 +595,7 @@ export function UploadPostLiveStudio({ brandId, days = 30 }: { brandId?: string;
                 />
                 <MetricPill
                   label="Impressions"
-                  value={fb?.impressions ?? 93}
+                  value={fb?.impressions ?? 0}
                   icon={Eye}
                   active={activeMetric === "impressions"}
                   onClick={() => setActiveMetric("impressions")}
@@ -681,11 +681,11 @@ export function UploadPostLiveStudio({ brandId, days = 30 }: { brandId?: string;
                   </div>
                   <div>
                     <h3 className="text-[15px] font-semibold text-mist-100">YouTube</h3>
-                    <p className="text-[13px] text-mist-400">{yt?.displayName || "Kiwik One"} · {yt?.handle || "@kiwik-one"}</p>
+                    <p className="text-[13px] text-mist-400">{yt?.displayName || "YouTube"} · {yt?.handle || ""}</p>
                   </div>
                 </div>
                 <a
-                  href={`https://www.youtube.com/${yt?.handle || "@kiwik-one"}`}
+                  href={`https://www.youtube.com/${yt?.handle || ""}`}
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex items-center gap-1 text-[13px] text-mist-400 hover:text-mist-100"
@@ -771,7 +771,7 @@ export function UploadPostLiveStudio({ brandId, days = 30 }: { brandId?: string;
                   </div>
                   <div>
                     <h3 className="text-[15px] font-semibold text-mist-100">LinkedIn</h3>
-                    <p className="text-[13px] text-mist-400">{li?.displayName || "Kiwik.One 1"}</p>
+                    <p className="text-[13px] text-mist-400">{li?.displayName || "LinkedIn"}</p>
                   </div>
                 </div>
                 <span className="rounded-lg border border-sky-500/30 bg-sky-500/10 px-3 py-1 text-[12px] font-medium text-sky-700 dark:text-sky-300">

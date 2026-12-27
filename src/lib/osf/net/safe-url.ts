@@ -54,6 +54,8 @@ function isBlockedV4(address: string): boolean {
   if (a === 172 && b >= 16 && b <= 31) return true; // 172.16/12
   if (a === 192 && b === 168) return true; // 192.168/16
   if (a === 100 && b >= 64 && b <= 127) return true; // 100.64/10 carrier NAT
+  if (a === 192 && b === 0) return true; // protocol assignments
+  if (a === 198 && (b === 18 || b === 19)) return true; // test networks
   if (a >= 224) return true; // multicast and reserved
   return false;
 }

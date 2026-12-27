@@ -7,6 +7,7 @@ import { adminClient, hasServiceRole, isSupabaseConfigured } from "@/lib/supabas
 import { readMustChangePassword, cacheKeyFromCookies, clearSessionCache } from "@/lib/auth/session";
 import { isOutage } from "@/lib/auth/outage";
 import { logAuthEvent, stampLastLogin } from "@/lib/auth/audit";
+import { SESSION_COOKIE, safeNext } from "@/lib/auth/request-guard";
 import { clientKey, rateLimit, resetLimit } from "@/lib/ops/ratelimit";
 
 /**
@@ -43,6 +44,7 @@ async function serverClient() {
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
+      cookieOptions: SESSION_COOKIE,
       cookies: {
         getAll: () => store.getAll(),
         setAll: (list) => {
@@ -51,20 +53,6 @@ async function serverClient() {
       },
     },
   );
-}
-
-/** Only ever an internal path. "//evil.example" is a URL, not a path. */
-function safeNext(value: FormDataEntryValue | null): string {
-  const raw = typeof value === "string" ? value : "";
-  // "//evil.example" was rejected but "/\evil.example" was not — browsers treat
-  // a backslash as a slash when resolving, so it is the same protocol-relative
-  // redirect wearing a different hat. Accept a single leading slash followed by
-  // something that cannot begin an authority, and nothing else.
-  if (!raw.startsWith("/")) return "/ops";
-  if (raw.startsWith("//") || raw.startsWith("/\\")) return "/ops";
-  // Reject control characters and whitespace, which browsers strip before parsing.
-  if (/[\x00-\x1f\x7f\s]/.test(raw)) return "/ops";
-  return raw;
 }
 
 async function requestIp(): Promise<string> {

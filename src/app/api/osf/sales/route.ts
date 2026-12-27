@@ -13,6 +13,7 @@ import {
   updateSiteVisitStatus,
 } from "@/lib/osf/sales";
 import { guard } from "@/lib/auth/guard";
+import { actorLabel, getSession } from "@/lib/auth/session";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -38,6 +39,7 @@ export async function POST(request: Request) {
     return Math.trunc(Number(raw));
   };
 
+  const actor = actorLabel(await getSession());
   const finish = (fallback: string, result: ActionResult) =>
     respond(request, body, safePath(body.get("next"), fallback), result);
 
@@ -54,7 +56,7 @@ export async function POST(request: Request) {
         transportArranged: body.bool("transportArranged"),
         specialRequirements: body.get("specialRequirements") ?? null,
         notes: body.get("notes") ?? null,
-      });
+      }, actor);
       if (result.ok) {
         revalidatePath("/inbox/whatsapp/sales/site-visits");
         revalidatePath("/inbox/whatsapp/crm/leads");
@@ -63,7 +65,7 @@ export async function POST(request: Request) {
     }
 
     case "visit-status": {
-      const result = await updateSiteVisitStatus(body.get("visitId") ?? "", body.get("status") ?? "");
+      const result = await updateSiteVisitStatus(body.get("visitId") ?? "", body.get("status") ?? "", actor);
       if (result.ok) revalidatePath("/inbox/whatsapp/sales/site-visits");
       return finish("/inbox/whatsapp/sales/site-visits", result);
     }
@@ -90,7 +92,7 @@ export async function POST(request: Request) {
         customerName: body.get("customerName") ?? null,
         assignedTo: body.get("assignedTo") ?? null,
         notes: body.get("notes") ?? null,
-      });
+      }, actor);
       if (result.ok) {
         revalidatePath("/inbox/whatsapp/crm/leads");
       }
@@ -102,7 +104,7 @@ export async function POST(request: Request) {
 
     case "booking-status": {
       const bookingId = body.get("bookingId") ?? "";
-      const result = await updateBookingStatus(bookingId, body.get("status") ?? "");
+      const result = await updateBookingStatus(bookingId, body.get("status") ?? "", actor);
       if (result.ok) {
       }
       return finish("/inbox/whatsapp/sales/site-visits", result);
@@ -116,7 +118,7 @@ export async function POST(request: Request) {
         amountInr: num("amountInr") ?? Number.NaN,
         dueDate: body.get("dueDate") ?? null,
         status: body.get("status"),
-      });
+      }, actor);
       if (result.ok) {
       }
       return finish("/inbox/whatsapp/sales/site-visits", result);
@@ -124,7 +126,7 @@ export async function POST(request: Request) {
 
     case "payment-status": {
       const bookingId = body.get("bookingId") ?? "";
-      const result = await setPaymentStatus(body.get("paymentId") ?? "", body.get("status") ?? "");
+      const result = await setPaymentStatus(body.get("paymentId") ?? "", body.get("status") ?? "", actor);
       if (result.ok) {
       }
       return finish("/inbox/whatsapp/sales/site-visits", result);
@@ -132,6 +134,9 @@ export async function POST(request: Request) {
 
     // ------------------------------------------------------------------ team
     case "add-member": {
+      // The roster decides who can get in, so it takes the right to manage people.
+      const notAdmin = await guard("users.manage");
+      if (notAdmin) return notAdmin;
       const result = await createTeamMember({
         name: body.get("name") ?? "",
         email: body.get("email") ?? null,
@@ -147,6 +152,9 @@ export async function POST(request: Request) {
     }
 
     case "toggle-member": {
+      // The roster decides who can get in, so it takes the right to manage people.
+      const notAdmin = await guard("users.manage");
+      if (notAdmin) return notAdmin;
       const result = await toggleMemberActive(body.get("memberId") ?? "");
       if (result.ok) revalidatePath("/inbox/whatsapp/sales/site-visits");
       return finish("/inbox/whatsapp/sales/site-visits", result);

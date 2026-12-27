@@ -7,10 +7,13 @@ import { mutate, read } from "@/lib/db";
 export const dynamic = "force-dynamic";
 
 export async function POST(req: Request) {
+  // A rehearsal tool that acts on whoever has the number: it could undo a real
+  // customer's opt-out in their name. Development only.
+  if (process.env.NODE_ENV === "production") return NextResponse.json({ ok: false, error: "Not found." }, { status: 404 });
   const denied = await guard("customers.write");
   if (denied) return denied;
 
-  const body = (await req.json().catch(() => ({}))) as {
+  const body = (((await req.json().catch(() => null)) ?? {})) as {
     phone?: string;
     name?: string;
     body?: string;

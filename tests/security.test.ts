@@ -1,3 +1,4 @@
+import { safeNext } from "../src/lib/auth/request-guard";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -85,9 +86,14 @@ describe("secrets at rest are not world-readable", () => {
 
 describe("redirects cannot leave the application", () => {
   test("safeNext rejects backslash and protocol-relative targets", () => {
-    const src = read("src/app/(auth)/signin/actions.ts");
     // "/\\evil.example" resolves as protocol-relative in browsers, exactly like "//".
-    assert.match(src, /startsWith\("\/\\\\"\)/, "backslash-prefixed targets must be rejected");
+    for (const bad of ["/\\evil.example", "//evil.example", "/\t/evil.example", "https://evil.example"]) assert.equal(safeNext(bad), "/ops");
+    // Both doors use the one check: the link callback used to have a weaker copy.
+    for (const f of ["src/app/(auth)/signin/actions.ts", "src/app/auth/callback/route.ts"]) {
+      const src = read(f);
+      assert.match(src, /import \{[^}]*safeNext[^}]*\} from "@\/lib\/auth\/request-guard"/, f);
+      assert.doesNotMatch(src, /function safeNext/, f);
+    }
   });
 });
 

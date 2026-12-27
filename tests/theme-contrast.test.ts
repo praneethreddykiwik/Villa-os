@@ -336,8 +336,6 @@ describe("theme contrast", () => {
     ["error boundary body", "mist-300", 1, "ink-900", 4.5],
     ["error boundary button, hover", "mist-100", 1, "ink-800", 4.5],
     ["solid accent button label (was text-white)", "a-on", 1, "brand-500", 4.5],
-    ["review auto-reply knob, on (was bg-white)", "a-on", 1, "brand-500", 3.0],
-    ["review auto-reply knob, off", "mist-100", 1, "ink-600", 3.0],
     ["Onyx lift-lobby label", "mist-300", 1, "ink-800", 4.5],
     ["local rank cell, top 3", "#ffffff", 1, "#15803d", 4.5],
     ["local rank cell, 4-10", "#ffffff", 1, "#b45309", 4.5],
@@ -366,15 +364,6 @@ describe("theme contrast", () => {
     }
   }
 
-  test("the review auto-reply knob is not painted a raw white", () => {
-    const src = fs.readFileSync(path.join(ROOT, "src/components/reviews-panel.tsx"), "utf8");
-    const knob = src.match(/autoReply \? "left-\[18px\][^"]*" : "left-0\.5[^"]*"/);
-    assert.ok(knob, "auto-reply knob classes not found");
-    assert.ok(!/bg-white|bg-black|bg-slate-|bg-gray-/.test(knob[0]),
-      `knob uses a non-flipping colour: ${knob[0]}`);
-    assert.match(knob[0], /bg-\[var\(--a-on\)\]/);
-    assert.match(knob[0], /bg-mist-100/);
-  });
 });
 
 describe("dark: variant tracks the app's resolved theme, not the OS", () => {

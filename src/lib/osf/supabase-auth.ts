@@ -1,4 +1,5 @@
-import { createBrowserClient, createServerClient } from "@supabase/ssr";
+import { SESSION_COOKIE } from "../auth/request-guard";
+import { createServerClient } from "@supabase/ssr";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { optional } from "@/lib/osf/env";
 
@@ -33,11 +34,6 @@ export function supabaseAuthConfigured(): boolean {
   return Boolean(optional("OSF_SUPABASE_URL") && optional("NEXT_PUBLIC_OSF_SUPABASE_ANON_KEY"));
 }
 
-/** Browser client — used only by the sign-in form. */
-export function browserClient(): SupabaseClient {
-  return createBrowserClient(url(), anonKey());
-}
-
 type CookieStore = {
   getAll(): Array<{ name: string; value: string }>;
   set(name: string, value: string, options?: Record<string, unknown>): void;
@@ -56,6 +52,7 @@ export async function serverClient(): Promise<SupabaseClient> {
   const store = (await cookies()) as unknown as CookieStore;
 
   return createServerClient(url(), anonKey(), {
+    cookieOptions: SESSION_COOKIE,
     cookies: {
       getAll: () => store.getAll(),
       setAll: (list) => {
@@ -87,6 +84,7 @@ export function middlewareClient(request: Request, setCookie: (name: string, val
     });
 
   return createServerClient(url(), anonKey(), {
+    cookieOptions: SESSION_COOKIE,
     cookies: {
       getAll: () => parsed,
       setAll: (list) => {

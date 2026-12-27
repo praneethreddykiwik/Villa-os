@@ -10,6 +10,7 @@ import { SERENITY_PLAN, SERENITY_PLOTS } from "@/lib/showcase/serenity-plots";
 import { villaTypeFor } from "@/lib/showcase/villa-types";
 import { SERENITY_RENDERS, SERENITY_WALKTHROUGH_YOUTUBE_ID } from "@/lib/showcase/assets";
 import { OnyxShowcase } from "@/components/showcase/onyx-showcase";
+import { refusal } from "@/lib/auth/page-gate";
 
 export const dynamic = "force-dynamic";
 
@@ -96,6 +97,9 @@ export default async function ShowcasePage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const refused = await refusal();
+  if (refused) return refused;
+
   const sp = await searchParams;
   const { db, brandId } = await pageContext(sp);
   const link = qs(sp);

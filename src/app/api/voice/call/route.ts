@@ -1,9 +1,12 @@
+import { hasOptedOut } from "@/lib/contact/optout";
 import { readBody } from "@/lib/api-body";
 import { read, resolveBrandId } from "@/lib/db";
 import { actorLabel, requirePermission } from "@/lib/auth/session";
 import { apiError, apiFail, apiOk } from "@/lib/auth/http";
 import { rateLimit } from "@/lib/ops/ratelimit";
 import { logActivity } from "@/lib/engine/publisher";
+import { withinCallingHours } from "@/lib/voice/queue";
+import { loadSettings } from "@/lib/villa/settings";
 import { isConfigured, startCall, toE164 } from "@/lib/bolna/client";
 
 export const dynamic = "force-dynamic";
@@ -118,8 +121,15 @@ export async function POST(req: Request) {
     const phone = toE164(requested);
     if (!phone) {
       return apiFail(
-        `The voice agent dials E.164 numbers only. "${requested}" needs its country code, e.g. +91${requested.replace(/[^\d]/g, "").slice(-10)}.`,
+        `"${requested}" needs its country code, for example +91${requested.replace(/[^\d]/g, "").slice(-10)}.`,
       );
+    }
+
+    if (await hasOptedOut(phone)) return apiFail("This person asked not to be contacted, so the call was not made.", 409);
+
+    const hours = await loadSettings(brandId);
+    if (!withinCallingHours(new Date(), hours)) {
+      return apiFail(`It is outside calling hours, so the call was not made. Calls run between ${hours.callingStartHour}:00 and ${hours.callingEndHour}:00.`, 409);
     }
 
     // The agent's prompt addresses the person by name. Caller-supplied

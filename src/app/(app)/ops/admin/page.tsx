@@ -8,6 +8,7 @@ import { CardSkeleton } from "@/components/skeletons";
 import { accessMatrix, listAccounts, PROTECTED_ROLES } from "@/lib/access/app-rbac";
 import { ACTION_PERMISSIONS, tabRows } from "@/lib/access/tab-catalogue";
 import { AccessControl } from "@/components/ops/access-control";
+import { refusal } from "@/lib/auth/page-gate";
 
 export const dynamic = "force-dynamic";
 
@@ -26,6 +27,9 @@ export default async function ControlCentrePage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const refused = await refusal();
+  if (refused) return refused;
+
   const session = await getSession();
   if (!session) redirect("/ops");
   // Reading who has access is itself sensitive: it is a map of which account

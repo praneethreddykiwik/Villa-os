@@ -183,3 +183,20 @@ test("access token is recovered from both plain and base64- cookie payloads", ()
   assert.equal(extractAccessToken(JSON.stringify([token, "refresh"])), token);
   assert.equal(extractAccessToken(token), token);
 });
+
+test("one cache is shared by every bundle in the process, and a signed-out cookie cannot come back", () => {
+  const key = cacheKeyFor("signed-out-cookie");
+  const file = require.resolve("../src/lib/auth/session-cache");
+  const kept = require.cache[file];
+  delete require.cache[file];
+  const other = require(file) as typeof import("../src/lib/auth/session-cache");
+  require.cache[file] = kept;
+  const active = { status: "active" } as unknown as Parameters<typeof setCachedSession>[1];
+
+  other.setCachedSession(key, active);
+  assert.ok(getCachedSession(key), "both copies must see the same entry");
+  clearSessionCache(key);
+  assert.equal(other.getCachedSession(key), null);
+  other.setCachedSession(key, active);
+  assert.equal(getCachedSession(key), null, "an in-flight request must not revive it");
+});

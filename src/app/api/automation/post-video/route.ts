@@ -1,3 +1,4 @@
+import { isSameOrigin } from "@/lib/auth/request-guard";
 import { apiError, apiFail, apiOk } from "@/lib/auth/http";
 import { actorLabel, requirePermission } from "@/lib/auth/session";
 import { logActivity } from "@/lib/engine/publisher";
@@ -56,6 +57,8 @@ export async function POST(req: Request) {
   let submission: N8nSubmission | null = null;
 
   try {
+    // The middleware skips this route, so its cross-site check is repeated here.
+    if (!isSameOrigin(req)) return apiFail("This request did not come from the app, so it was refused.", 403);
     const session = await requirePermission("marketing.publish");
 
     // A forward costs an inbound upload and an equally large outbound one, and
@@ -93,7 +96,7 @@ export async function POST(req: Request) {
 
     let form: FormData;
     try {
-      form = await req.formData();
+      form = await req.formData().catch(() => new FormData());
     } catch (err) {
       return apiFail(
         `Failed to parse upload: ${err instanceof Error ? err.message : String(err)}. Check that the video file is valid.`,

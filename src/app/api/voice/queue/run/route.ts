@@ -1,3 +1,4 @@
+import { hydrate } from "@/lib/durable";
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { read } from "@/lib/db";
@@ -55,6 +56,7 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
 
+  await hydrate();
   // Every brand with something waiting OR something stuck.
   //
   // `queued` alone was not enough. reclaimStalled() only runs inside

@@ -73,7 +73,7 @@ export async function GET(req: Request) {
       headers: {
         "content-type": doc.mimeType,
         // attachment + nosniff: never render a customer upload inline.
-        "content-disposition": `attachment; filename="${doc.filename.replace(/"/g, "")}"`,
+        "content-disposition": `attachment; filename="document"; filename*=UTF-8''${encodeURIComponent(doc.filename).replace(/['()*]/g, (c) => "%" + c.charCodeAt(0).toString(16))}`,
         "x-content-type-options": "nosniff",
         "cache-control": "private, no-store",
       },
@@ -87,7 +87,7 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   try {
     const session = await authorize(req, "document:review");
-    const form = await req.formData();
+    const form = await req.formData().catch(() => new FormData());
     const file = form.get("file");
     const customerId = String(form.get("customerId") ?? "");
     const checklistItemId = form.get("checklistItemId") ? String(form.get("checklistItemId")) : undefined;

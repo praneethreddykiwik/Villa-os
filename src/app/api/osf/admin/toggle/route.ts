@@ -17,7 +17,7 @@ export const dynamic = "force-dynamic";
 export async function POST(request: Request) {
   const denied = await guard("workflows.manage");
   if (denied) return denied;
-  const form = await request.formData();
+  const form = await request.formData().catch(() => new FormData());
   const kind = form.get("kind");
   const id = form.get("id");
 

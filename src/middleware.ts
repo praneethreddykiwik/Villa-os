@@ -1,4 +1,5 @@
 import { withinDeadline } from "@/lib/auth/outage";
+import { SESSION_COOKIE, isSameOrigin } from "@/lib/auth/request-guard";
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 
@@ -271,6 +272,7 @@ async function withRefreshedSession(
     process.env.NEXT_PUBLIC_SUPABASE_URL,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
     {
+      cookieOptions: SESSION_COOKIE,
       cookies: {
         getAll: () => req.cookies.getAll(),
         setAll: (list) => {
@@ -317,6 +319,14 @@ export async function middleware(req: NextRequest) {
   // its own requirePermission("marketing.publish") session check.
   if (pathname === "/api/automation/post-video" || pathname === "/api/automation/v2/post-video") {
     return NextResponse.next({ request: { headers: requestHeaders } });
+  }
+
+  // Another website must not be able to act through a signed-in browser. Machines
+  // that post here (Meta, the voice service, the clock) carry no session cookie.
+  if (!["GET", "HEAD", "OPTIONS"].includes(req.method) && authKey(req) && !isSameOrigin(req)) {
+    const res = NextResponse.json({ ok: false, error: "This request did not come from the app, so it was refused." }, { status: 403 });
+    for (const [k, v] of Object.entries(securityHeaders(nonce, isDev, secure))) res.headers.set(k, v);
+    return res;
   }
 
   const base = NextResponse.next({ request: { headers: requestHeaders } });

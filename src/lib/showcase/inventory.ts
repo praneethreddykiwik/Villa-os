@@ -299,6 +299,12 @@ export function setUnitStatus(
     const entering = status !== null && status !== unit.status;
 
     const customerId = opts.customerId ?? unit.customerId;
+    if (unit.status === "sold" && !opts.override) {
+      if (entering) throw new InventoryError("This villa is sold. Only a manager can put it back on sale.");
+      if (unit.customerId && opts.customerId !== undefined && opts.customerId !== unit.customerId) {
+        throw new InventoryError("This villa is already sold to someone else.");
+      }
+    }
     if (entering && next === "sold" && !customerId && !opts.override) {
       throw new InventoryError("A unit can only be marked sold with a linked customer.");
     }

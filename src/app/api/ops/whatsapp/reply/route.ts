@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 export async function POST(req: Request) {
   try {
     const session = await authorize(req, "customer:write");
-    const body = (await req.json().catch(() => ({}))) as { customerId?: string; text?: string };
+    const body = (((await req.json().catch(() => null)) ?? {})) as { customerId?: string; text?: string };
     const customerId = body.customerId?.trim();
     const text = body.text?.trim();
     if (!customerId) return fail("customerId required", 400);

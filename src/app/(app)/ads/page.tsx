@@ -9,6 +9,7 @@ import { ComboChart, DonutChart, VIZ } from "@/components/charts";
 import { SuggestionCard } from "@/components/suggestion-card";
 import { AD_CHANNELS } from "@/lib/platforms/registry";
 import type { AdStat } from "@/lib/types";
+import { refusal } from "@/lib/auth/page-gate";
 
 export const dynamic = "force-dynamic";
 
@@ -17,6 +18,9 @@ export default async function AdsPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const refused = await refusal();
+  if (refused) return refused;
+
   const sp = await searchParams;
   const { db, brand, brandId, range, days } = await pageContext(sp);
   const link = qs(sp);

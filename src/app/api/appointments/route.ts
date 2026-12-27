@@ -4,6 +4,8 @@ import { read, resolveBrandId } from "@/lib/db";
 import { actorLabel, requirePermission } from "@/lib/auth/session";
 import { apiError, apiFail, apiOk } from "@/lib/auth/http";
 import { rateLimit } from "@/lib/ops/ratelimit";
+import { durableEnabled, flush, hydrate } from "@/lib/durable";
+import { acquireLock } from "@/lib/osf/locks";
 import { book, listAppointments, transition, type BookResult } from "@/lib/appointments/engine";
 import type { AppointmentChannel, AppointmentStatus } from "@/lib/appointments/types";
 
@@ -167,7 +169,12 @@ export async function POST(req: Request) {
     // a retrying client should not be told it created a second visit.
     const existing = new Set((read().appointments ?? []).map((a) => a.id));
 
-    const result = book({
+    const lock = durableEnabled() ? await acquireLock("appointments", { waitMs: 8_000, ttlSeconds: 30 }) : null;
+    if (durableEnabled() && !lock) return apiFail("Someone else is booking right now. Try again.", 409);
+    let result: BookResult;
+    try {
+      if (lock) await hydrate({ force: true });
+      result = book({
       brandId: resolved.brandId,
       startsAt,
       customerName,
@@ -180,7 +187,11 @@ export async function POST(req: Request) {
       notes: str(body.notes) || undefined,
       assignedTo: str(body.assignedTo) || undefined,
       createdBy: actorLabel(session),
-    });
+      });
+      if (lock) await flush();
+    } finally {
+      await lock?.release();
+    }
 
     if (!result.ok || !result.appointment) return refuse(result, statusFor(result));
 

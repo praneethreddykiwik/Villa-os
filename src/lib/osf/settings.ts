@@ -80,8 +80,10 @@ export interface TenantPatch {
 /** Web links are echoed into ad previews and the logo into an <img>, so scheme is checked. */
 function webUrl(value: string | undefined, label: string): string | null | { error: string } {
   if (value === undefined || value === "") return null;
+  if (value.length > 300) return { error: `${label} is too long` };
   try {
     const url = new URL(value);
+    if (!url.hostname.includes(".")) return { error: `${label} must be a full web address, like https://example.com` };
     if (url.protocol !== "https:" && url.protocol !== "http:") {
       return { error: `${label} must start with http:// or https://` };
     }
@@ -145,6 +147,11 @@ export async function saveTenant(patch: TenantPatch): Promise<WriteResult> {
   const timezone = (patch.timezone ?? "Asia/Kolkata").trim();
   if (!/^[A-Za-z][A-Za-z0-9_+\-]*(\/[A-Za-z0-9_+\-]+)*$/.test(timezone)) {
     return { ok: false, error: "Timezone must look like Asia/Kolkata" };
+  }
+  try {
+    new Intl.DateTimeFormat("en", { timeZone: timezone });
+  } catch {
+    return { ok: false, error: "That timezone does not exist. Try Asia/Kolkata." };
   }
 
   const email = patch.primaryEmail?.trim();

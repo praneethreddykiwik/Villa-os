@@ -3,6 +3,7 @@ import { mutate } from "@/lib/db";
 import { marketingColumns, seedMarketingBoard, seedMarketingCards } from "@/lib/board/seed";
 import { TopBar } from "@/components/shell";
 import { BoardView } from "@/components/board-view";
+import { refusal } from "@/lib/auth/page-gate";
 
 export const dynamic = "force-dynamic";
 
@@ -11,6 +12,9 @@ export default async function BoardPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const refused = await refusal();
+  if (refused) return refused;
+
   const sp = await searchParams;
   const { db, brand, brandId } = await pageContext(sp);
 

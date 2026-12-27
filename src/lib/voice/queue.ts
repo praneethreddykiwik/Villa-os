@@ -2,6 +2,9 @@ import { mutate, read } from "../db";
 import { uid } from "../ids";
 import { logActivity } from "../engine/publisher";
 import { isConfigured, startCall, toE164 } from "../bolna/client";
+import { hasOptedOut, optedOutHere } from "../contact/optout";
+import { durableEnabled, flush, hydrate } from "../durable";
+import { acquireLock } from "../osf/locks";
 import type { VoiceQueueEntry, VoiceQueueStatus } from "./types";
 import { DEFAULT_BRAND_ID } from "../bootstrap";
 import { DEFAULTS, cachedSettings, loadSettings, type VillaSettings } from "../villa/settings";
@@ -171,6 +174,10 @@ export function enqueueCalls(input: EnqueueInput): EnqueueResult {
       rejected.push({ phone: trimmed, reason: "already waiting in the queue" });
       continue;
     }
+    if (optedOutHere(phone)) {
+      rejected.push({ phone: trimmed, reason: "asked not to be contacted" });
+      continue;
+    }
     seenThisBatch.add(key);
 
     added.push({
@@ -253,6 +260,21 @@ export interface PumpResult {
  * entry. If the provider then refuses, the claim is released.
  */
 export async function pumpQueue(brandId?: string): Promise<PumpResult> {
+  if (!durableEnabled()) return pump(brandId);
+  // Two servers would otherwise each hold their own copy of the queue and ring
+  // the same person.
+  const lock = await acquireLock("voice-queue", { waitMs: 0, ttlSeconds: 330 });
+  if (!lock) return { dialled: 0, reclaimed: 0, idle: "a call is already in progress" };
+  try {
+    await hydrate({ force: true });
+    return await pump(brandId);
+  } finally {
+    await flush();
+    await lock.release();
+  }
+}
+
+async function pump(brandId?: string): Promise<PumpResult> {
   // Loaded once for the whole run. Reading per iteration would let a settings
   // change land mid-run and, for instance, raise concurrency between two
   // dials of the same pass.
@@ -312,6 +334,18 @@ export async function pumpQueue(brandId?: string): Promise<PumpResult> {
     }
 
     const entry = claimed.entry;
+    // Asked again here because a person can opt out while they wait in the queue.
+    try {
+      if (await hasOptedOut(entry.phone)) {
+        patch(entry.id, { status: "cancelled", lastError: "asked not to be contacted", completedAt: new Date().toISOString() });
+        continue;
+      }
+    } catch (e) {
+      console.error("[voice-queue]", e);
+      idle = "could not check who has asked not to be contacted";
+      patch(entry.id, { status: "queued", attempts: entry.attempts - 1, lastError: idle });
+      break;
+    }
     const userData: Record<string, string> = {};
     if (entry.name) userData.lead_name = entry.name;
 

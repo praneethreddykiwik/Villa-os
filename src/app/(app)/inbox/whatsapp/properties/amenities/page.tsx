@@ -18,6 +18,7 @@ import { Card, Empty, PageHeader, SetupNotice, Stat, formatNumber } from "@/comp
 import { gatedLoad } from "@/lib/osf/queries";
 import { amenityShowcase, countJsonLeaves, type AmenityShowcase } from "@/lib/osf/properties";
 import { JsonTree } from "../JsonTree";
+import { refusal } from "@/lib/auth/page-gate";
 
 export const dynamic = "force-dynamic";
 
@@ -38,6 +39,9 @@ export default async function AmenitiesPage({
 }: {
   searchParams: Promise<{ project?: string }>;
 }) {
+  const refused = await refusal();
+  if (refused) return refused;
+
   const { project } = await searchParams;
 
   const page = await gatedLoad({ table: "villa_projects", migration: "001_schema.sql" }, amenityShowcase);

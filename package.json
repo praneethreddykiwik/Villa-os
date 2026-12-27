@@ -11,7 +11,7 @@
     "typecheck": "tsc --noEmit",
     "provision-users": "node scripts/provision-users.mjs",
     "test": "rm -rf .test-build && tsc -p tsconfig.test.json && node --test \"./.test-build/tests/**/*.test.js\"",
-    "tick": "curl -s -X POST \"http://localhost:4321/api/publish/tick?secret=${WORKER_SECRET:?set WORKER_SECRET}\"",
+    "tick": "curl -s -X POST -H \"x-worker-secret: ${WORKER_SECRET:?set WORKER_SECRET}\" http://localhost:4321/api/publish/tick",
     "reseed": "rm -f .data/db.json && echo 'database reset - it rebuilds on the next request'",
     "dev:webpack": "next dev -p 4321",
     "seed:test": "node scripts/seed-test-data.mjs",
@@ -23,9 +23,6 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^0.90.0",
     "@google/genai": "^1.52.0",
-    "@paper-design/shaders-react": "^0.0.84",
-    "@react-three/fiber": "^9.8.2",
-    "@shadergradient/react": "^2.4.25",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.121.0",
     "clsx": "2.1.1",

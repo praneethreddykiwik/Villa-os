@@ -43,6 +43,7 @@ import {
   type VillaTypeRow,
 } from "@/lib/osf/properties";
 import { JsonTree } from "../../JsonTree";
+import { refusal } from "@/lib/auth/page-gate";
 
 export const dynamic = "force-dynamic";
 
@@ -55,6 +56,9 @@ export default async function ProjectDossierPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  const refused = await refusal();
+  if (refused) return refused;
+
   const { id } = await params;
 
   const page = await gatedLoad({ table: "villa_projects", migration: "001_schema.sql" }, () =>
@@ -118,7 +122,7 @@ export default async function ProjectDossierPage({
           <p className="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-[var(--color-muted)]">
             <MapPin size={13} strokeWidth={1.75} className="text-[var(--color-gold-300)]" aria-hidden />
             {location ?? "Location not recorded"}
-            {project.survey_no && <span className="text-[var(--color-faint)]">· Survey {project.survey_no}</span>}
+            {project.survey_no && <span className="text-[var(--color-faint)]">· {/^survey/i.test(project.survey_no) ? "" : "Survey "}{project.survey_no}</span>}
             {project.maps_url && (
               <a
                 href={project.maps_url}
@@ -163,7 +167,7 @@ export default async function ProjectDossierPage({
         <Stat
           label="Absorption"
           value={pct === null ? "—" : formatPercent(pct, 0)}
-          sub={pct === null ? "Needs units in villa_units" : `${formatNumber(absorbed)} off the market`}
+          sub={pct === null ? "Add units to see this" : `${formatNumber(absorbed)} off the market`}
         />
       </div>
 

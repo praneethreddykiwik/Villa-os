@@ -1,4 +1,5 @@
 import { MessagesView } from "@/components/messaging/messages-view";
+import { refusal } from "@/lib/auth/page-gate";
 
 export const dynamic = "force-dynamic";
 
@@ -7,6 +8,9 @@ export const dynamic = "force-dynamic";
  * realtime-first — server rendering the thread would only be immediately
  * replaced by the live subscription.
  */
-export default function MessagesPage() {
+export default async function MessagesPage() {
+  const refused = await refusal();
+  if (refused) return refused;
+
   return <MessagesView />;
 }

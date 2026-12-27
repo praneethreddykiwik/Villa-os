@@ -306,12 +306,14 @@ describe("the whole matrix, so a change to any rule is visible", () => {
       // 66 rather than 65: the villa-profile paths were folded into Settings
       // and a catch-all redirect left behind so old links still land.
       admin: 67,
-      audit: 52,
+      // 50 and 41, not 52 and 43: the loan screens always turned these two
+      // roles away, so they are no longer offered them.
+      audit: 50,
       construction: 1,
       front_desk: 10,
       loan: 26,
       marketing: 27,
-      sales: 43,
+      sales: 41,
     });
     // Ordering invariants that must hold however the numbers move.
     assert.ok(counts.admin! > counts.audit!, "admin must see more than audit");

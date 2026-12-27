@@ -7,6 +7,9 @@ import { sendWhatsApp, type InboundMedia, type WhatsAppInboundType } from "../pl
 import type { Brand } from "../types";
 import { audit } from "./audit";
 import { sendDueReminders, type ReminderTickResult } from "../notify/reminders";
+import { shareOptOut } from "../contact/optout";
+import { durableEnabled, hydrate } from "../durable";
+import { acquireLock } from "../osf/locks";
 import { getConfig } from "./config";
 import { automationAllowed, getCustomer, updateCustomer, upsertCustomer } from "./customers";
 import { receiveDocument } from "./documents";
@@ -182,6 +185,7 @@ async function processInbound(input: InboundMessage): Promise<AgentOutcome> {
   const spoken = kind === "text" || kind === "interactive" || kind === "button";
   if (spoken && OPT_OUT.test(input.body)) {
     updateCustomer(customer.id, { optedOut: true }, { type: "system" });
+    await shareOptOut(customer.phone);
     cancelFollowUps({ customerId: customer.id }, "Customer opted out");
     audit({
       orgId: input.orgId,
@@ -1352,8 +1356,33 @@ export interface FollowUpTickResult {
   reminders?: ReminderTickResult;
 }
 
-/** Cron entry point. Sends what the guards allow, records what it actually did. */
+let ticking = false;
+
+/**
+ * Cron entry point. One run at a time, here and across servers: two overlapping
+ * runs each saw the same message as unsent, and the customer received both.
+ */
 export async function runFollowUpTick(orgId: string, now = Date.now()): Promise<FollowUpTickResult> {
+  const busy: FollowUpTickResult = { considered: 0, sent: 0, failed: 0, skipped: [], escalated: [] };
+  if (ticking) return busy;
+  ticking = true;
+  let release: (() => Promise<void>) | null = null;
+  try {
+    if (durableEnabled()) {
+      const lock = await acquireLock("ops-followups", { waitMs: 0, ttlSeconds: 330 });
+      if (!lock) return busy;
+      release = lock.release;
+      await hydrate({ force: true });
+    }
+    return await sendDueFollowUps(orgId, now);
+  } finally {
+    ticking = false;
+    await release?.();
+  }
+}
+
+/** Sends what the guards allow, records what it actually did. */
+async function sendDueFollowUps(orgId: string, now: number): Promise<FollowUpTickResult> {
   const due = dueFollowUps(orgId, now);
   const result: FollowUpTickResult = {
     considered: due.considered,

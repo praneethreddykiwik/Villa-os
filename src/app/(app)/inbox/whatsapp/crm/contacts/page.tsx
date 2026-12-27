@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Card, Empty, PageHeader, SetupNotice, Stat, formatNumber, timeAgo } from "@/components/osf/ui";
 import { contactDirectory, humanise, type ContactRow } from "@/lib/osf/crm";
 import { gatedLoad } from "@/lib/osf/queries";
+import { refusal } from "@/lib/auth/page-gate";
 
 export const dynamic = "force-dynamic";
 
@@ -28,6 +29,9 @@ export default async function ContactsPage({
 }: {
   searchParams: Promise<{ type?: string }>;
 }) {
+  const refused = await refusal();
+  if (refused) return refused;
+
   const { type } = await searchParams;
 
   // The whole directory is loaded either way — the filter is applied in memory

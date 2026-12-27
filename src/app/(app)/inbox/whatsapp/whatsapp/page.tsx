@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { whatsappReadiness, type Check } from "@/lib/osf/whatsapp/readiness";
 import { operatorNote, operatorText, showOperatorDetail } from "@/lib/whitelabel";
 import { VoiceTester } from "./VoiceTester";
+import { refusal } from "@/lib/auth/page-gate";
 
 export const dynamic = "force-dynamic";
 
@@ -58,6 +59,9 @@ function CheckRow({ check }: { check: Check }) {
  * surfaces already use.
  */
 export default async function WhatsAppPage() {
+  const refused = await refusal();
+  if (refused) return refused;
+
   if (!showOperatorDetail()) redirect("/settings/whatsapp");
 
   const { checks, ready, blockingCount } = await whatsappReadiness();

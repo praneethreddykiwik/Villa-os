@@ -968,6 +968,7 @@ export interface NewTask {
 export async function createTask(input: NewTask): Promise<WriteResult> {
   const title = input.title?.trim();
   if (!title) return { ok: false, error: "A task needs a title" };
+  if (title.length > 200) return { ok: false, error: "Keep the title under 200 characters. Put the rest in the notes." };
 
   const priority = input.priority?.trim() || "medium";
   if (!isTaskPriority(priority)) return { ok: false, error: `Unknown priority: ${priority}` };
@@ -1035,6 +1036,7 @@ export async function createFollowUp(input: NewFollowUp): Promise<WriteResult> {
   const scheduledAt = toIso(input.scheduledAt);
   if (scheduledAt === "invalid") return { ok: false, error: "Scheduled time is not a valid date/time" };
   if (!scheduledAt) return { ok: false, error: "A follow-up needs a scheduled time" };
+  if (Date.parse(scheduledAt) < Date.now() - 86_400_000) return { ok: false, error: "That date has already passed." };
 
   const channel = input.channel?.trim() || "whatsapp";
   if (!isCommChannel(channel)) return { ok: false, error: `Unknown channel: ${channel}` };

@@ -1,3 +1,4 @@
+import { isSameOrigin } from "@/lib/auth/request-guard";
 import { apiError, apiFail, apiOk } from "@/lib/auth/http";
 import { actorLabel, requirePermission } from "@/lib/auth/session";
 import { logActivity } from "@/lib/engine/publisher";
@@ -31,6 +32,8 @@ function extractString(form: FormData, ...names: string[]): string {
 
 export async function POST(req: Request) {
   try {
+    // The middleware skips this route, so its cross-site check is repeated here.
+    if (!isSameOrigin(req)) return apiFail("This request did not come from the app, so it was refused.", 403);
     const session = await requirePermission("marketing.publish");
 
     // Rate limiting
@@ -55,7 +58,7 @@ export async function POST(req: Request) {
     // Safe formData extraction
     let form: FormData;
     try {
-      form = await req.formData();
+      form = await req.formData().catch(() => new FormData());
     } catch (err) {
       return apiFail(
         `Failed to parse upload: ${err instanceof Error ? err.message : String(err)}. Check that the video file is valid.`,

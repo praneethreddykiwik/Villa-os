@@ -52,8 +52,9 @@ const CHANNEL_STYLE: Partial<Record<ChannelId, string>> = {
 
 export async function generateCopy(req: CopyRequest): Promise<CopyVariant[]> {
   const llm = hasLLM() ? await llmCopy(req) : null;
-  if (llm?.length) return llm.map((v) => withLimitCheck(v));
-  return req.channels.map((channel) => withLimitCheck(templateCopy(req, channel)));
+  // Empty when the assistant did not answer. Filling the gap with stock phrases
+  // would replace what the person typed with words nobody wrote.
+  return (llm ?? []).map((v) => withLimitCheck(v));
 }
 
 function withLimitCheck(v: CopyVariant): CopyVariant {
@@ -92,52 +93,6 @@ Return a JSON array. Each item: {"channel": string, "hook": "the first line, mus
     temperature: 0.85,
   });
   return extractJson<CopyVariant[]>(text);
-}
-
-/**
- * Deterministic fallback. Not a placeholder — it composes a real, postable
- * caption from the brand brief using the same per-channel rules the LLM is given.
- */
-function templateCopy(req: CopyRequest, channel: ChannelId): CopyVariant {
-  const caps = adapterFor(channel)?.capabilities;
-  const offering = req.brand.offerings[0] ?? req.brand.name;
-  const hooks: Record<string, string> = {
-    reel: `The part of ${req.topic} nobody films.`,
-    story: `Today at ${req.brand.name} →`,
-    feed: `${req.topic}.`,
-    carousel: `${req.topic} — the short version.`,
-    short: `${req.topic} in 30 seconds.`,
-    text: `${req.topic}.`,
-  };
-  const hook = hooks[req.format] ?? `${req.topic}.`;
-  const cta = req.cta ?? `Ask us about ${offering.toLowerCase()}`;
-
-  const body =
-    channel === "linkedin"
-      ? `${hook}\n\nWe get asked about ${offering.toLowerCase()} more than anything else. Here is what actually matters to ${req.brand.audience.toLowerCase()}, and what we changed because of it.\n\n${cta}.`
-      : channel === "x"
-        ? `${hook} ${cta}.`
-        : channel === "google_business"
-          ? `${hook} ${req.brand.name} — ${offering}. ${cta}.`
-          : `${hook}\n\n${req.brand.voice.split(".")[0]}.\n\n${cta} 👇`;
-
-  const pool = [
-    req.brand.industry.toLowerCase().replace(/\s+/g, ""),
-    ...req.brand.offerings.slice(0, 3).map((o) => o.toLowerCase().replace(/[^a-z0-9]/g, "")),
-    req.topic.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 20),
-  ].filter(Boolean);
-
-  const limit = Math.min(caps?.hashtagLimit ?? 10, channel === "instagram" ? 12 : channel === "facebook" ? 2 : 5);
-  const hashtags = pool.slice(0, limit);
-
-  return {
-    channel,
-    hook,
-    caption: body.slice(0, caps?.captionLimit ?? 2200),
-    hashtags: caps?.hashtagLimit === 0 ? [] : hashtags,
-    firstComment: channel === "instagram" ? hashtags.map((h) => `#${h}`).join(" ") : undefined,
-    withinLimit: true,
-  };
 }
 
 /** Rewrite the opening seconds of an underperforming video. */

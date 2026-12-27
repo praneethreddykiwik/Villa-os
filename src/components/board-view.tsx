@@ -58,15 +58,20 @@ export function BoardView({ board: initialBoard, cards: initialCards }: { board:
     return map;
   }, [cards, board.columns]);
 
-  async function createCard(columnId: string, title: string) {
-    if (!title.trim()) return;
+  async function createCard(columnId: string, title: string): Promise<boolean> {
+    if (!title.trim()) return false;
     const res = await fetch("/api/board/cards", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ boardId: board.id, columnId, title: title.trim() }),
     });
-    const json = await res.json();
-    if (json.ok) setCards((c) => [...c, json.card]);
+    const json = await res.json().catch(() => ({}));
+    if (!json.ok) {
+      setToast({ text: json.error ?? "That card could not be added." });
+      return false;
+    }
+    setCards((c) => [...c, json.card]);
+    return true;
   }
 
   async function moveCard(cardId: string, columnId: string, force = false) {
@@ -154,8 +159,7 @@ export function BoardView({ board: initialBoard, cards: initialCards }: { board:
           onChange={(e) => setQuick(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter" && board.columns[0]) {
-              void createCard(board.columns[0].id, quick);
-              setQuick("");
+              void createCard(board.columns[0].id, quick).then((ok) => ok && setQuick(""));
             }
           }}
           placeholder={`Quick add to "${board.columns[0]?.name ?? "board"}"...`}
@@ -163,8 +167,7 @@ export function BoardView({ board: initialBoard, cards: initialCards }: { board:
         />
         <button
           onClick={() => {
-            if (board.columns[0]) void createCard(board.columns[0].id, quick);
-            setQuick("");
+            if (board.columns[0]) void createCard(board.columns[0].id, quick).then((ok) => ok && setQuick(""));
           }}
           aria-label="Add card"
           className="grid h-9 w-9 place-items-center rounded-lg bg-brand-500 text-[var(--a-on)] hover:bg-brand-600"

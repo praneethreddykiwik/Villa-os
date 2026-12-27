@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export async function POST(req: Request) {
   try {
     const session = await authorize(req, "customer:write");
-    const body = (await req.json().catch(() => ({}))) as { customerId?: string; paused?: boolean };
+    const body = (((await req.json().catch(() => null)) ?? {})) as { customerId?: string; paused?: boolean };
     if (!body.customerId) return fail("customerId required", 400);
     if (typeof body.paused !== "boolean") return fail("paused must be true or false", 400);
     await assertCustomerAccess(session, body.customerId);

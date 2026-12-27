@@ -139,6 +139,16 @@ export function permissionsFor(_role: string): string[] {
 }
 
 export async function assertCustomerAccess(session: OpsSession, customerId: string): Promise<void> {
+  if (session.permissions.has("analytics.view")) return; // managers and admins
+  // Customers and who they are assigned to live in this app's own store.
+  const db = read();
+  const customer = db.customers.find((c) => c.id === customerId);
+  if (customer) {
+    const officers = db.loanCases.filter((l) => l.customerId === customerId).map((l) => l.assignedOfficerId);
+    const mine = [customer.assignedSalesManagerId, customer.assignedLoanOfficerId, ...officers].includes(session.memberId);
+    if (customer.orgId === session.orgId && mine) return;
+    throw new CoreAuthError("This record is not assigned to you.", 403);
+  }
   await coreAssertCustomerAccess(
     { userId: session.memberId, orgId: session.orgId, permissions: session.permissions, email: "", fullName: session.name, roles: [], mustChangePassword: false },
     customerId,

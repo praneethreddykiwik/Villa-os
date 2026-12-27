@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { refusal } from "@/lib/auth/page-gate";
 
 /**
  * Access management now lives at /ops/admin.
@@ -18,6 +19,9 @@ import { redirect } from "next/navigation";
  */
 export const dynamic = "force-dynamic";
 
-export default function AccessPage() {
+export default async function AccessPage() {
+  const refused = await refusal();
+  if (refused) return refused;
+
   redirect("/ops/admin");
 }

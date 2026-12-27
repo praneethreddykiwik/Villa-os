@@ -74,12 +74,16 @@ export function buildFilterGraph(edit: MediaEdit, aspect: keyof typeof ASPECTS, 
     // overlay would burn a black rectangle into the export.
     const raw = (o.text ?? "").trim();
     if (!raw) continue;
-    const text = raw.replace(/[':\\]/g, "\\$&");
+    // Inside quotes a backslash escapes nothing, so a typed apostrophe would end
+    // the text and turn the rest into instructions. It becomes a curly one.
+    const text = raw.replace(/'/g, "\u2019").replace(/\\/g, "").replace(/:/g, "\\:");
+    const color = /^(#[0-9a-f]{6}([0-9a-f]{2})?|[a-z]{3,20})(@(0?\.\d+|[01]))?$/i.test(o.color) ? o.color : "white";
+    const [from, to] = [Number(o.startSec) || 0, Number(o.endSec) || 0];
     filters.push(
-      `drawtext=text='${text}':fontsize=${Math.round(o.size * (w / 1080))}:fontcolor=${o.color}:` +
+      `drawtext=text='${text}':fontsize=${Math.round(o.size * (w / 1080))}:expansion=none:fontcolor=${color}:` +
         `x=(w*${o.x.toFixed(3)})-text_w/2:y=(h*${o.y.toFixed(3)})-text_h/2:` +
         `box=1:boxcolor=black@0.35:boxborderw=18:` +
-        `enable='between(t,${o.startSec},${o.endSec})'`,
+        `enable='between(t,${from},${to})'`,
     );
   }
 

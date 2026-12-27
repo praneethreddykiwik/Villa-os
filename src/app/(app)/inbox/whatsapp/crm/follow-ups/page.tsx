@@ -29,6 +29,7 @@ import {
 } from "@/lib/osf/crm";
 import { SERVICE_WINDOW_HOURS } from "@/lib/osf/communication";
 import { gatedLoad } from "@/lib/osf/queries";
+import { refusal } from "@/lib/auth/page-gate";
 
 export const dynamic = "force-dynamic";
 
@@ -45,6 +46,9 @@ export default async function FollowUpsPage({
 }: {
   searchParams: Promise<{ rep?: string; error?: string }>;
 }) {
+  const refused = await refusal();
+  if (refused) return refused;
+
   const { rep, error } = await searchParams;
 
   // Loaded unfiltered so the owner picker keeps counting everybody's queue
@@ -455,7 +459,7 @@ function NewFollowUpForm({
         <p className="text-xs leading-relaxed text-[var(--color-muted)] lg:col-span-12">
           On WhatsApp, free text is only legal within {SERVICE_WINDOW_HOURS} hours of the
           customer&rsquo;s last message. If this is scheduled beyond that, name an approved template
-          or Meta will refuse the send.
+          or the message will be refused.
         </p>
       </form>
     </details>

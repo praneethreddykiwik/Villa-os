@@ -2,10 +2,14 @@ import Link from "next/link";
 import { Card, Empty, PageHeader, SetupNotice, timeAgo } from "@/components/osf/ui";
 import { gatedLoad } from "@/lib/osf/queries";
 import { activityBadge, listActivities } from "@/lib/osf/activities";
+import { refusal } from "@/lib/auth/page-gate";
 
 export const dynamic = "force-dynamic";
 
 export default async function ActivityPage() {
+  const refused = await refusal();
+  if (refused) return refused;
+
   const page = await gatedLoad(
     { table: "villa_activities", migration: "0009_business_os.sql" },
     () => listActivities(150),

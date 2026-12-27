@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { AuthError, requirePermission, type Permission } from "./session";
+import { rateLimit } from "../ops/ratelimit";
+import { AuthError, getSession, requirePermission, type Permission } from "./session";
 
 /**
  * Route guard that returns a response instead of throwing.
@@ -21,4 +22,14 @@ export async function guard(...permissions: Permission[]): Promise<NextResponse 
     }
     return NextResponse.json({ ok: false, error: "Authorization failed." }, { status: 403 });
   }
+}
+
+/** After guard(), for work that costs money or a lot of time: 40 goes in ten minutes per person. */
+export async function tooMany(): Promise<NextResponse | null> {
+  const limit = rateLimit(`costly:${(await getSession())?.userId ?? "nobody"}`, { max: 40, windowSeconds: 600 });
+  if (limit.allowed) return null;
+  return NextResponse.json(
+    { ok: false, error: "That is a lot of requests at once. Wait a few minutes, then try again." },
+    { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds ?? 60) } },
+  );
 }

@@ -46,20 +46,9 @@ export async function GET(req: Request) {
     const session = await getSession();
     if (session) assertBrandAccess(session, brandId);
   }
-  let conn = db.connections.find((c) => c.brandId === brandId && c.channel === "youtube" && c.status !== "disconnected");
+  const conn = db.connections.find((c) => c.brandId === brandId && c.channel === "youtube" && c.status !== "disconnected");
   if (!conn?.handle) {
-    conn = db.connections.find((c) => c.channel === "youtube" && c.status !== "disconnected") ?? {
-      id: "conn_yt_kiwik_one",
-      brandId,
-      channel: "youtube",
-      handle: "@kiwik-one",
-      externalId: "UCDjreja_dapcIneC5x56Tjg",
-      status: "connected",
-      scopes: [],
-      avatarColor: "#ef4444",
-      followers: 0,
-      connectedAt: new Date().toISOString(),
-    };
+    return NextResponse.json({ ok: false, code: "not_configured", error: "YouTube is not connected yet." });
   }
 
   const wantFresh = url.searchParams.get("fresh") === "1";

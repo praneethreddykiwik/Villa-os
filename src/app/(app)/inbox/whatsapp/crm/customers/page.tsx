@@ -15,6 +15,7 @@ import {
 } from "@/components/osf/ui";
 import { BOOKING_STATUS_LABELS, customers, humanise, type CustomerRow } from "@/lib/osf/crm";
 import { gatedLoad } from "@/lib/osf/queries";
+import { refusal } from "@/lib/auth/page-gate";
 
 export const dynamic = "force-dynamic";
 
@@ -35,6 +36,9 @@ const PAYMENT_TONES: Record<string, "neutral" | "info" | "warning" | "success" |
 };
 
 export default async function CustomersPage() {
+  const refused = await refusal();
+  if (refused) return refused;
+
   const page = await gatedLoad({ table: "villa_bookings", migration: "001_schema.sql" }, customers);
 
   if (!page.ok) {

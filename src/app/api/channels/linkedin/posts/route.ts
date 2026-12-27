@@ -172,7 +172,7 @@ export async function POST(req: Request) {
     }
   }
 
-  const body = await req.json().catch(() => ({}));
+  const body = ((await req.json().catch(() => null)) ?? {});
   const { accessToken, authorUrn, handle } = body;
 
   if (!accessToken && !authorUrn) {

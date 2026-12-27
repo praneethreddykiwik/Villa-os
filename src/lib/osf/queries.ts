@@ -38,10 +38,14 @@ function missingConfig(): string[] {
 const probeSchema = cache(async function probeSchema(): Promise<DashboardGate> {
   const { error } = await db().from("villa_leads").select("id").limit(1);
   if (error) {
+    console.error("[database]", error.message);
+    const missing = /PGRST205|42P01/.test(error.code ?? "") || /does not exist|schema cache/.test(error.message);
     return {
       ready: false,
       missing: [],
-      error: `Database reachable but the schema is missing (${error.message}). Run supabase/migrations/0001_schema.sql and 0002_seed_glentree_serenity.sql in the Supabase SQL editor.`,
+      error: missing
+        ? "The customer records have not been set up yet. Ask your administrator."
+        : "The customer records did not answer. Nothing is lost. Try again in a minute.",
     };
   }
   return { ready: true, missing: [] };

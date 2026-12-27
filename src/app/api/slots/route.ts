@@ -27,7 +27,7 @@ export async function GET(req: Request) {
 export async function PUT(req: Request) {
   const denied = await guard("marketing.publish");
   if (denied) return denied;
-  const input = (await req.json().catch(() => ({}))) as { brandId?: string; times?: unknown };
+  const input = (((await req.json().catch(() => null)) ?? {})) as { brandId?: string; times?: unknown };
   const times = Array.isArray(input.times) ? [...new Set(input.times.map(String))].filter((t) => /^([01]\d|2[0-3]):[0-5]\d$/.test(t)).sort() : [];
   if (!times.length || times.length > 12) return NextResponse.json({ ok: false, error: "Add between 1 and 12 posting times." }, { status: 422 });
   const brandId = resolveBrandId(read(), input.brandId ?? null);

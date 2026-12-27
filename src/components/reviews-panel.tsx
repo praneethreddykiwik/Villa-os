@@ -2,7 +2,7 @@
 
 import { dayMonthYear } from "@/lib/when";
 import { useState } from "react";
-import { Check, Loader2, Send, Sparkles, Star } from "lucide-react";
+import { Check, Loader2, Sparkles, Star } from "lucide-react";
 import clsx from "clsx";
 import type { Review } from "@/lib/types";
 import { Badge, Card, SectionTitle } from "./ui";
@@ -19,7 +19,6 @@ export function ReviewsPanel({ reviews, brandId }: { reviews: Review[]; brandId:
   const [busy, setBusy] = useState<string | null>(null);
   const [bulkBusy, setBulkBusy] = useState(false);
   const [filter, setFilter] = useState<"all" | "unanswered" | "negative">("unanswered");
-  const [autoReply, setAutoReply] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const shown = list.filter((r) =>
@@ -62,7 +61,7 @@ export function ReviewsPanel({ reviews, brandId }: { reviews: Review[]; brandId:
       // review, the guest was never answered, and nothing here ever said
       // otherwise — the failure was invisible until someone re-read the page.
       if (!res.ok || !json.ok) {
-        setError(json.error ?? "Could not publish that reply — it has not been sent.");
+        setError(json.error ?? "That could not be saved.");
         return;
       }
       setList((l) => l.map((r) => (r.id === id ? { ...r, replied: true, reply: text, draftReply: undefined } : r)));
@@ -97,22 +96,7 @@ export function ReviewsPanel({ reviews, brandId }: { reviews: Review[]; brandId:
     <Card>
       <SectionTitle
         title="Review management"
-        hint="AI drafts, a human approves. Nothing is published automatically unless you turn it on."
-        action={
-          <label className="flex cursor-pointer items-center gap-2 text-[13px] text-mist-300">
-            <span>Auto-reply to 4–5★</span>
-            <button
-              onClick={() => setAutoReply((v) => !v)}
-              className={clsx("relative h-5 w-9 rounded-full transition-colors", autoReply ? "bg-brand-500" : "bg-ink-600")}
-            >
-              {/* The knob was bg-white, which vanishes on the "on" track: the accent is
-                  near-white in dark mode. Painting it in the accent's own on-colour keeps
-                  it at 17:1 against the track it sits on, whichever way the theme flips. */}
-              <span className={clsx("absolute top-0.5 h-4 w-4 rounded-full transition-all",
-                autoReply ? "left-[18px] bg-[var(--a-on)]" : "left-0.5 bg-mist-100")} />
-            </button>
-          </label>
-        }
+        hint="The AI drafts a reply. You copy it to the review site and mark it as answered here."
       />
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
@@ -165,7 +149,7 @@ export function ReviewsPanel({ reviews, brandId }: { reviews: Review[]; brandId:
             {r.replied ? (
               <div className="mt-2.5 rounded-lg border-l-2 border-good-500 bg-ink-850 px-3 py-2">
                 <div className="mb-0.5 flex items-center gap-1.5 text-[12px] font-medium text-good-400">
-                  <Check size={10} /> Replied {r.repliedAt ? dayMonthYear(r.repliedAt) : ""}
+                  <Check size={10} /> Answered {r.repliedAt ? dayMonthYear(r.repliedAt) : ""}
                 </div>
                 <p className="text-[13px] text-mist-300">{r.reply}</p>
               </div>
@@ -174,7 +158,7 @@ export function ReviewsPanel({ reviews, brandId }: { reviews: Review[]; brandId:
                 {r.draftReply ? (
                   <div className="rounded-lg border border-brand-500/40 bg-brand-500/[0.05] p-2.5">
                     <div className="mb-1 flex items-center gap-1.5 text-[12px] font-medium text-brand-400">
-                      <Sparkles size={10} /> AI draft — edit before sending
+                      <Sparkles size={10} /> AI draft: edit it, then post it on the review site
                     </div>
                     <textarea
                       value={r.draftReply}
@@ -184,11 +168,11 @@ export function ReviewsPanel({ reviews, brandId }: { reviews: Review[]; brandId:
                     />
                     <div className="mt-2 flex gap-2">
                       <button
-                        onClick={() => publish(r.id, r.draftReply!)}
+                        onClick={() => { void navigator.clipboard?.writeText(r.draftReply!).catch(() => {}); void publish(r.id, r.draftReply!); }}
                         disabled={busy === r.id}
                         className="flex items-center gap-1.5 rounded-lg bg-brand-500 px-2.5 py-1.5 text-[13px] font-medium text-[var(--a-on)] hover:bg-brand-600 disabled:opacity-40"
                       >
-                        {busy === r.id ? <Loader2 size={11} className="animate-spin" /> : <Send size={11} />} Publish reply
+                        {busy === r.id ? <Loader2 size={11} className="animate-spin" /> : <Check size={11} />} Copy and mark as answered
                       </button>
                       <button onClick={() => draft(r.id)} disabled={busy === r.id} className="rounded-lg border border-ink-700 px-2.5 py-1.5 text-[13px] text-mist-300 hover:border-ink-600">
                         Rewrite

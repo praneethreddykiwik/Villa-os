@@ -10,11 +10,15 @@ import { documentsFor } from "@/lib/ops/documents";
 import { Badge, Bar, Card, SectionTitle, Stat } from "@/components/ui";
 import { ChecklistEditor } from "@/components/ops/checklist-editor";
 import { CaseControls } from "@/components/ops/case-controls";
+import { refusal } from "@/lib/auth/page-gate";
 
 export const dynamic = "force-dynamic";
 
 /** The loan officer's working surface for one case. */
 export default async function LoanCasePage({ params }: { params: Promise<{ caseId: string }> }) {
+  const refused = await refusal();
+  if (refused) return refused;
+
   // params and the session are independent — resolve them together.
   const [{ caseId }, session] = await Promise.all([params, sessionFromCookies()]);
   if (!session) redirect("/ops");

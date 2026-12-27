@@ -2,7 +2,7 @@ import { readBody } from "@/lib/api-body";
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { adminClient, hasServiceRole } from "@/lib/supabase/client";
-import { requirePermission, clearAllSessions } from "@/lib/auth/session";
+import { AuthError, requirePermission, clearAllSessions } from "@/lib/auth/session";
 import { apiError, apiOk } from "@/lib/auth/http";
 import { rateLimit, clientKey } from "@/lib/ops/ratelimit";
 
@@ -28,14 +28,17 @@ function temporaryPassword(): string {
 export async function GET() {
   try {
     const session = await requirePermission("users.manage");
-    if (!hasServiceRole()) return apiOk({ users: [], warning: "SUPABASE_SERVICE_ROLE_KEY not set" });
+    if (!hasServiceRole()) return apiOk({ users: [], warning: "Managing people is not set up yet." });
 
     const admin = adminClient();
-    const { data: profiles } = await admin
+    const { data: profiles, error: unread } = await admin
       .from("profiles")
       .select("id, full_name, email, active, created_at, last_login_at, departments(key)")
       .eq("org_id", session.orgId)
       .order("full_name");
+
+    // An empty list would read as "nobody has an account".
+    if (unread) throw new AuthError("The list of people could not be loaded. Try again in a minute.", 503);
 
     const { data: grants } = await admin.from("user_roles").select("profile_id, roles(key, name)");
     const rolesByUser = new Map<string, string[]>();
@@ -73,7 +76,7 @@ export async function POST(req: Request) {
 
     if (!hasServiceRole()) {
       return NextResponse.json(
-        { ok: false, error: "SUPABASE_SERVICE_ROLE_KEY is not configured, so accounts cannot be created." },
+        { ok: false, error: "Accounts cannot be created yet: this has not been set up." },
         { status: 503 },
       );
     }

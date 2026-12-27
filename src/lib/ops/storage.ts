@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import { adminClient, hasServiceRole } from "../supabase/client";
 
 /**
  * DOCUMENT STORAGE
@@ -81,7 +82,42 @@ export class LocalDocumentStore implements DocumentStore {
   }
 }
 
-let store: DocumentStore = new LocalDocumentStore();
+/**
+ * Private database storage, used wherever the app has no disk of its own.
+ *
+ * The hosted copy used to write to /tmp, which is emptied whenever a server is
+ * recycled: a customer's Aadhaar or bank statement was accepted, ticked off the
+ * checklist, and could be gone the next time anyone opened it. The bucket is
+ * private: a file is only handed out by the route that checks who is asking.
+ */
+export class PrivateBucketStore implements DocumentStore {
+  private bucket() {
+    return adminClient().storage.from("customer-documents");
+  }
+  private check(key: string): string {
+    if (!/^[a-zA-Z0-9._/-]+$/.test(key) || key.includes("..")) throw new Error("Invalid storage key");
+    return key;
+  }
+  async put(key: string, data: Buffer): Promise<StoredObject> {
+    const { error } = await this.bucket().upload(this.check(key), data, { contentType: "application/octet-stream", upsert: false });
+    // Refuse out loud. "Received" must never be said about a file that was not kept.
+    if (error) throw new Error(`document not stored: ${error.message}`);
+    return { key, sizeBytes: data.byteLength, sha256: sha256(data) };
+  }
+  async get(key: string): Promise<Buffer | null> {
+    const { data, error } = await this.bucket().download(this.check(key));
+    return error || !data ? null : Buffer.from(await data.arrayBuffer());
+  }
+  async delete(key: string): Promise<void> {
+    await this.bucket().remove([this.check(key)]);
+  }
+  async exists(key: string): Promise<boolean> {
+    return (await this.get(key)) !== null;
+  }
+}
+
+const noDisk = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME) && !process.env.OPS_DOCUMENT_DIR;
+let store: DocumentStore = noDisk && hasServiceRole() ? new PrivateBucketStore() : new LocalDocumentStore();
 
 /** Swap the backend (S3, Supabase Storage) without touching call sites. */
 export function setDocumentStore(next: DocumentStore): void {

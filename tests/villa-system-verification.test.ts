@@ -72,7 +72,7 @@ describe("1. Navigation & Route Permission Matrix", () => {
     { path: "/ops", group: "Operations", expectedPerm: "allow" },
     { path: "/ops/messages", group: "Operations", expectedPerm: "customers.read" },
     { path: "/ops/sales", group: "Operations", expectedPerm: "sales.read" },
-    { path: "/ops/loans", group: "Operations", expectedPerm: "loans.read" },
+    { path: "/ops/loans", group: "Operations", expectedPerm: "loans.write" },
     { path: "/ops/admin", group: "Operations", expectedPerm: "analytics.view" },
 
     // System

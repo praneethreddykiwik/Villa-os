@@ -1,4 +1,4 @@
-import { readBody } from "@/lib/api-body";
+import { notText, readBody } from "@/lib/api-body";
 import { NextResponse } from "next/server";
 import { mutate, read } from "@/lib/db";
 import { uid } from "@/lib/ids";
@@ -6,6 +6,8 @@ import { logActivity } from "@/lib/engine/publisher";
 import type { BoardCard } from "@/lib/types";
 import { guard } from "@/lib/auth/guard";
 import { actorLabel, getSession } from "@/lib/auth/session";
+
+const isTags = (v: unknown): v is string[] => Array.isArray(v) && v.length <= 50 && v.every((t) => typeof t === "string");
 
 /** Create a card. Landing in a HITL column starts it as pending approval. */
 export async function POST(req: Request) {
@@ -19,6 +21,10 @@ export async function POST(req: Request) {
   if (!session) return NextResponse.json({ ok: false, error: "Sign in to continue." }, { status: 401 });
 
   const body = ((await readBody(req)) as unknown) as Partial<BoardCard> & { boardId: string; columnId: string; title: string };
+  const wrong = notText(body, "boardId", "columnId", "title", "description", "priority", "dueDate", "assignee", "automationLabel", "linkedPostId");
+  if (wrong) return NextResponse.json({ ok: false, error: `${wrong} must be text.` }, { status: 400 });
+  if (!body.title?.trim()) return NextResponse.json({ ok: false, error: "A card needs a title." }, { status: 400 });
+  if (body.tags !== undefined && !isTags(body.tags)) return NextResponse.json({ ok: false, error: "tags must be a list of words." }, { status: 400 });
   const db = read();
   const board = db.boards.find((b) => b.id === body.boardId);
   if (!board) return NextResponse.json({ ok: false, error: "board not found" }, { status: 404 });
@@ -78,6 +84,12 @@ export async function PATCH(req: Request) {
     /** Set by the UI when a person explicitly overrides the HITL gate. */
     force?: boolean;
   };
+
+  const wrong = notText({ ...body.patch, columnId: body.columnId }, "columnId", "title", "description", "priority", "dueDate", "assignee", "automationLabel", "linkedPostId");
+  if (wrong) return NextResponse.json({ ok: false, error: `${wrong} must be text.` }, { status: 400 });
+  if ((body.patch?.tags !== undefined && !isTags(body.patch.tags)) || (body.order !== undefined && !Number.isFinite(body.order))) {
+    return NextResponse.json({ ok: false, error: "That change is not valid." }, { status: 400 });
+  }
 
   const outcome = mutate((db) => {
     const card = db.boardCards.find((c) => c.id === body.cardId);

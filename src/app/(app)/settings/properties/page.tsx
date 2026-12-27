@@ -3,6 +3,7 @@ import { pageContext } from "@/lib/page-context";
 import { TopBar } from "@/components/shell";
 import { Card, SectionTitle } from "@/components/ui";
 import { loadKb } from "@/lib/osf/agent/kb";
+import { refusal } from "@/lib/auth/page-gate";
 
 export const dynamic = "force-dynamic";
 
@@ -48,6 +49,9 @@ export default async function VillaPropertiesPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const refused = await refusal();
+  if (refused) return refused;
+
   const sp = await searchParams;
   const { db, brand, brandId } = await pageContext(sp);
 

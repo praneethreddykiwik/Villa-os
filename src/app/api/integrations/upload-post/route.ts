@@ -31,7 +31,7 @@ export async function POST(req: Request) {
   try {
     const contentType = req.headers.get("content-type") ?? "";
     if (contentType.includes("multipart/form-data")) {
-      const formData = await req.formData();
+      const formData = await req.formData().catch(() => new FormData());
       const action = String(formData.get("action") ?? "upload_video");
       const platforms = formData.getAll("platforms[]").map(String);
       const title = formData.get("title") ? String(formData.get("title")) : undefined;
