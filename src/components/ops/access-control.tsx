@@ -136,7 +136,7 @@ export function AccessControl({ rows, actions, byRole, roles, protectedRoles, ca
               >
                 {r.name}
                 {isProtected(r.key) && <Lock size={10} className="ml-1 inline-block" aria-hidden />}
-                <span className="ml-1.5 text-[12px] text-mist-500">{count}</span>
+                <span className="ml-1.5 text-[12px] text-mist-400">{count}</span>
               </button>
             );
           })}

@@ -1,5 +1,6 @@
 "use client";
 
+import { badgeColor } from "@/lib/readable-color";
 import { stamp } from "@/lib/when";
 import { useState } from "react";
 import { AlertTriangle, Loader2, MessageSquare, RefreshCw, Send, Sparkles } from "lucide-react";
@@ -145,7 +146,7 @@ export function Inbox({
           return (
             <div key={c.id} className="rounded-xl border border-ink-700 p-3.5">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="grid h-6 w-6 place-items-center rounded-md text-[12px] font-bold text-white" style={{ background: meta.color }}>
+                <span className="grid h-6 w-6 place-items-center rounded-md text-[12px] font-bold text-white" style={{ background: badgeColor(meta.color) }}>
                   {meta.label[0]}
                 </span>
                 <span className="text-[14px] font-medium text-mist-100">{c.author}</span>

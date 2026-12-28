@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import clsx from "clsx";
 import { signOut } from "@/app/(auth)/signin/actions";
-import { applyTheme, type ThemeChoice } from "@/lib/theme";
+import { applyTheme, THEME_EVENT, type ThemeChoice } from "@/lib/theme";
 
 /**
  * QUICK SETTINGS — the controls that belong to the person, not the page.
@@ -88,6 +88,13 @@ export function QuickSettings({ initialTheme, person }: Props) {
       document.removeEventListener("fullscreenchange", sync);
       document.removeEventListener("webkitfullscreenchange", sync);
     };
+  }, []);
+
+  // The switch in the sidebar changes the same setting; follow it.
+  useEffect(() => {
+    const follow = (e: Event) => setTheme((e as CustomEvent<ThemeChoice>).detail);
+    window.addEventListener(THEME_EVENT, follow);
+    return () => window.removeEventListener(THEME_EVENT, follow);
   }, []);
 
   // Escape closes, and focus goes back to the button that opened it — losing
@@ -205,7 +212,7 @@ export function QuickSettings({ initialTheme, person }: Props) {
               <p className="mt-1.5 text-[12px] text-mist-500">
                 {theme === "system"
                   ? "Following your device setting."
-                  : `Always ${theme}, on every device you sign in from.`}
+                  : `Always ${theme} in this browser.`}
               </p>
             </section>
 

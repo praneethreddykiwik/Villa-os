@@ -1,5 +1,6 @@
 "use client";
 
+import { badgeColor } from "@/lib/readable-color";
 import { dayMonthYear } from "@/lib/when";
 import { useState } from "react";
 import { Check, Loader2, Sparkles, Star } from "lucide-react";
@@ -128,7 +129,7 @@ export function ReviewsPanel({ reviews, brandId }: { reviews: Review[]; brandId:
         {shown.map((r) => (
           <div key={r.id} className="rounded-xl border border-ink-700 p-3.5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="grid h-6 w-6 place-items-center rounded-md text-[12px] font-bold text-white" style={{ background: SOURCE_COLOR[r.source] }}>
+              <span className="grid h-6 w-6 place-items-center rounded-md text-[12px] font-bold text-white" style={{ background: badgeColor(SOURCE_COLOR[r.source]) }}>
                 {r.source[0].toUpperCase()}
               </span>
               <span className="text-[14px] font-medium text-mist-100">{r.author}</span>

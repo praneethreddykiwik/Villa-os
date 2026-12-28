@@ -1,3 +1,4 @@
+import { badgeColor } from "@/lib/readable-color";
 import { dayMonthYear } from "@/lib/when";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
@@ -138,7 +139,7 @@ export default async function ChannelsIndexPage({
                   <div className="flex items-center gap-2">
                     <span
                       className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-[14px] font-bold text-white"
-                      style={{ background: meta.color }}
+                      style={{ background: badgeColor(meta.color) }}
                     >
                       {meta.label[0]}
                     </span>

@@ -1,3 +1,4 @@
+import { readThemeChoice, THEME_COOKIE } from "@/lib/theme";
 import { withinDeadline } from "@/lib/auth/outage";
 import { SESSION_COOKIE, isSameOrigin } from "@/lib/auth/request-guard";
 import { NextResponse, type NextRequest } from "next/server";
@@ -373,9 +374,11 @@ export async function middleware(req: NextRequest) {
   }
 
   // Already known to be signed out: drop the cookie so the page does not spend
-  // a second deadline asking the same question.
+  // a second deadline asking the same question. Light or dark is the one thing
+  // still worth passing on, and only as one of its three known values.
   if (landing && !signedIn) {
     requestHeaders.delete("cookie");
+    requestHeaders.set("cookie", `${THEME_COOKIE}=${readThemeChoice(req.cookies.get(THEME_COOKIE)?.value)}`);
     const anonymous = NextResponse.next({ request: { headers: requestHeaders } });
     for (const c of refreshed.cookies.getAll()) anonymous.cookies.set(c);
     refreshed = anonymous;

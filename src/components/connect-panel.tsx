@@ -1,5 +1,6 @@
 "use client";
 
+import { badgeColor } from "@/lib/readable-color";
 import { useState } from "react";
 import { Check, Loader2, Plug, RefreshCw, Unplug } from "lucide-react";
 import clsx from "clsx";
@@ -149,7 +150,7 @@ export function ConnectPanel({ rows, brandId }: { rows: ConnectRow[]; brandId: s
           return (
             <div key={r.channel} className="rounded-xl border border-ink-700">
               <div className="flex flex-wrap items-center gap-3 p-3">
-                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-[13px] font-bold text-white" style={{ background: r.color }}>
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-[13px] font-bold text-white" style={{ background: badgeColor(r.color) }}>
                   {r.label[0]}
                 </span>
                 <div className="min-w-0 basis-[calc(100%-3.5rem)] sm:flex-1 sm:basis-0">

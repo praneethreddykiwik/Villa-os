@@ -120,7 +120,7 @@ const ALLOW: Record<string, string> = {
     "hotspot pill hairline, floating on the 360 panorama",
   "src/components/showcase/panorama-viewer.tsx:hover:border-white/50": "hover of that hotspot pill",
   "src/components/studio.tsx:bg-black/40": "duration/caption chips over video thumbnails",
-  "src/components/studio.tsx:bg-black/45": "burned-in caption preview over the video frame",
+  "src/components/studio.tsx:bg-black/70": "burned-in caption preview over the video frame",
   "src/components/studio.tsx:bg-black/50": "duration chip over the video frame",
   "src/components/studio.tsx:text-white": "text inside those over-video chips",
   "src/components/studio.tsx:border-white/70": "safe-area guide drawn over the video frame",

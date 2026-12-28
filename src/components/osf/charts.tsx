@@ -36,6 +36,9 @@ export const SERIES = [
   "var(--color-chart-6)",
 ];
 
+/** Names in ink, colour in the marker beside them: a pale series is still readable. */
+const legendName = (name: string) => <span style={{ color: "var(--color-muted)" }}>{name}</span>;
+
 const AXIS = {
   stroke: "var(--color-line)",
   tick: { fill: "var(--color-muted)", fontSize: 11 },
@@ -90,7 +93,7 @@ export function TrendChart({
         <XAxis dataKey="label" {...AXIS} />
         <YAxis {...AXIS} width={52} />
         <ChartTooltip />
-        {keys.length > 1 && <Legend wrapperStyle={{ fontSize: 11, color: "var(--color-muted)" }} />}
+        {keys.length > 1 && <Legend formatter={legendName} wrapperStyle={{ fontSize: 12 }} />}
         {keys.map((k, i) => (
           <Area
             key={k.key}
@@ -138,7 +141,7 @@ export function BarsChart({
           </>
         )}
         <ChartTooltip />
-        {keys.length > 1 && <Legend wrapperStyle={{ fontSize: 11, color: "var(--color-muted)" }} />}
+        {keys.length > 1 && <Legend formatter={legendName} wrapperStyle={{ fontSize: 12 }} />}
         {keys.map((k, i) => (
           <Bar
             key={k.key}
@@ -181,11 +184,11 @@ export function DonutChart({
         </Pie>
         <ChartTooltip />
         <Legend
-          wrapperStyle={{ fontSize: 11, color: "var(--color-muted)" }}
+          wrapperStyle={{ fontSize: 12 }}
           formatter={(v: string, entry) => {
             const value = (entry?.payload as unknown as { value?: number })?.value ?? 0;
             const pct = total > 0 ? ((value / total) * 100).toFixed(0) : "0";
-            return `${v} · ${pct}%`;
+            return legendName(`${v} · ${pct}%`);
           }}
         />
       </PieChart>

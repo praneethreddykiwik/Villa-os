@@ -1,5 +1,6 @@
 "use client";
 
+import { badgeColor } from "@/lib/readable-color";
 import { dayMonthYear, stamp } from "@/lib/when";
 import { useCallback, useEffect, useState } from "react";
 import { Card, SectionTitle, Badge, Button } from "./ui";
@@ -165,7 +166,7 @@ export function ChannelHealthPanel({
               <div className="flex items-start gap-3">
                 <span
                   className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-[14px] font-bold text-white"
-                  style={{ background: r.color }}
+                  style={{ background: badgeColor(r.color) }}
                 >
                   {r.label[0]}
                 </span>

@@ -1,3 +1,5 @@
+import { ThemeSwitch } from "@/components/theme-switch";
+
 /**
  * The signed-out shell.
  *
@@ -19,6 +21,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <i />
       </div>
       <div className="auth-grid" aria-hidden="true" />
+      <ThemeSwitch className="absolute right-4 top-4 z-10 grid h-11 w-11 place-items-center rounded-xl border border-ink-700 bg-ink-900 text-mist-300 transition-colors hover:border-ink-600 hover:text-mist-100 sm:right-6 sm:top-6" />
       {children}
     </div>
   );

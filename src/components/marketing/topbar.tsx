@@ -2,15 +2,16 @@
 
 import Link from "next/link";
 import { useEffect, useRef } from "react";
+import { ThemeSwitch } from "@/components/theme-switch";
 import { PRODUCT_NAME } from "@/lib/product";
 import css from "./landing.module.css";
 
 /**
  * The header, and the one listener that starts each part of the page as it is
  * reached. The ring round the logo closes over the length of the page: a full
- * turn, 360 degrees, from the first message to the last line.
+ * turn, 360 degrees, from the first line to the last.
  */
-export function Topbar({ walkthrough }: { walkthrough: string }) {
+export function Topbar({ walkthrough, parts }: { walkthrough: string; parts: Array<{ id: string; name: string }> }) {
   const bar = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -51,7 +52,9 @@ export function Topbar({ walkthrough }: { walkthrough: string }) {
         <b>{PRODUCT_NAME}</b>
       </span>
       <nav aria-label="Main">
+        <span className={css.parts}>{parts.map((p) => <a key={p.id} href={`#${p.id}`}>{p.name}</a>)}</span>
         <a href={walkthrough} className={css.barCta}>Book a walkthrough</a>
+        <ThemeSwitch className={css.theme} />
         <Link href="/signin" className={css.signin}>Sign in</Link>
       </nav>
     </header>

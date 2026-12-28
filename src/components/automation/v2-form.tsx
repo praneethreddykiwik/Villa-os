@@ -528,7 +528,7 @@ export function V2Form({ brandId, brandName }: V2FormProps) {
                 >
                   Select all
                 </button>
-                <span className="text-ink-700">·</span>
+                <span className="text-mist-500" aria-hidden>·</span>
                 <button
                   type="button"
                   onClick={clearAllChannels}

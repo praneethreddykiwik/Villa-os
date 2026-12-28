@@ -6,7 +6,6 @@ import { redirect } from "next/navigation";
 import { getSession, hasPermission } from "@/lib/auth/session";
 import { Moment, type ScreenKey } from "@/components/marketing/moments";
 import { Stage } from "@/components/marketing/stage";
-import { HoursDial, RolePicker, TakeOver } from "@/components/marketing/terms";
 import { Topbar } from "@/components/marketing/topbar";
 import css from "@/components/marketing/landing.module.css";
 import { SERENITY_PLOTS } from "@/lib/showcase/serenity-plots";
@@ -14,9 +13,9 @@ import { SERENITY_PLOTS } from "@/lib/showcase/serenity-plots";
 const font = Mona_Sans({ subsets: ["latin"], display: "swap", axes: ["wdth"] });
 
 export const metadata: Metadata = {
-  title: `${PRODUCT_NAME}: keep every villa buyer who reaches out`,
+  title: `${PRODUCT_NAME}: sales and marketing for villa developers`,
   description:
-    "For villa developers. Buyers get an answer the moment they message, a call back, a site visit and a clear record through to registration.",
+    "Publish your videos, answer WhatsApp, call your leads and track every villa buyer until they book, in one system.",
 };
 
 /** Where "Book a walkthrough" goes. Set it to a booking page to replace the email. */
@@ -25,71 +24,46 @@ const WALKTHROUGH =
   "mailto:sales@glentreehomes.in?subject=PROPREAL%20360%20walkthrough";
 
 /**
- * One buyer, in order. This is also the map of the product: each step names
- * the screen it lives on, so a reader sees what the pages are for and how one
- * hands over to the next without being shown a feature list.
+ * The four parts people buy this for, in the order a buyer meets them. Each is
+ * a name, one promise, one sentence and the screen itself. `at` is where the
+ * villa behind the words has got to (see KEYS in scene.ts).
  */
-const JOURNEY = [
+const PARTS = [
   {
-    day: "Thursday",
-    time: "11:47 pm",
-    kind: "chat",
-    title: "She gets an answer, not a blue tick",
-    body: "Meera asks about a 4 BHK. The price list, the brochure and the location go back in the same chat, with a time to visit and a promise to call in the morning.",
-    screen: "WhatsApp",
-    usual: "Someone sees her message at ten the next morning. By then she has written to two other builders.",
+    id: "videos", at: 1, name: "Video pipeline",
+    title: "Add one video. It goes out everywhere.",
+    body: "Upload a villa walkthrough once. It gets your branding and captions, then goes to every channel you pick.",
   },
   {
-    day: "Thursday",
-    time: "11:48 pm",
-    kind: "lead",
-    title: "Your team already knows who she is",
-    body: "Her name, her number and what she wants are saved from the chat and given to Arjun in sales. He sees them when he starts work.",
-    screen: "Leads",
-    usual: "Her number sits on one person’s phone until they remember to pass it on.",
+    id: "whatsapp", at: 2, name: "WhatsApp",
+    title: "Every message gets an answer, even at 11:47 pm",
+    body: "Buyers get the price list, brochure and a visit time straight away. Your team can take over any chat.",
   },
   {
-    day: "Friday",
-    time: "10:05 am",
-    kind: "call",
-    title: "She gets the call she was promised",
-    body: "Calls start at the hour you set, and she is on the list. She says Saturday suits her. If she had missed the call, she would be tried again later.",
-    screen: "Voice calls",
-    usual: "The list is long, so the first few names get called. Hers is not one of them.",
+    id: "voice", at: 4, name: "Voice agent",
+    title: "It calls your leads for you",
+    body: "It works through your list inside the hours you set, asks what each buyer wants and writes it down.",
   },
   {
-    day: "Saturday",
-    time: "11:00 am",
-    kind: "visit",
-    title: "Arjun is at the gate to meet her",
-    body: "The visit is on his calendar, and he has read her chat. He knows she wants a 4 BHK and that her parents are coming, so she doesn’t have to explain it again.",
-    screen: "Site visits",
-    usual: "She drives out to the site and nobody there was told she was coming.",
+    id: "leads", at: 6, name: "Lead tracking",
+    title: "Know who to call first",
+    body: "Every enquiry is scored, given to a salesperson and followed from first message to booking.",
   },
-  {
-    day: "The weeks after",
-    time: "Until she’s sure",
-    kind: "follow",
-    title: "You don’t go quiet while she decides",
-    body: "Her father wants the floor plan. The bank needs an answer. Her sister hasn’t seen it yet. Each one gets a date and a person to do it, and then she says yes.",
-    screen: "Follow-ups",
-    usual: "She gets two polite messages, then nothing. She buys somewhere else and nobody can say why.",
-  },
-  {
-    day: "In the end",
-    time: "Registration",
-    kind: "ledger",
-    title: "The villa is hers, and the numbers agree",
-    body: "From her booking onwards, her villa, the total and every payment have been in one record. On registration day there is nothing left to argue about.",
-    screen: "Customers",
-    usual: "Three spreadsheets, three different balances and an awkward phone call.",
-  },
-] satisfies Array<{ day: string; time: string; kind: ScreenKey; title: string; body: string; screen: string; usual: string }>;
+] satisfies Array<{ id: ScreenKey; at: number; name: string; title: string; body: string }>;
+
+const ALSO = [
+  ["Site visits", "Booked, confirmed and on the calendar"],
+  ["Follow-ups", "A date and a person for every buyer"],
+  ["Ads", "Meta and Google spend, side by side"],
+  ["Social calendar", "Plan, approve and schedule posts"],
+  ["Loan cases", "Documents and bank status in one file"],
+  ["Team access", "Each role opens only its own screens"],
+] as const;
 
 const FAQ = [
   {
     q: "What if it doesn’t know the answer?",
-    a: "It says a colleague will confirm, and passes the conversation to your team. Prices and dates come only from the records you enter. If a price is missing, it does not guess one.",
+    a: "It says a colleague will confirm, and passes the chat to your team. Prices come only from the records you enter. It does not guess one.",
   },
   {
     q: "Will it call buyers late at night?",
@@ -97,11 +71,11 @@ const FAQ = [
   },
   {
     q: "Can my salesperson take over a chat?",
-    a: "Yes, at any point. They read the whole conversation first, so the buyer doesn’t have to repeat anything.",
+    a: "Yes, at any point. They see the whole conversation, so the buyer doesn’t have to repeat anything.",
   },
   {
     q: "Who can see prices and payments?",
-    a: "Only the roles you allow. When you switch an area off for a role, it leaves their menu and the page itself refuses to open.",
+    a: "Only the roles you allow. If you close an area for a role, the page itself refuses to open.",
   },
 ];
 
@@ -109,7 +83,8 @@ const FAQ = [
  * The public front page. Signed-in people go straight to work.
  *
  * Every figure here is read from this repository. There are no testimonials,
- * customer counts or response times, because nobody has supplied any.
+ * customer counts or response times, because nobody has supplied any. People and
+ * numbers inside the screens are samples and say so.
  */
 export default async function Home() {
   const session = await getSession();
@@ -117,87 +92,58 @@ export default async function Home() {
 
   return (
     <main className={`${font.className} ${css.page}`}>
-      <Topbar walkthrough={WALKTHROUGH} />
+      <Topbar walkthrough={WALKTHROUGH} parts={PARTS.map(({ id, name }) => ({ id, name }))} />
 
       <Stage>
         <section className={css.hero} data-beat={0}>
-          <h1>Meera messaged at 11:47&nbsp;pm. Is she still yours in the morning?</h1>
+          <h1>The sales and marketing system for villa developers</h1>
           <p>
-            She has just got home from work and wants to see a villa this weekend. Your office opens at ten.{" "}
-            {PRODUCT_NAME} answers her now, and stays with her until the villa is hers.
+            {PRODUCT_NAME} publishes your videos, answers WhatsApp, calls your leads and tracks every buyer
+            until they book.
           </p>
-          <a href={WALKTHROUGH} className={css.cta}>Book a walkthrough</a>
-          <figure className={css.unread}>
-            <figcaption>Meera, 11:47 pm, not answered yet</figcaption>
-            <p>Hi, is a 4 BHK still available? Can we see it this weekend?</p>
-          </figure>
+          <div className={css.actions}>
+            <a href={WALKTHROUGH} className={css.cta}>Book a walkthrough</a>
+            <a href="#videos" className={css.quiet}>See what it does</a>
+          </div>
         </section>
 
-        <h2 className={css.sr}>Follow Meera from her first message to the day the villa is hers</h2>
-        {JOURNEY.map((s, i) => (
-          <article key={s.kind} className={css.beat} data-beat={i + 1}>
-            <div className={css.words}>
-              <p className={css.time}><span>{s.day}</span>{s.time}</p>
-              <h3>{s.title}</h3>
+        {PARTS.map((s) => (
+          <article key={s.id} className={css.beat} data-beat={s.at}>
+            <div className={css.words} id={s.id}>
+              <p className={css.part}>{s.name}</p>
+              <h2>{s.title}</h2>
               <p>{s.body}</p>
-              <Moment kind={s.kind} screen={s.screen} />
-              <p className={css.usual}><b>What usually happens</b>{s.usual}</p>
+              <Moment kind={s.id} />
             </div>
           </article>
         ))}
 
-        <section className={css.aerial} data-beat={JOURNEY.length + 1}>
+        <section className={css.aerial} data-beat={7}>
           <div>
-            <h2>That was Meera’s villa. Here are the other {SERENITY_PLOTS.length - 1}.</h2>
+            <h2>Already set up for a real project</h2>
             <p>
-              Each one stands where it does on the plan of Glentree Serenity, and each one starts with
-              somebody’s message.
+              Glentree Serenity in Nadergul, Hyderabad. All {SERENITY_PLOTS.length} villas are in the system,
+              each one where it stands on the plan.
             </p>
           </div>
         </section>
       </Stage>
 
-      <section className={css.project} data-light>
-        <div className={css.photo}>
+      <section className={`${css.wrap} ${css.desk}`} data-light>
+        <h2>One screen to start the day</h2>
+        <p>New leads, today’s visits and who needs a call, from every channel.</p>
+        <figure>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/showcase/serenity/hero-1.webp" width={1920} height={1446} loading="lazy"
-            alt="A row of Glentree Serenity villas at dusk, lights on inside" />
-        </div>
-        <div className={`${css.wrap} ${css.facts}`}>
-          <h2>Built around a real project</h2>
-          <p>Glentree Serenity at Nadergul, Hyderabad. Its plots, sizes and dates are what the assistant answers from.</p>
-          <dl>
-            <div><dt>Villas on the plan</dt><dd>{SERENITY_PLOTS.length}</dd></div>
-            <div><dt>Main plot sizes</dt><dd>200, 267 and 300 sq yd</dd></div>
-            <div><dt>Built-up area</dt><dd>2,800 to 4,286 sq ft</dd></div>
-            <div><dt>Possession, as per RERA</dt><dd>October 2029</dd></div>
-          </dl>
-        </div>
-      </section>
-
-      <section className={css.terms} data-light>
-        <div className={css.wrap}>
-          <h2>It works for your team, on your terms</h2>
-          <div className={css.hours}>
-            <div>
-              <h3>You set the hours</h3>
-              <p>Messages are answered day and night. Calls go out only between the times you choose. Drag the ring to try a different hour.</p>
-            </div>
-            <HoursDial />
-          </div>
-          <div className={css.pair}>
-            <div>
-              <h3>Everyone sees their own part</h3>
-              <p>Pick a role to see what opens for them. A closed screen leaves their menu, and the page itself refuses to open.</p>
-              <RolePicker />
-            </div>
-            <div>
-              <h3>A person can step in</h3>
-              <p>Discounts and negotiation go to your people. Anyone on the team can pick up a chat midway.</p>
-              <TakeOver />
-            </div>
-          </div>
-        </div>
+          <img src="/showcase/product-dashboard.webp" width={2040} height={1275} loading="lazy" className={css.byNight}
+            alt="The dashboard: new leads, hot leads, site visits, bookings, and the follow-ups due today" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/showcase/product-dashboard-light.webp" width={2040} height={1275} loading="lazy" className={css.byDay}
+            alt="The dashboard: new leads, hot leads, site visits, bookings, and the follow-ups due today" />
+          <figcaption>The dashboard, with sample data</figcaption>
+        </figure>
+        <dl>
+          {ALSO.map(([name, what]) => <div key={name}><dt>{name}</dt><dd>{what}</dd></div>)}
+        </dl>
       </section>
 
       <section className={`${css.wrap} ${css.faq}`} data-light>
@@ -211,8 +157,8 @@ export default async function Home() {
 
       <section className={css.close} data-light>
         <div className={css.wrap}>
-          <h2>Tonight, someone like Meera will message you.</h2>
-          <p>She can still be yours in the morning. Bring this week’s enquiries, and we’ll go through them together, one buyer at a time, to see where each of them would be now.</p>
+          <h2>See it with your own enquiries</h2>
+          <p>Bring this week’s list. We’ll take you through it, one buyer at a time.</p>
           <a href={WALKTHROUGH} className={css.cta}>Book a walkthrough</a>
         </div>
         <footer className={css.wrap}>

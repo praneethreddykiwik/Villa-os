@@ -102,3 +102,28 @@ describe("quick settings reach every screen", () => {
     assert.deepEqual(offenders, [], `stale theme switch still mounted: ${offenders.join(", ")}`);
   });
 });
+
+describe("the light/dark choice holds everywhere", () => {
+  const read = (p: string) => fs.readFileSync(path.join(process.cwd(), p), "utf8");
+
+  test("the front page keeps it when the other cookies are dropped", () => {
+    // Signed-out visitors have their cookies removed before the page renders.
+    // The choice went with them, so the page came back dark on every reload.
+    assert.match(read("src/middleware.ts"), /requestHeaders\.delete\("cookie"\);\s*requestHeaders\.set\("cookie", `\$\{THEME_COOKIE\}=/);
+  });
+
+  test("the switch and quick settings cannot disagree", () => {
+    assert.match(read("src/lib/theme.ts"), /dispatchEvent\(new CustomEvent<ThemeChoice>\(THEME_EVENT/);
+    assert.match(read("src/components/quick-settings.tsx"), /addEventListener\(THEME_EVENT/);
+    assert.match(read("src/components/marketing/stage.tsx"), /addEventListener\(THEME_EVENT/);
+    assert.ok(!/useState/.test(read("src/components/theme-switch.tsx")), "the switch must not keep its own copy");
+  });
+
+  test("the front page is light for a chosen theme and for a light device alike", () => {
+    const css = read("src/components/marketing/landing.module.css");
+    const chosen = css.match(/:root\[data-theme="light"\] \.page \{([^}]*)\}/)?.[1];
+    const device = css.match(/:root:not\(\[data-theme="dark"\]\):not\(\[data-theme="light"\]\) \.page \{([^}]*)\}/)?.[1];
+    assert.ok(chosen && device);
+    assert.equal(chosen.replace(/\s+/g, " ").trim(), device.replace(/\s+/g, " ").trim());
+  });
+});

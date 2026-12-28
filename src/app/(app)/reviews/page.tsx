@@ -68,7 +68,7 @@ export default async function ReviewsPage({
               {dist.map((d) => (
                 <div key={d.star} className="flex items-center gap-2 text-[12px]">
                   <span className="tnum w-6 text-mist-400">{d.star}★</span>
-                  <Bar value={d.count} max={maxDist} color={d.star >= 4 ? "#34d399" : d.star === 3 ? "#fbbf24" : "#fb7185"} />
+                  <Bar value={d.count} max={maxDist} color={d.star >= 4 ? "var(--viz-3)" : d.star === 3 ? "var(--viz-4)" : "var(--viz-7)"} />
                   <span className="tnum w-6 text-right text-mist-300">{d.count}</span>
                 </div>
               ))}
@@ -80,11 +80,11 @@ export default async function ReviewsPage({
             <StackedBars
               data={monthly}
               series={[
-                { key: "1", name: "1★", color: "#f43f5e" },
-                { key: "2", name: "2★", color: "#fb923c" },
-                { key: "3", name: "3★", color: "#fbbf24" },
-                { key: "4", name: "4★", color: "#4ade80" },
-                { key: "5", name: "5★", color: "#22c55e" },
+                { key: "1", name: "1★", color: "var(--viz-7)" },
+                { key: "2", name: "2★", color: "color-mix(in oklab, var(--viz-7), var(--viz-4))" },
+                { key: "3", name: "3★", color: "var(--viz-4)" },
+                { key: "4", name: "4★", color: "color-mix(in oklab, var(--viz-3) 55%, var(--viz-4))" },
+                { key: "5", name: "5★", color: "var(--viz-3)" },
               ]}
               height={200}
             />

@@ -39,6 +39,12 @@ function ChartTooltip({ active, payload, label, prefix = "" }: any) {
   );
 }
 
+/** Names in ink, colour in the dot beside them: a pale series is still readable. */
+const legendName = (name: string) => <span style={{ color: "var(--t-secondary)" }}>{name}</span>;
+
+/** Set here because the library writes its own grey inline, which no stylesheet can reach. */
+const TICK = { fill: "var(--t-muted)", fontSize: 12 };
+
 const shortDate = (d: string) => {
   const dt = new Date(`${d}T00:00:00`);
   return `${dt.getDate()} ${dt.toLocaleString("en", { month: "short" })}`;
@@ -67,8 +73,8 @@ export function TrendArea({
           ))}
         </defs>
         <CartesianGrid strokeDasharray="3 3" vertical={false} />
-        <XAxis dataKey="date" tickFormatter={shortDate} tickLine={false} axisLine={false} minTickGap={28} />
-        <YAxis tickFormatter={compact} tickLine={false} axisLine={false} width={52} />
+        <XAxis tick={TICK} dataKey="date" tickFormatter={shortDate} tickLine={false} axisLine={false} minTickGap={28} />
+        <YAxis tick={TICK} tickFormatter={compact} tickLine={false} axisLine={false} width={52} />
         <Tooltip content={<ChartTooltip prefix={prefix} />} />
         {series.map((s, i) => (
           <Area
@@ -103,11 +109,11 @@ export function ComboChart({
     <ResponsiveContainer width="100%" height={height}>
       <BarChart data={data} margin={{ top: 6, right: 6, left: -18, bottom: 0 }}>
         <CartesianGrid strokeDasharray="3 3" vertical={false} />
-        <XAxis dataKey="date" tickFormatter={shortDate} tickLine={false} axisLine={false} minTickGap={28} />
-        <YAxis yAxisId="l" tickFormatter={compact} tickLine={false} axisLine={false} width={52} />
-        <YAxis yAxisId="r" orientation="right" tickFormatter={compact} tickLine={false} axisLine={false} width={44} />
+        <XAxis tick={TICK} dataKey="date" tickFormatter={shortDate} tickLine={false} axisLine={false} minTickGap={28} />
+        <YAxis tick={TICK} yAxisId="l" tickFormatter={compact} tickLine={false} axisLine={false} width={52} />
+        <YAxis tick={TICK} yAxisId="r" orientation="right" tickFormatter={compact} tickLine={false} axisLine={false} width={44} />
         <Tooltip content={<ChartTooltip />} />
-        <Legend wrapperStyle={{ fontSize: 11, color: "var(--t-muted)" }} iconType="circle" iconSize={7} />
+        <Legend formatter={legendName} wrapperStyle={{ fontSize: 12 }} iconType="circle" iconSize={7} />
         {bars.map((b, i) => (
           <Bar key={b.key} yAxisId="l" dataKey={b.key} name={b.name} fill={b.color ?? VIZ[i]} radius={[3, 3, 0, 0]} maxBarSize={22} />
         ))}
@@ -134,10 +140,10 @@ export function StackedBars({
     <ResponsiveContainer width="100%" height={height}>
       <BarChart data={data} margin={{ top: 6, right: 6, left: -18, bottom: 0 }}>
         <CartesianGrid strokeDasharray="3 3" vertical={false} />
-        <XAxis dataKey={xKey} tickLine={false} axisLine={false} minTickGap={20} />
-        <YAxis tickFormatter={compact} tickLine={false} axisLine={false} width={48} />
+        <XAxis tick={TICK} dataKey={xKey} tickLine={false} axisLine={false} minTickGap={20} />
+        <YAxis tick={TICK} tickFormatter={compact} tickLine={false} axisLine={false} width={48} />
         <Tooltip content={<ChartTooltip />} />
-        <Legend wrapperStyle={{ fontSize: 11 }} iconType="circle" iconSize={7} />
+        <Legend formatter={legendName} wrapperStyle={{ fontSize: 12 }} iconType="circle" iconSize={7} />
         {series.map((s, i) => (
           <Bar key={s.key} dataKey={s.key} name={s.name} stackId="a" fill={s.color ?? VIZ[i]} radius={i === series.length - 1 ? [3, 3, 0, 0] : undefined} maxBarSize={26} />
         ))}
@@ -184,7 +190,7 @@ export function DonutChart({
 /** The half-gauge from the reference screenshots — average rating out of 5. */
 export function RatingGauge({ value, height = 170 }: { value: number; height?: number }) {
   const pct = (value / 5) * 100;
-  const color = value >= 4.5 ? "#34d399" : value >= 4 ? "#a3e635" : value >= 3 ? "#fbbf24" : "#fb7185";
+  const color = value >= 4 ? "var(--viz-3)" : value >= 3 ? "var(--viz-4)" : "var(--viz-7)";
   return (
     <div className="relative">
       <ResponsiveContainer width="100%" height={height}>
@@ -195,28 +201,29 @@ export function RatingGauge({ value, height = 170 }: { value: number; height?: n
           startAngle={180}
           endAngle={0}
         >
-          <RadialBar background={{ fill: "#1d2333" }} dataKey="value" cornerRadius={8} />
+          <RadialBar background={{ fill: "var(--s-raised)" }} dataKey="value" cornerRadius={8} />
         </RadialBarChart>
       </ResponsiveContainer>
       <div className="pointer-events-none absolute inset-x-0 bottom-3 text-center">
-        <div className="tnum text-3xl font-semibold" style={{ color }}>{value.toFixed(1)}</div>
+        <div className="tnum text-3xl font-semibold text-mist-100">{value.toFixed(1)}</div>
         <div className="text-[12px]  text-mist-400">avg rating</div>
       </div>
     </div>
   );
 }
 
-export function MiniSpark({ data, color = "#8b8b95", height = 40 }: { data: number[]; color?: string; height?: number }) {
+export function MiniSpark({ data, color = "var(--viz-1)", height = 40 }: { data: number[]; color?: string; height?: number }) {
+  const id = `sp-${color.replace(/\W/g, "")}`;
   return (
     <ResponsiveContainer width="100%" height={height}>
       <AreaChart data={data.map((v, i) => ({ i, v }))} margin={{ top: 2, right: 0, left: 0, bottom: 0 }}>
         <defs>
-          <linearGradient id={`sp-${color.slice(1)}`} x1="0" y1="0" x2="0" y2="1">
+          <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor={color} stopOpacity={0.4} />
             <stop offset="100%" stopColor={color} stopOpacity={0} />
           </linearGradient>
         </defs>
-        <Area type="monotone" dataKey="v" stroke={color} strokeWidth={1.6} fill={`url(#sp-${color.slice(1)})`} dot={false} />
+        <Area type="monotone" dataKey="v" stroke={color} strokeWidth={1.6} fill={`url(#${id})`} dot={false} />
       </AreaChart>
     </ResponsiveContainer>
   );

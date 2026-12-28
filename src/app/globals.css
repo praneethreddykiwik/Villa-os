@@ -80,12 +80,13 @@
   --color-bad-400: var(--c-bad);
   --color-bad-500: var(--c-bad-strong);
 
-  --color-viz-1: #8b8b95;
-  --color-viz-2: #22d3ee;
-  --color-viz-3: #34d399;
-  --color-viz-4: #fbbf24;
-  --color-viz-5: #f472b6;
-  --color-viz-6: #a78bfa;
+  --color-viz-1: var(--viz-1);
+  --color-viz-2: var(--viz-2);
+  --color-viz-3: var(--viz-3);
+  --color-viz-4: var(--viz-4);
+  --color-viz-5: var(--viz-5);
+  --color-viz-6: var(--viz-6);
+  --color-viz-7: var(--viz-7);
 
   --font-sans: var(--font-app), ui-sans-serif, -apple-system, "Segoe UI", system-ui, sans-serif;
 }
@@ -109,6 +110,15 @@
   --t-secondary: #b5c3c9;
   --t-strong: #d5dfe3;
   --t-primary: #f1f5f6;
+
+  /* Chart series. The dark set is too pale to follow as a line on white. */
+  --viz-1: #8b8b95;
+  --viz-2: #22d3ee;
+  --viz-3: #34d399;
+  --viz-4: #fbbf24;
+  --viz-5: #f472b6;
+  --viz-6: #a78bfa;
+  --viz-7: #fb7185;
 
   /* A black accent on a black background is an invisible button, so in dark
      mode the monochrome accent inverts to near-white and --a-on carries the
@@ -170,13 +180,20 @@
     --s-border-strong: #c3ced3;
     --s-faint: #8a9aa1;
     --t-fainter: #5f7078;
-    --t-faint: #596a72;
-    --t-muted: #51636b; /* was #6b7280 — 4.43:1 on --s-bg, i.e. AA-failing for
+    --t-faint: #52636b;
+    --t-muted: #4c5e66; /* was #6b7280 — 4.43:1 on --s-bg, i.e. AA-failing for
                           every muted label in light mode. #646b77 clears 4.5
                           on all three light surfaces: page, card and raised. */
     --t-secondary: #41545d;
     --t-strong: #2b3e47;
     --t-primary: #10252f;
+    --viz-1: #5f7078;
+    --viz-2: #0e8fb0;
+    --viz-3: #0f9d6c;
+    --viz-4: #c77f0a;
+    --viz-5: #d1478f;
+    --viz-6: #7b5cd6;
+    --viz-7: #d93a56;
     --a-300: #1b5674;
     --a-200: #174a63;
     --a-100: #123f57;
@@ -229,13 +246,20 @@
   --s-border-strong: #c3ced3;
   --s-faint: #8a9aa1;
   --t-fainter: #5f7078;
-  --t-faint: #596a72;
-  --t-muted: #51636b; /* was #6b7280 — 4.43:1 on --s-bg, i.e. AA-failing for
+  --t-faint: #52636b;
+  --t-muted: #4c5e66; /* was #6b7280 — 4.43:1 on --s-bg, i.e. AA-failing for
                           every muted label in light mode. #646b77 clears 4.5
                           on all three light surfaces: page, card and raised. */
   --t-secondary: #41545d;
   --t-strong: #2b3e47;
   --t-primary: #10252f;
+  --viz-1: #5f7078;
+  --viz-2: #0e8fb0;
+  --viz-3: #0f9d6c;
+  --viz-4: #c77f0a;
+  --viz-5: #d1478f;
+  --viz-6: #7b5cd6;
+  --viz-7: #d93a56;
 
   --a-300: #1b5674;
   --a-200: #174a63;

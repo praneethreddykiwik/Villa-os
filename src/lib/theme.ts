@@ -3,6 +3,9 @@ export type ThemeChoice = "light" | "dark" | "system";
 /** The cookie the server reads in the root layout to stamp <html data-theme>. */
 export const THEME_COOKIE = "glentree-theme";
 
+/** Sent on window after a change, so every control showing the choice agrees. */
+export const THEME_EVENT = "themechoice";
+
 /**
  * Apply a theme choice to the live document and remember it.
  *
@@ -18,6 +21,7 @@ export function applyTheme(choice: ThemeChoice): void {
   if (choice === "system") delete document.documentElement.dataset.theme;
   else document.documentElement.dataset.theme = choice;
   document.cookie = `${THEME_COOKIE}=${choice}; path=/; max-age=31536000; samesite=lax`;
+  window.dispatchEvent(new CustomEvent<ThemeChoice>(THEME_EVENT, { detail: choice }));
 }
 
 /** Narrow an untrusted cookie value to a choice, defaulting to "system". */

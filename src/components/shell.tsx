@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import clsx from "clsx";
 import { PRODUCT_NAME } from "@/lib/product";
+import { ThemeSwitch } from "./theme-switch";
 import { ProductMark } from "./brand/product-mark";
 import type { Brand } from "@/lib/types";
 import { VisitRequestsBell } from "./visit-requests-bell";
@@ -240,6 +241,7 @@ export function Sidebar({
                 {sessionInfo.role ? sessionInfo.role.replace(/_/g, " ") : "Staff"}
               </div>
             </div>
+            <ThemeSwitch className="grid h-9 w-9 shrink-0 place-items-center rounded-[9px] text-mist-400 transition-colors hover:bg-ink-800 hover:text-mist-100" />
           </div>
         </div>
       )}

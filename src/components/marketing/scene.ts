@@ -27,6 +27,8 @@ export interface SceneHandle {
   setAt(at: number): void;
   setPointer(x: number, y: number): void;
   setActive(on: boolean): void;
+  /** Light theme: the same house and the same walk round it, by day. */
+  setDay(on: boolean): void;
   dispose(): void;
 }
 
@@ -63,7 +65,24 @@ const KEYS: Key[] = [
   { az: 450, r: 380, y: 278, ty: 0, top: "#050a1c", mid: "#101d42", low: "#3f3c68", sun: "#a9baff", sunI: 1.5, sunAz: 330, sunEl: 42, hemi: 0.95, fill: "#6a7cc0", ground: "#131e45", lit: 1, stars: 1, haze: 0.5, moon: 0, wet: 0, cloud: 0, birds: 0 },
 ];
 
-export async function createScene(host: HTMLElement, opts: { phone: boolean; still: boolean }): Promise<SceneHandle> {
+/**
+ * The light theme's sky over the same eight moments. Only the light changes:
+ * camera, building and birds keep the numbers above. It starts in a pale
+ * morning, passes through noon and ends in a clear afternoon.
+ */
+const BY_DAY: Array<Partial<Key>> = [
+  { top: "#6ea4d2", mid: "#b4d1e6", low: "#f1ead9", sun: "#fff0d4", sunI: 2.7, sunAz: 70, sunEl: 32, hemi: 1.15, fill: "#cfe1f0", ground: "#55634a", stars: 0, haze: 0.4, moon: 0, wet: 0, cloud: 0.7, birds: 0.8 },
+  { top: "#649fd2", mid: "#abcde6", low: "#eeecdf", sun: "#fff1d8", sunI: 3, sunAz: 100, sunEl: 36, hemi: 1.15, fill: "#cbdff0", ground: "#55634a", stars: 0, haze: 0.35, moon: 0, wet: 0, cloud: 0.85, birds: 0.8 },
+  { top: "#5a98d0", mid: "#a2c8e5", low: "#e9ede6", sun: "#fff2dc", sunI: 3.2, sunAz: 150, sunEl: 40, hemi: 1.12, fill: "#c7dcef", ground: "#526146", stars: 0, haze: 0.3, moon: 0, wet: 0, cloud: 0.95, birds: 1 },
+  { top: "#4f90cc", mid: "#97c0e0", low: "#e2eaea", sun: "#fff1da", sunI: 3.3, sunAz: 200, sunEl: 42, hemi: 1.1, fill: "#c2d9ee", ground: "#4c5b42", haze: 0.3, wet: 0, cloud: 1 },
+  { top: "#4688c8", mid: "#8dbadd", low: "#dce7ec", hemi: 1.12 },
+  { top: "#4f8cc6", mid: "#a5bfd6", low: "#f3dcbd", sun: "#ffdca6", sunI: 3.5, sunEl: 26, hemi: 1.05, fill: "#c6d3e2", ground: "#4a5540", lit: 0.2, haze: 0.6, wet: 0 },
+  { top: "#5b90c4", mid: "#bccbd8", low: "#ffdcb0", sun: "#ffd092", sunI: 3.4, sunAz: 12, sunEl: 22, hemi: 1.05, fill: "#ccd3e0", ground: "#4a5140", lit: 0.6, stars: 0, haze: 0.6, wet: 0, cloud: 0.9, birds: 0.7 },
+  { top: "#5b9ad2", mid: "#a8cbe5", low: "#dfe9ee", sun: "#fff0d8", sunI: 3.1, sunAz: 330, sunEl: 44, hemi: 1.15, fill: "#cfe0ef", ground: "#5a6a4c", lit: 0, stars: 0, haze: 0.2, cloud: 0.6 },
+];
+const DAY: Key[] = KEYS.map((k, i) => ({ ...k, ...BY_DAY[i] }));
+
+export async function createScene(host: HTMLElement, opts: { phone: boolean; still: boolean; day: boolean }): Promise<SceneHandle> {
   const { phone, still } = opts;
   const rnd = randomiser(1147);
   const villa = await loadVilla(rnd);
@@ -82,7 +101,7 @@ export async function createScene(host: HTMLElement, opts: { phone: boolean; sti
   scene.fog = fog;
   /** One set of numbers every surface in the scene reads. */
   const shared = {
-    uBuild: { value: 0 }, uLit: { value: 0 }, uLines: { value: 0 }, uTime: { value: 0 }, uAerial: { value: 0 }, uStreet: { value: 0 }, uWet: { value: 0 },
+    uBuild: { value: 0 }, uLit: { value: 0 }, uLines: { value: 0 }, uTime: { value: 0 }, uAerial: { value: 0 }, uStreet: { value: 0 }, uWet: { value: 0 }, uDay: { value: opts.day ? 1 : 0 },
     uTop: { value: new THREE.Color() }, uMid: { value: new THREE.Color() }, uLow: { value: new THREE.Color() }, uGround: { value: new THREE.Color() },
     uSun: { value: new THREE.Color() }, uSunDir: { value: new THREE.Vector3() }, uSunI: { value: 0 },
     uSkyMap: { value: villa.sky }, uLampMap: { value: villa.lamp },
@@ -229,7 +248,7 @@ export async function createScene(host: HTMLElement, opts: { phone: boolean; sti
   lineGeo.setAttribute("aStart", new THREE.Float32BufferAttribute(lineStart, 1));
   lineGeo.setAttribute("aEnd", new THREE.Float32BufferAttribute(lineStart.map((_, i) => i % 2), 1));
   const lineMat = keep(new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: shared,
+    transparent: true, depthWrite: false, premultipliedAlpha: true, uniforms: shared,
     vertexShader: /* glsl */ `
       attribute float aStart; uniform float uBuild, uLines; varying float vA; varying float vEdge; varying float vNear;
       void main() {
@@ -243,12 +262,16 @@ export async function createScene(host: HTMLElement, opts: { phone: boolean; sti
         gl_Position = projectionMatrix * eye;
       }`,
     fragmentShader: /* glsl */ `
-      varying float vA; varying float vEdge; varying float vNear;
+      uniform float uDay; varying float vA; varying float vEdge; varying float vNear;
       void main() {
         if (vA < .004) discard;
-        gl_FragColor = vec4(mix(vec3(1., .56, .2), vec3(1., .85, .6), vEdge) * (.5 + vEdge * 1.4), vA * vNear * ${phone ? "2.4" : "1."});
+        // Light on a dark sky by night, ink on a pale one by day.
+        vec3 glow = mix(vec3(1., .56, .2), vec3(1., .85, .6), vEdge) * (.5 + vEdge * 1.4);
+        gl_FragColor = vec4(mix(glow, vec3(.012, .035, .11), uDay), 1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
+        float a = min(1., vA * vNear * ${phone ? "2.4" : "1."});
+        gl_FragColor = vec4(gl_FragColor.rgb * a, a * uDay);
       }`,
   }));
   const lines = new THREE.LineSegments(lineGeo, lineMat);
@@ -301,12 +324,12 @@ export async function createScene(host: HTMLElement, opts: { phone: boolean; sti
         vec3 transformed = vec3(position.x, position.y * rise - (1. - rise) * .5, position.z);
         vWin = aWin; vHouse = aHouse;`);
     s.fragmentShader = s.fragmentShader
-      .replace("#include <common>", "#include <common>\nuniform float uAerial; varying float vWin; varying vec2 vHouse;")
+      .replace("#include <common>", "#include <common>\nuniform float uAerial, uDay; varying float vWin; varying vec2 vHouse;")
       .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
         if (vWin > .5) {
           float pick = fract(vHouse.x * 37.7 + vWin * .618);
           float on = step(pick, .68) * smoothstep(.0, .06, uAerial - (.32 + vHouse.y * .42 + pick * .22));
-          totalEmissiveRadiance += vec3(1., .6, .26) * on * 4.2;
+          totalEmissiveRadiance += vec3(1., .6, .26) * on * 4.2 * (1. - uDay);
         }`);
   };
   const houses = new THREE.InstancedMesh(simpleGeo, houseMat, others.length);
@@ -342,10 +365,10 @@ export async function createScene(host: HTMLElement, opts: { phone: boolean; sti
         gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.);
       }`,
     fragmentShader: /* glsl */ `
-      varying vec2 vAt; varying float vOn;
+      uniform float uDay; varying vec2 vAt; varying float vOn;
       void main() {
         float d = 1. - smoothstep(0., 1., length(vAt));
-        gl_FragColor = vec4(vec3(1., .5, .18) * d * d * vOn * .75, 1.);
+        gl_FragColor = vec4(vec3(1., .5, .18) * d * d * vOn * .75 * (1. - uDay), 1.);
         #include <colorspace_fragment>
       }`,
   }));
@@ -441,11 +464,12 @@ export async function createScene(host: HTMLElement, opts: { phone: boolean; sti
 
   /* ------------------------------------------------------- drawing */
   let composer: EffectComposer | null = null;
-  if (!phone) {
+  const bloom = phone ? null : keep(new UnrealBloomPass(new THREE.Vector2(4, 4), 0.42, 0.65, 0.82));
+  if (bloom) {
     const target = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 });
     composer = new EffectComposer(renderer, target);
     composer.addPass(new RenderPass(scene, camera));
-    composer.addPass(new UnrealBloomPass(new THREE.Vector2(4, 4), 0.42, 0.65, 0.82));
+    composer.addPass(bloom);
     composer.addPass(new OutputPass());
   }
 
@@ -462,22 +486,32 @@ export async function createScene(host: HTMLElement, opts: { phone: boolean; sti
   };
 
   let want = 0, at = 0, dirty = true, active = true, dead = false, drawn = still ? 1 : 0;
+  let day = opts.day ? 1 : 0, wantDay = day;
   let px = 0, py = 0, sx = 0, sy = 0, time = 0;
   const cA = new THREE.Color(), cB = new THREE.Color();
-  const lerpKey = (k: "top" | "mid" | "low" | "sun" | "fill" | "ground", a: Key, b: Key, t: number, out: THREE.Color) => out.copy(cA.set(a[k])).lerp(cB.set(b[k]), t);
+  const night = new THREE.Color();
 
   function pose() {
     const i = Math.min(Math.floor(at), KEYS.length - 2), a = KEYS[i]!, b = KEYS[i + 1]!;
-    const t = smooth(0, 1, at - i), n = (k: keyof Key) => (a[k] as number) + ((b[k] as number) - (a[k] as number)) * t;
+    const t = smooth(0, 1, at - i), da = DAY[i]!, db = DAY[i + 1]!;
+    const between = (p: Key, q: Key, k: keyof Key) => (p[k] as number) + ((q[k] as number) - (p[k] as number)) * t;
+    // Every number is asked of both skies; the theme decides how much of each.
+    const n = (k: keyof Key) => { const v = between(a, b, k); return day ? v + (between(da, db, k) - v) * day : v; };
+    const paint = (k: "top" | "mid" | "low" | "sun" | "fill" | "ground", out: THREE.Color) => {
+      night.copy(cA.set(a[k])).lerp(cB.set(b[k]), t);
+      return day ? out.copy(cA.set(da[k])).lerp(cB.set(db[k]), t).lerp(night, 1 - day) : out.copy(night);
+    };
+    shared.uDay.value = day; if (bloom) bloom.strength = 0.42 * (1 - day * 0.8);
+    plotMat.color.set("#d99a5b").lerp(cA.set("#ffffff"), day);
     const aerial = smooth(6, 7, at);
     // Pull back on narrow screens so the whole house always fits.
     const narrow = clamp((1.25 - camera.aspect) / 0.8), out = 1 + narrow * (0.95 - aerial * 0.35);
 
     const u = sky.uniforms;
-    lerpKey("top", a, b, t, u.uTop!.value); lerpKey("mid", a, b, t, u.uMid!.value); lerpKey("low", a, b, t, u.uLow!.value);
-    lerpKey("sun", a, b, t, u.uSun!.value); lerpKey("ground", a, b, t, shared.uGround.value);
+    paint("top", u.uTop!.value); paint("mid", u.uMid!.value); paint("low", u.uLow!.value);
+    paint("sun", u.uSun!.value); paint("ground", shared.uGround.value);
     // Day does not fade up from night. The sun rises on the way to Friday.
-    const dawn = i === 2 ? Math.sin(t * Math.PI) : 0;
+    const dawn = i === 2 ? Math.sin(t * Math.PI) * (1 - day) : 0;
     if (dawn) {
       u.uLow!.value.lerp(cA.set("#f0936b"), dawn * 0.85); u.uMid!.value.lerp(cA.set("#a8637f"), dawn * 0.6);
       u.uSun!.value.lerp(cA.set("#ff9d6e"), dawn * 0.7);
@@ -491,10 +525,12 @@ export async function createScene(host: HTMLElement, opts: { phone: boolean; sti
     // hangs in frame, the light comes from where it flatters the house.
     if (n("moon") > 0.01) u.uSunDir!.value.set(Math.sin(az + Math.PI - 0.19), 0.3, Math.cos(az + Math.PI - 0.19)).normalize();
     sun.color.copy(u.uSun!.value); sun.intensity = n("sunI");
-    lerpKey("fill", a, b, t, hemi.color); hemi.intensity = n("hemi") * 1.6;
+    paint("fill", hemi.color); hemi.intensity = n("hemi") * 1.6;
     hemi.groundColor.copy(shared.uGround.value);
     fog.color.copy(u.uLow!.value);
-    fog.near = 34 + aerial * 446; fog.far = 230 + aerial * 1080;
+    // By day the trees stand back in the haze while the house is still a drawing.
+    const sketch = day * (1 - smooth(1.4, 3.4, at));
+    fog.near = 34 - sketch * 8 + aerial * 446; fog.far = 230 - sketch * 158 + aerial * 1080;
     const lit = n("lit");
     const street = Math.max(smooth(0.25, 0.7, n("stars")), lit * 0.9);
     lamps.forEach((l) => { l.intensity = street * 34 * (1 - aerial); });
@@ -564,6 +600,7 @@ export async function createScene(host: HTMLElement, opts: { phone: boolean; sti
     }
     last = now;
     time += dt; drawn = Math.min(1, drawn + dt / 2.6);
+    day += Math.sign(wantDay - day) * Math.min(Math.abs(wantDay - day), dt / 0.9);
     at += (want - at) * (1 - Math.exp(-dt * 5.5)); if (Math.abs(want - at) < 0.0005) at = want;
     sx += (px - sx) * (1 - Math.exp(-dt * 3)); sy += (py - sy) * (1 - Math.exp(-dt * 3));
     draw();
@@ -573,6 +610,7 @@ export async function createScene(host: HTMLElement, opts: { phone: boolean; sti
     setAt(v) { want = clamp(v, 0, KEYS.length - 1); },
     setPointer(x, y) { px = x; py = y; },
     setActive(on) { active = on; },
+    setDay(on) { wantDay = on ? 1 : 0; if (still) { day = wantDay; dirty = true; } },
     dispose() {
       dead = true;
       renderer.setAnimationLoop(null); watch.disconnect();

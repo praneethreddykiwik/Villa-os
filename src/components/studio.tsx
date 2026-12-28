@@ -198,7 +198,7 @@ export function Studio({
               {edit.captionsEnabled && (
                 <span
                   className={clsx(
-                    "absolute inset-x-3 rounded bg-black/45 px-1 py-0.5 text-center text-[12px] font-semibold text-white",
+                    "absolute inset-x-3 rounded bg-black/70 px-1 py-0.5 text-center text-[12px] font-semibold text-white",
                     edit.captionStyle === "bold-center" ? "top-1/2" : "bottom-6",
                   )}
                 >
