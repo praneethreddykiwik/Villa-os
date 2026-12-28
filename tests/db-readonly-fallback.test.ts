@@ -77,4 +77,45 @@ describe("the JSON store survives a read-only deployment directory", () => {
       fs.rmSync(dir, { recursive: true, force: true });
     }
   });
+
+  /** The sample settings, copied to a host whose own folder is read-only. */
+  function onHost(env: Record<string, string>, snippet: string): string {
+    const jail = fs.mkdtempSync(path.join(os.tmpdir(), "ro-env-"));
+    fs.chmodSync(jail, 0o500);
+    try {
+      return runIn(jail, {
+        OPS_DATA_DIR: ".data", OPS_DOCUMENT_DIR: ".data/documents", DURABLE_STORE: undefined as unknown as string,
+        NEXT_PUBLIC_SUPABASE_URL: "https://example.invalid", NEXT_PUBLIC_SUPABASE_ANON_KEY: "x", SUPABASE_SERVICE_ROLE_KEY: "x", ...env,
+      }, snippet);
+    } finally {
+      fs.chmodSync(jail, 0o700);
+      fs.rmSync(jail, { recursive: true, force: true });
+    }
+  }
+  const lib = (name: string) => JSON.stringify(path.join(process.cwd(), ".test-build", "src", "lib", name));
+
+  test("the sample OPS_DATA_DIR=.data on a read-only host neither breaks pages nor turns off permanent storage", () => {
+    const out = onHost({}, `const d = require(${lib("db.js")}).read();
+      console.log((d.brands || []).length >= 1, require(${lib("durable.js")}).durableEnabled());`);
+    assert.equal(out, "true true");
+  });
+
+  test("customer documents go to the private bucket there, not to a folder", () => {
+    const snippet = `console.log(require(${lib("ops/storage.js")}).documentStore().constructor.name)`;
+    assert.equal(onHost({}, snippet), "PrivateBucketStore");
+    assert.equal(onHost({ VERCEL: "1" }, snippet), "PrivateBucketStore");
+  });
+
+  test("a folder that works keeps permanent storage off, so a developer never writes to the live database", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "dev-"));
+    try {
+      const out = runIn(dir, {
+        OPS_DATA_DIR: ".data", DURABLE_STORE: undefined,
+        NEXT_PUBLIC_SUPABASE_URL: "https://example.invalid", NEXT_PUBLIC_SUPABASE_ANON_KEY: "x", SUPABASE_SERVICE_ROLE_KEY: "x",
+      }, `console.log(require(${lib("durable.js")}).durableEnabled())`);
+      assert.equal(out, "false");
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
 });

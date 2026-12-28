@@ -50,16 +50,16 @@ const NOT_WRITABLE = new Set(["EROFS", "EACCES", "EPERM", "ENOENT"]);
 let resolvedDir: string | null = null;
 
 /**
- * The first directory that actually accepts a write. Resolved once per process;
- * an explicit OPS_DATA_DIR is honoured as-is so tests stay isolated.
+ * The first directory that actually accepts a write. Resolved once per process.
+ *
+ * OPS_DATA_DIR is tried first, so tests stay isolated, but it gets the same
+ * fallback as everything else. It used to have none, and copying the sample
+ * settings (OPS_DATA_DIR=.data) to the live host took down every page that
+ * reads this store.
  */
 function dataDir(): string {
   if (resolvedDir) return resolvedDir;
-  const candidates = process.env.OPS_DATA_DIR
-    ? [PREFERRED_DIR]
-    : PREFERRED_DIR === FALLBACK_DIR
-      ? [FALLBACK_DIR]
-      : [PREFERRED_DIR, FALLBACK_DIR];
+  const candidates = PREFERRED_DIR === FALLBACK_DIR ? [FALLBACK_DIR] : [PREFERRED_DIR, FALLBACK_DIR];
 
   let lastError: unknown = null;
   for (const dir of candidates) {
@@ -77,6 +77,15 @@ function dataDir(): string {
     }
   }
   throw lastError ?? new Error("No writable data directory found.");
+}
+
+/** True when the store had to move to /tmp, which the host throws away. */
+export function onThrowawayDisk(): boolean {
+  try {
+    return dataDir() === FALLBACK_DIR;
+  } catch {
+    return false; // No disk at all: read() reports that, with the real reason.
+  }
 }
 
 function dbPath(): string {

@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { adminClient, hasServiceRole, isSupabaseConfigured } from "./supabase/client";
-import { adopt, read } from "./db";
+import { adopt, onThrowawayDisk, read } from "./db";
 import { keepAlive } from "./background";
 import type { Database } from "./types";
 
@@ -19,8 +19,9 @@ import type { Database } from "./types";
  *  - A deleted row is kept as a marker, otherwise another server would put it back.
  *  - Access tokens are encrypted before they leave the process.
  *
- * Switched off when OPS_DATA_DIR is set (tests, isolated demos) or
- * DURABLE_STORE=off. If the table is missing or the database is down the app
+ * Switched off when OPS_DATA_DIR names a folder that works (tests, isolated
+ * demos, a developer's machine) or DURABLE_STORE=off. A folder the host refuses
+ * does not count: the store is in /tmp then, and needs this more than ever. If the table is missing or the database is down the app
  * keeps working from the local file and tries again shortly.
  */
 
@@ -60,7 +61,7 @@ export function durableEnabled(): boolean {
   if (S.backend) return true;
   const flag = process.env.DURABLE_STORE?.trim().toLowerCase();
   if (flag === "off") return false;
-  if (flag !== "on" && process.env.OPS_DATA_DIR) return false;
+  if (flag !== "on" && process.env.OPS_DATA_DIR && !onThrowawayDisk()) return false;
   return isSupabaseConfigured() && hasServiceRole();
 }
 

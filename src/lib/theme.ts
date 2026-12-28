@@ -9,7 +9,7 @@ export const THEME_EVENT = "themechoice";
 /**
  * Apply a theme choice to the live document and remember it.
  *
- * "system" is a real third state, not a default: it removes the attribute
+ * "system" is a real third state, not the default (that is light): it removes the attribute
  * entirely so the prefers-color-scheme query in globals.css decides, and keeps
  * following the OS afterwards — which a two-way toggle cannot do.
  *
@@ -24,7 +24,7 @@ export function applyTheme(choice: ThemeChoice): void {
   window.dispatchEvent(new CustomEvent<ThemeChoice>(THEME_EVENT, { detail: choice }));
 }
 
-/** Narrow an untrusted cookie value to a choice, defaulting to "system". */
+/** Narrow an untrusted cookie value to a choice. Light until somebody picks otherwise. */
 export function readThemeChoice(raw: string | undefined): ThemeChoice {
-  return raw === "light" || raw === "dark" || raw === "system" ? raw : "system";
+  return raw === "light" || raw === "dark" || raw === "system" ? raw : "light";
 }

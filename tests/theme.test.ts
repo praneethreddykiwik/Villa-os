@@ -22,13 +22,13 @@ describe("theme choice", () => {
     assert.equal(readThemeChoice("system"), "system");
   });
 
-  test("falls back to system for anything else", () => {
+  test("is light for anything else, whatever the device prefers", () => {
     // Absent cookie — the common case on a first visit.
-    assert.equal(readThemeChoice(undefined), "system");
-    assert.equal(readThemeChoice(""), "system");
+    assert.equal(readThemeChoice(undefined), "light");
+    assert.equal(readThemeChoice(""), "light");
     // A hand-written cookie must not reach the data-theme attribute verbatim.
-    assert.equal(readThemeChoice("Dark"), "system");
-    assert.equal(readThemeChoice('" onload="x'), "system");
+    assert.equal(readThemeChoice("Dark"), "light");
+    assert.equal(readThemeChoice('" onload="x'), "light");
   });
 
   test("server and client agree on one cookie name", () => {

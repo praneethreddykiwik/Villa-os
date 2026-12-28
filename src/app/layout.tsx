@@ -2,7 +2,7 @@ import { PRODUCT_NAME } from "@/lib/product";
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
 import { cookies } from "next/headers";
-import { THEME_COOKIE } from "@/lib/theme";
+import { readThemeChoice, THEME_COOKIE } from "@/lib/theme";
 import "./globals.css";
 
 const appFont = Geist({ subsets: ["latin"], variable: "--font-app", display: "swap" });
@@ -21,12 +21,12 @@ export const metadata: Metadata = {
  * the nonce attribute client-side. Reading a cookie server-side removes the
  * script, the nonce problem and the flash of the wrong theme in one go.
  *
- * "system" is represented by the absence of the attribute, and resolved by a
+ * Light unless somebody chose otherwise. "system" is represented by the absence of the attribute, and resolved by a
  * prefers-color-scheme media query in globals.css.
  */
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const choice = (await cookies()).get(THEME_COOKIE)?.value;
-  const explicit = choice === "light" || choice === "dark" ? choice : undefined;
+  const choice = readThemeChoice((await cookies()).get(THEME_COOKIE)?.value);
+  const explicit = choice === "system" ? undefined : choice;
 
   return (
     <html lang="en" className={appFont.variable} {...(explicit ? { "data-theme": explicit } : {})} suppressHydrationWarning>

@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import { onThrowawayDisk } from "../db";
 import { adminClient, hasServiceRole } from "../supabase/client";
 
 /**
@@ -116,15 +117,19 @@ export class PrivateBucketStore implements DocumentStore {
   }
 }
 
-const noDisk = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME) && !process.env.OPS_DOCUMENT_DIR;
-let store: DocumentStore = noDisk && hasServiceRole() ? new PrivateBucketStore() : new LocalDocumentStore();
+/**
+ * OPS_DOCUMENT_DIR is not consulted: on a hosted server no folder lasts, so a
+ * copied sample setting must not steer identity documents onto its disk.
+ */
+const noDisk = () => Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME) || onThrowawayDisk();
+let store: DocumentStore | null = null;
 
 /** Swap the backend (S3, Supabase Storage) without touching call sites. */
 export function setDocumentStore(next: DocumentStore): void {
   store = next;
 }
 export function documentStore(): DocumentStore {
-  return store;
+  return (store ??= hasServiceRole() && noDisk() ? new PrivateBucketStore() : new LocalDocumentStore());
 }
 
 export function sha256(data: Buffer): string {
