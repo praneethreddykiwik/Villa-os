@@ -180,8 +180,16 @@ export function FacebookStudio({ brandId }: { brandId: string }) {
               <StudioStatCard icon={ThumbsUp} label="Likes" value={known(totals?.likes)} tone="text-good-400" />
               <StudioStatCard icon={MessageCircle} label="Comments" value={known(totals?.comments)} tone="text-warn-400" />
             </>
-          ) : (
+          ) : loading ? (
             Array.from({ length: 5 }, (_, i) => <StatSkeleton key={i} />)
+          ) : (
+            <>
+              <StudioStatCard icon={Users} label="Followers" value="—" tone="text-mist-400" />
+              <StudioStatCard icon={Tv2} label="Reels & Videos" value="—" tone="text-mist-400" />
+              <StudioStatCard icon={Eye} label="Plays" value="—" tone="text-mist-400" />
+              <StudioStatCard icon={ThumbsUp} label="Likes" value="—" tone="text-mist-400" />
+              <StudioStatCard icon={MessageCircle} label="Comments" value="—" tone="text-mist-400" />
+            </>
           )}
         </div>
       </Card>

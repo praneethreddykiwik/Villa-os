@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { reloadIfStale } from "@/lib/stale-version";
 
 /**
  * Error boundary for the app shell. Pages stream their data sections inside
@@ -15,7 +16,7 @@ export default function AppError({
   reset: () => void;
 }) {
   useEffect(() => {
-    console.error("[app] render error", error);
+    if (!reloadIfStale(error)) console.error("[app] render error", error);
   }, [error]);
 
   return (

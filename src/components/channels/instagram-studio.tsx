@@ -192,8 +192,16 @@ export function InstagramStudio({ brandId }: { brandId: string }) {
               <StudioStatCard icon={Heart} label="Total Likes" value={known(totals.likes)} tone="text-bad-400" />
               <StudioStatCard icon={MessageCircle} label="Total Comments" value={known(totals.comments)} tone="text-warn-400" />
             </>
-          ) : (
+          ) : loading ? (
             Array.from({ length: 5 }, (_, i) => <StatSkeleton key={i} />)
+          ) : (
+            <>
+              <StudioStatCard icon={Users} label="Followers" value="—" tone="text-mist-400" />
+              <StudioStatCard icon={Globe2} label="Unique Reach" value="—" tone="text-mist-400" />
+              <StudioStatCard icon={Eye} label="Reel Views" value="—" tone="text-mist-400" />
+              <StudioStatCard icon={Heart} label="Total Likes" value="—" tone="text-mist-400" />
+              <StudioStatCard icon={MessageCircle} label="Total Comments" value="—" tone="text-mist-400" />
+            </>
           )}
         </div>
       </Card>

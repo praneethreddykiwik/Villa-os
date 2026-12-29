@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { guard } from "@/lib/auth/guard";
-import { isAllowedMediaUrl } from "@/lib/osf/agent-media";
+import { isAllowedMediaUrl, ownBrochure } from "@/lib/osf/agent-media";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -30,6 +30,16 @@ const ALLOWED_TYPES = /^(image\/|video\/|audio\/|application\/pdf\b)/i;
 /** Big enough for a brochure or a site video, small enough not to be a tunnel. */
 const MAX_BYTES = 25 * 1024 * 1024;
 
+/** A host that has not even started answering by now is treated as down. */
+const ANSWER_MS = 5_000;
+
+/** The host is down or lost the file: this site carries the brochures too. */
+function fallback(raw: string, error: string): NextResponse {
+  const own = ownBrochure(raw);
+  if (!own) return NextResponse.json({ error }, { status: 502 });
+  return new NextResponse(null, { status: 302, headers: { Location: own, "Cache-Control": "private, max-age=300" } });
+}
+
 export async function GET(req: Request) {
   const denied = await guard("customers.read");
   if (denied) return denied;
@@ -41,18 +51,22 @@ export async function GET(req: Request) {
   }
 
   let upstream: Response;
+  const slow = new AbortController();
+  const timer = setTimeout(() => slow.abort(), ANSWER_MS);
   try {
     upstream = await fetch(raw, {
       redirect: "error", // a redirect could leave the allowlist
-      signal: AbortSignal.timeout(20_000),
+      signal: AbortSignal.any([slow.signal, AbortSignal.timeout(20_000)]),
       cache: "no-store",
     });
   } catch {
-    return NextResponse.json({ error: "the media host did not respond" }, { status: 502 });
+    return fallback(raw, "the media host did not respond");
+  } finally {
+    clearTimeout(timer);
   }
 
   if (!upstream.ok || !upstream.body) {
-    return NextResponse.json({ error: "the file is not available" }, { status: 502 });
+    return fallback(raw, "the file is not available");
   }
 
   const type = upstream.headers.get("content-type") ?? "application/octet-stream";

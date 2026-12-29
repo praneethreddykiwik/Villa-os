@@ -146,14 +146,15 @@ export function YouTubeVideos({ brandId }: { brandId: string }) {
                 <h2 className="text-lg font-bold tracking-tight text-mist-100">
                   {snap?.channel.title || (loading ? <span className="inline-block h-5 w-40 rounded bg-ink-800 animate-pulse align-middle" /> : "YouTube Channel")}
                 </h2>
-                <Badge tone="good" className="text-[12px]">
-                  <CheckCircle2 size={10} className="mr-0.5" /> Studio Connected
-                </Badge>
+                {snap && (
+                  <Badge tone="good" className="text-[12px]">
+                    <CheckCircle2 size={10} className="mr-0.5" /> Connected
+                  </Badge>
+                )}
               </div>
               <p className="text-xs text-mist-400 flex items-center gap-2 mt-0.5 min-h-[16px]">
-                <span>{snap?.handle || "@channel"}</span>
-                <span>·</span>
-                <span>{snap ? `${fmt.full(snap.channel.stats.subscribers)} subscribers` : "Loading channel…"}</span>
+                {snap && <><span>{snap.handle}</span><span>·</span></>}
+                <span>{snap ? `${fmt.full(snap.channel.stats.subscribers)} subscribers` : loading ? "Loading channel…" : "No channel to show"}</span>
                 {snap && <><span>·</span><span>{fmt.full(snap.channel.stats.videos)} uploads</span></>}
               </p>
             </div>
@@ -162,8 +163,8 @@ export function YouTubeVideos({ brandId }: { brandId: string }) {
           <div className="flex items-center gap-3">
             {/* Live indicator: green while polling, grey when the tab is hidden */}
             <div className="flex items-center gap-2 rounded-lg border border-ink-800 bg-ink-900/70 px-3 py-1 text-[12px] backdrop-blur-md">
-              <span className={`beacon-dot ${visible ? "bg-good-400" : "bg-mist-500"}`} />
-              <span className={`font-medium ${visible ? "text-good-400" : "text-mist-400"}`}>{visible ? "Live" : "Paused"}</span>
+              <span className={snap && visible ? "beacon-dot bg-good-400" : "h-1.5 w-1.5 rounded-full bg-mist-500"} />
+              <span className={`font-medium ${snap && visible ? "text-good-400" : "text-mist-400"}`}>{!snap ? "No live numbers" : visible ? "Live" : "Paused"}</span>
               <span className="tnum text-mist-500 text-[12px] min-w-[92px]">
                 {lastUpdated ? `updated ${clock(lastUpdated)}` : "connecting…"}
               </span>
@@ -207,8 +208,16 @@ export function YouTubeVideos({ brandId }: { brandId: string }) {
               <StudioStatCard icon={ThumbsUp} label="Total Likes" value={fmt.n(totals.likes)} tone="text-good-400" />
               <StudioStatCard icon={MessageCircle} label="Total Comments" value={fmt.n(totals.comments)} tone="text-warn-400" />
             </>
-          ) : (
+          ) : loading ? (
             Array.from({ length: 5 }, (_, i) => <StatSkeleton key={i} />)
+          ) : (
+            <>
+              <StudioStatCard icon={Users} label="Subscribers" value="—" tone="text-mist-400" />
+              <StudioStatCard icon={Tv2} label="Uploads" value="—" tone="text-mist-400" />
+              <StudioStatCard icon={Eye} label="Channel Views" value="—" tone="text-mist-400" />
+              <StudioStatCard icon={ThumbsUp} label="Total Likes" value="—" tone="text-mist-400" />
+              <StudioStatCard icon={MessageCircle} label="Total Comments" value="—" tone="text-mist-400" />
+            </>
           )}
         </div>
       </Card>

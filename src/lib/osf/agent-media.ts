@@ -45,10 +45,38 @@ export function isAllowedMediaUrl(raw: string): boolean {
 }
 
 /**
+ * Names that only mean something on the machine the agent was tested on. Rows
+ * written there carry them for good, and no browser elsewhere can open them.
+ */
+const TEST_MACHINE_HOSTS = new Set(["host.docker.internal", "localhost", "127.0.0.1"]);
+
+/** The same file on this site, for a URL written on a test machine; else null. */
+function ownCopy(raw: string): string | null {
+  try {
+    const u = new URL(raw);
+    // "//name" would be read as another website rather than a path here.
+    return TEST_MACHINE_HOSTS.has(u.hostname) && !u.pathname.startsWith("//") ? u.pathname : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The path of a brochure file on this site, for an agent-host URL; else null. */
+export function ownBrochure(raw: string): string | null {
+  try {
+    const { pathname } = new URL(raw);
+    return /^\/brochures\/[^/]+$/.test(pathname) ? pathname : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * What to put in `src`/`href` for a stored `media_url`.
  *
- * Three shapes arrive here and each keeps its existing behaviour:
+ * Four shapes arrive here:
  *
+ *  - a test-machine URL → the same path on this site, which holds the brochures;
  *  - an agent-host URL  → proxied through this app, same-origin;
  *  - any other absolute URL → passed through untouched (already https, or an
  *    origin somebody deliberately configured elsewhere);
@@ -57,6 +85,6 @@ export function isAllowedMediaUrl(raw: string): boolean {
  */
 export function mediaSrc(url: string): string {
   if (!/^https?:\/\//.test(url)) return `/api/osf/media/${url}`;
-  if (!isAllowedMediaUrl(url)) return url;
+  if (!isAllowedMediaUrl(url)) return ownCopy(url) ?? url;
   return `/api/osf/agent-media?u=${encodeURIComponent(url)}`;
 }
