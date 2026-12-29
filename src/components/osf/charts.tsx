@@ -243,7 +243,7 @@ export function FunnelChart({ stages }: { stages: { label: string; value: number
                 className="flex h-full items-center rounded-lg transition-all"
                 style={{
                   width: `${Math.max(pctOfTop, s.value > 0 ? 4 : 0)}%`,
-                  background: `linear-gradient(90deg, ${SERIES[i % SERIES.length]}, ${SERIES[i % SERIES.length]}aa)`,
+                  background: SERIES[i % SERIES.length],
                 }}
               />
             </div>

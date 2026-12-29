@@ -213,7 +213,8 @@ export function CalendarView({
         <p className="rounded-lg border border-bad-500/40 bg-bad-500/[0.06] px-3 py-2 text-[13px] text-bad-400">{dropError}</p>
       )}
 
-      <div className={clsx("grid gap-px overflow-hidden rounded-xl border border-ink-700 bg-ink-700", view === "day" ? "grid-cols-1" : "grid-cols-7")}>
+      <div className="overflow-x-auto rounded-xl border border-ink-700">
+      <div className={clsx("grid gap-px bg-ink-700", view === "day" ? "grid-cols-1" : "min-w-[760px] grid-cols-7")}>
         {view !== "day" &&
           ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => (
             <div key={d} className="bg-ink-900 px-2 py-1.5 text-center text-[12px] font-semibold  text-mist-400">
@@ -304,6 +305,7 @@ export function CalendarView({
             </div>
           );
         })}
+      </div>
       </div>
 
       {/* The second sentence is a legend, so it only belongs here when there is

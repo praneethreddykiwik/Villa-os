@@ -1,5 +1,6 @@
 "use client";
 
+import { sentence } from "@/lib/words";
 import { useState } from "react";
 import { Bot, Loader2, UserCheck } from "lucide-react";
 import { LOAN_STATUSES } from "@/lib/ops/types";
@@ -101,7 +102,7 @@ export function CaseControls({
             className="ml-2 rounded-lg border border-ink-700 bg-ink-850 px-2 py-1.5 text-[13px] text-mist-100 outline-none"
           >
             {LOAN_STATUSES.map((s) => (
-              <option key={s} value={s}>{s.replace(/_/g, " ")}</option>
+              <option key={s} value={s}>{sentence(s)}</option>
             ))}
           </select>
         </label>
@@ -133,7 +134,7 @@ export function CaseControls({
           }`}
         >
           {busy === "control" ? <Loader2 size={13} className="animate-spin" /> : control === "AI_ACTIVE" ? <Bot size={13} /> : <UserCheck size={13} />}
-          Document assistant: {control === "AI_ACTIVE" ? "AI ACTIVE" : "HUMAN CONTROL"}
+          Document assistant: {control === "AI_ACTIVE" ? "AI answering" : "Person in charge"}
         </button>
       </div>
 

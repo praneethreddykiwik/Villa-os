@@ -135,7 +135,7 @@ export default async function ShowcasePage({
 
       <div className="space-y-6 p-4 sm:p-6 lg:p-7">
         {/* A. Project switcher */}
-        <div className="inline-flex items-center gap-1 rounded-full border border-ink-700/70 bg-ink-900/60 p-1">
+        <div className="inline-flex items-center gap-1 rounded-[10px] border border-ink-700/70 bg-ink-900/60 p-1">
           {([
             { id: "serenity", label: "Serenity · Villas" },
             { id: "onyx", label: "Onyx · Apartments" },
@@ -146,7 +146,7 @@ export default async function ShowcasePage({
               aria-current={project === t.id}
               className={
                 project === t.id
-                  ? "rounded-lg bg-mist-100 px-4 py-1.5 text-xs font-semibold text-ink-950"
+                  ? "rounded-lg bg-brand-500 px-4 py-1.5 text-xs font-semibold text-[var(--a-on)]"
                   : "rounded-lg px-4 py-1.5 text-xs font-medium text-mist-300 transition hover:bg-ink-800 hover:text-mist-100"
               }
             >

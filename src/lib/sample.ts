@@ -123,7 +123,7 @@ export function sampleAnalytics(db: Database, brandId: string, days: number) {
     totalTimeseries: [...byDate].sort(([a], [b]) => a.localeCompare(b)).map(([date, d]) => ({ date, reach: d.reach, views: d.views, total: Math.max(d.reach, d.views) })),
     summary: { totalReach: total("reach"), totalViews: total("impressions"), totalLikes: total("likes"), totalFollowers: total("followers") },
     platforms: {
-      instagram: { ...account(ig), views: ig?.f.impressions ?? 0, accountsEngaged: ig?.f.profileViews ?? 0, likes: ig?.f.likes ?? 0, comments: ig?.f.comments ?? 0, shares: ig?.f.shares ?? 0, saves: ig?.f.saves ?? 0, reachTimeseries: ig?.f.reachSeries ?? [] },
+      instagram: { ...account(ig), views: ig?.f.views || ig?.f.impressions || 0, accountsEngaged: ig?.f.profileViews ?? 0, likes: ig?.f.likes ?? 0, comments: ig?.f.comments ?? 0, shares: ig?.f.shares ?? 0, saves: ig?.f.saves ?? 0, reachTimeseries: ig?.f.reachSeries ?? [] },
       facebook: { ...account(fb), pageId: "", pageName: fb?.conn.handle ?? "", managerName: "", impressions: fb?.f.impressions ?? 0, profileViews: fb?.f.profileViews ?? 0, reachTimeseries: fb?.f.reachSeries ?? [], impressionsTimeseries: fb?.f.impressionsSeries ?? [] },
       youtube: { ...account(yt), views: yt?.f.views ?? 0, likes: yt?.f.likes ?? 0, comments: yt?.f.comments ?? 0, watchTimeMinutes: Math.round((yt?.f.views ?? 0) * 0.7), avgViewDurationSeconds: yt ? 42 : 0, reachTimeseries: yt?.f.reachSeries ?? [] },
       linkedin: { ...account(li), isPersonalProfile: false, note: "Sample LinkedIn page. Open Channels, then LinkedIn, to see its posts." },

@@ -48,7 +48,7 @@ export function SectionTitle({
   return (
     <div className="mb-4 flex items-start justify-between gap-4">
       <div>
-        <h2 className="text-[17px] font-semibold tracking-tight text-mist-100">{title}</h2>
+        <h2 className="text-[16px] font-semibold tracking-tight text-mist-100">{title}</h2>
         {hint && <p className="mt-0.5 text-[13px] text-mist-400">{hint}</p>}
       </div>
       {action}
@@ -75,17 +75,17 @@ export function Stat({
   const flat = delta === undefined || Math.abs(delta) < 0.05;
   const good = invertDelta ? (delta ?? 0) < 0 : (delta ?? 0) > 0;
   return (
-    <div className="card p-4.5">
+    <div className="card h-full p-4.5">
       <div className="text-[13px] font-medium text-mist-400">{label}</div>
-      <div className="mt-2 flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-        <span className="tnum text-[26px] font-semibold leading-tight tracking-tight text-mist-100">{value}</span>
+      <div className="mt-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-1">
+        <span className="tnum text-[28px] font-semibold leading-none tracking-[-0.03em] text-mist-100">{value}</span>
         {!flat && (
-          <span className={clsx("tnum text-[13px] font-medium", good ? "text-good-400" : "text-bad-400")}>
+          <span className={clsx("tnum rounded-md px-1.5 py-0.5 text-[12px] font-medium", good ? "bg-good-500/12 text-good-400" : "bg-bad-500/12 text-bad-400")}>
             {delta! > 0 ? "↑" : "↓"} {Math.abs(delta!).toFixed(Math.abs(delta!) < 10 ? 1 : 0)}%
           </span>
         )}
       </div>
-      {sub && <div className="mt-1 text-[13px] text-mist-400">{sub}</div>}
+      {sub && <div className="mt-2 text-[13px] text-mist-400">{sub}</div>}
       {sparkProgress !== undefined && (
         <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-ink-800/80">
           <div
@@ -202,7 +202,7 @@ export function LiquidSegmentedControl<T extends string>({
   return (
     <div
       className={clsx(
-        "inline-flex items-center gap-1 rounded-[10px] border border-ink-700 bg-ink-850 p-1",
+        "inline-flex items-center gap-0.5 rounded-[10px] bg-ink-800 p-1",
         className,
       )}
     >
@@ -216,8 +216,8 @@ export function LiquidSegmentedControl<T extends string>({
             className={clsx(
               "relative flex items-center gap-1.5 rounded-[7px] px-3 py-1 text-[13px] font-medium transition-colors",
               active
-                ? "bg-ink-700 text-mist-100 border border-brand-500/75"
-                : "border border-transparent text-mist-400 hover:text-mist-200 hover:bg-ink-800/60",
+                ? "bg-brand-500 text-[var(--a-on)]"
+                : "text-mist-400 hover:text-mist-100",
             )}
           >
             <span>{opt.label}</span>
@@ -225,7 +225,7 @@ export function LiquidSegmentedControl<T extends string>({
               <span
                 className={clsx(
                   "tnum rounded-lg px-1.5 py-0.2 text-[12px]",
-                  active ? "bg-ink-700 text-mist-100" : "bg-ink-800 text-mist-400",
+                  active ? "text-[var(--a-on)]" : "text-mist-400",
                 )}
               >
                 {opt.count}

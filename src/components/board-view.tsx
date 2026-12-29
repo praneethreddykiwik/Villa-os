@@ -256,10 +256,10 @@ export function BoardView({ board: initialBoard, cards: initialCards }: { board:
             >
               <div className="flex items-center gap-2 px-4 py-3.5 border-b border-ink-800/70 bg-ink-900/30 rounded-t-3xl">
                 <span className="h-2.5 w-2.5 shrink-0 rounded-full ring-2 ring-ink-950" style={{ background: col.color }} />
-                <span className="truncate text-[13px] font-bold  text-mist-100">{col.name}</span>
+                <span className="min-w-0 truncate text-[13px] font-semibold text-mist-100" title={col.name}>{col.name}</span>
                 {col.hitl && (
-                  <span className="flex items-center gap-1 rounded-lg bg-warn-500/15 border border-warn-500/25 px-2 py-0.5 text-[11px] font-semibold text-warn-400">
-                    <Shield size={9} /> Needs approval
+                  <span title="Needs approval" className="flex shrink-0 items-center rounded-lg border border-warn-500/25 bg-warn-500/15 p-1 text-[12px] font-medium text-warn-400">
+                    <Shield size={12} aria-hidden /><span className="sr-only">Needs approval</span>
                   </span>
                 )}
                 <span className={clsx("tnum ml-auto rounded-lg bg-ink-800/80 px-2 py-0.5 text-[12px] font-semibold", overLimit ? "text-warn-400" : "text-mist-300")}>

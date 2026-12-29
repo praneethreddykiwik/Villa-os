@@ -189,7 +189,7 @@ export function UploadPostLiveStudio({ brandId, days = 30 }: { brandId?: string;
   let activeChartTitle = `Daily Reach — ${windowLabel(days)}`;
 
   if (activePlatform === "instagram" && ig) {
-    activeChartTitle = activeMetric === "views" ? `Daily Views — ${windowLabel(days)}` : `Daily Reach — ${windowLabel(days)}`;
+    activeChartTitle = `Daily Reach — ${windowLabel(days)}`;
     activeChartData = ig.reachTimeseries.map((pt) => ({
       date: pt.date,
       value: pt.value,
@@ -287,7 +287,7 @@ export function UploadPostLiveStudio({ brandId, days = 30 }: { brandId?: string;
                   tickLine={false}
                   axisLine={{ stroke: "var(--s-border)" }}
                   tick={{ fill: "var(--t-muted)", fontSize: 10.5 }}
-                  interval={3}
+                  minTickGap={24}
                 />
                 <YAxis
                   tickFormatter={shortNumber}
@@ -396,7 +396,7 @@ export function UploadPostLiveStudio({ brandId, days = 30 }: { brandId?: string;
               onClick={() => setActivePlatform("linkedin")}
               className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-[13px] font-medium transition-all ${
                 activePlatform === "linkedin"
-                  ? "border border-sky-500/40 bg-sky-500/15 text-sky-700 dark:text-sky-300 shadow-sm"
+                  ? "border border-sky-500/40 bg-sky-500/15 text-sky-700 dark:text-[var(--c-info)] shadow-sm"
                   : "border border-ink-700/60 bg-ink-850/50 text-mist-400 hover:border-ink-600 hover:text-mist-200"
               }`}
             >
@@ -409,7 +409,7 @@ export function UploadPostLiveStudio({ brandId, days = 30 }: { brandId?: string;
               onClick={() => setActivePlatform("youtube")}
               className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-[13px] font-medium transition-all ${
                 activePlatform === "youtube"
-                  ? "border border-red-500/40 bg-red-500/15 text-red-700 dark:text-red-300 shadow-sm"
+                  ? "border border-red-500/40 bg-red-500/15 text-red-700 dark:text-bad-400 shadow-sm"
                   : "border border-ink-700/60 bg-ink-850/50 text-mist-400 hover:border-ink-600 hover:text-mist-200"
               }`}
             >
@@ -519,7 +519,7 @@ export function UploadPostLiveStudio({ brandId, days = 30 }: { brandId?: string;
                         tickLine={false}
                         axisLine={{ stroke: "var(--s-border)" }}
                         tick={{ fill: "var(--t-muted)", fontSize: 10 }}
-                        interval={3}
+                        minTickGap={24}
                       />
                       <YAxis
                         tickFormatter={shortNumber}
@@ -643,7 +643,7 @@ export function UploadPostLiveStudio({ brandId, days = 30 }: { brandId?: string;
                         tickLine={false}
                         axisLine={{ stroke: "var(--s-border)" }}
                         tick={{ fill: "var(--t-muted)", fontSize: 10 }}
-                        interval={3}
+                        minTickGap={24}
                       />
                       <YAxis
                         tickFormatter={shortNumber}
@@ -732,7 +732,7 @@ export function UploadPostLiveStudio({ brandId, days = 30 }: { brandId?: string;
                         tickLine={false}
                         axisLine={{ stroke: "var(--s-border)" }}
                         tick={{ fill: "var(--t-muted)", fontSize: 10 }}
-                        interval={3}
+                        minTickGap={24}
                       />
                       <YAxis
                         tickFormatter={shortNumber}
@@ -748,7 +748,7 @@ export function UploadPostLiveStudio({ brandId, days = 30 }: { brandId?: string;
                           return (
                             <div className="rounded-xl border border-ink-600 bg-ink-850/95 px-3 py-2 text-[13px] shadow-xl backdrop-blur">
                               <span className="text-mist-400">{p.date}: </span>
-                              <span className="font-bold text-red-700 dark:text-red-300">{p.value}</span>
+                              <span className="font-bold text-red-700 dark:text-bad-400">{p.value}</span>
                             </div>
                           );
                         }}
@@ -782,14 +782,14 @@ export function UploadPostLiveStudio({ brandId, days = 30 }: { brandId?: string;
                     <p className="text-[13px] text-mist-400">{li?.displayName || "LinkedIn"}</p>
                   </div>
                 </div>
-                <span className="rounded-lg border border-sky-500/30 bg-sky-500/10 px-3 py-1 text-[12px] font-medium text-sky-700 dark:text-sky-300">
+                <span className="rounded-lg border border-sky-500/30 bg-sky-500/10 px-3 py-1 text-[12px] font-medium text-sky-700 dark:text-[var(--c-info)]">
                   Personal Profile Connected
                 </span>
               </div>
 
               <div className="rounded-xl border border-sky-500/25 bg-sky-500/[0.05] p-5">
                 <div className="flex items-start gap-3">
-                  <Info size={16} className="mt-0.5 shrink-0 text-sky-700 dark:text-sky-400" />
+                  <Info size={16} className="mt-0.5 shrink-0 text-sky-700 dark:text-[var(--c-info)]" />
                   <div className="space-y-1 text-[13px] leading-relaxed text-mist-300">
                     <p className="font-medium text-mist-100">LinkedIn Analytics Policy</p>
                     <p>
@@ -832,7 +832,7 @@ function MetricPill({
       onClick={onClick}
       className={`group relative flex cursor-pointer flex-col justify-between rounded-xl p-4 transition-all ${
         active || highlight
-          ? "border border-brand-500/75 bg-ink-700"
+          ? "border border-brand-500/60 bg-brand-500/8"
           : "border border-ink-700/60 bg-ink-900/40 hover:border-ink-600 hover:bg-ink-850/70"
       }`}
     >
@@ -847,7 +847,7 @@ function MetricPill({
           </div>
         )}
       </div>
-      <div className="mt-2 text-[22px] font-bold tracking-tight text-mist-100">{value}</div>
+      <div className="mt-2 text-[22px] font-bold tracking-tight text-mist-100">{typeof value === "number" ? value.toLocaleString("en-IN") : value}</div>
     </div>
   );
 }

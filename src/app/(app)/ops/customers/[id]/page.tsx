@@ -1,3 +1,5 @@
+import { SOURCE_LABELS } from "@/lib/crm/types";
+import { sentence } from "@/lib/words";
 import { dayMonthYear, fullStamp } from "@/lib/when";
 import { notFound, redirect } from "next/navigation";
 import { read } from "@/lib/db";
@@ -48,22 +50,22 @@ export default async function Customer360({ params }: { params: Promise<{ id: st
     <div className="space-y-6 p-4 sm:p-6 lg:p-7">
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex-1">
-          <h1 className="text-[19px] font-semibold tracking-tight">{c.name}</h1>
+          <h1 className="text-[24px] font-semibold leading-tight tracking-[-0.02em]">{c.name}</h1>
           <p className="text-[13px] text-mist-400">
-            {c.phone}{c.email ? ` · ${c.email}` : ""} · {c.source} · added {dayMonthYear(c.createdAt)}
+            {c.phone}{c.email ? ` · ${c.email}` : ""} · {(SOURCE_LABELS as Record<string, string>)[c.source] ?? c.source} · added {dayMonthYear(c.createdAt)}
           </p>
         </div>
-        <Badge tone="neutral">{c.leadStage.replace(/_/g, " ")}</Badge>
-        <Badge tone={c.salesControl === "HUMAN_CONTROL" ? "warn" : "good"}>SALES {c.salesControl === "HUMAN_CONTROL" ? "HUMAN" : "AI"}</Badge>
-        <Badge tone={c.loanControl === "HUMAN_CONTROL" ? "warn" : "good"}>LOAN {c.loanControl === "HUMAN_CONTROL" ? "HUMAN" : "AI"}</Badge>
+        <Badge tone="neutral">{sentence(c.leadStage)}</Badge>
+        <Badge tone={c.salesControl === "HUMAN_CONTROL" ? "warn" : "good"}>Sales: {c.salesControl === "HUMAN_CONTROL" ? "person" : "AI"}</Badge>
+        <Badge tone={c.loanControl === "HUMAN_CONTROL" ? "warn" : "good"}>Loan: {c.loanControl === "HUMAN_CONTROL" ? "person" : "AI"}</Badge>
         {c.optedOut && <Badge tone="bad">opted out</Badge>}
       </div>
 
       <div className="grid gap-3 md:grid-cols-3 xl:grid-cols-6">
         <Stat label="Lead score" value={String(c.leadScore)} sub={scores[0] ? `was ${scores[0].previousScore}` : undefined} />
-        <Stat label="Sentiment" value={c.sentiment.replace("_", " ")} sub={`${Math.round(c.sentimentConfidence * 100)}% · ${snap.trend}`} />
-        <Stat label="Intent" value={c.intent.replace(/_/g, " ")} />
-        <Stat label="Financing" value={c.loanRequired} />
+        <Stat label="Sentiment" value={sentence(c.sentiment)} sub={`${Math.round(c.sentimentConfidence * 100)}% sure${snap.trend === "UNKNOWN" ? "" : `, ${sentence(snap.trend).toLowerCase()}`}`} />
+        <Stat label="Intent" value={sentence(c.intent)} />
+        <Stat label="Financing" value={sentence(c.loanRequired)} />
         <Stat label="Sales owner" value={name(c.assignedSalesManagerId)} />
         <Stat label="Loan officer" value={name(c.assignedLoanOfficerId)} />
       </div>
@@ -89,10 +91,8 @@ export default async function Customer360({ params }: { params: Promise<{ id: st
 
       <div className="grid gap-5 xl:grid-cols-3">
         <Card className="xl:col-span-2">
-          <SectionTitle title="AI briefing" hint="Assembled from stored structured state — not a re-reading of the transcript" />
-          <pre className="overflow-x-auto whitespace-pre-wrap rounded-lg border border-ink-700 bg-ink-850 p-3 text-[13px] leading-relaxed text-mist-300">
-{briefing.text}
-          </pre>
+          <SectionTitle title="AI briefing" hint="What the AI knows about this customer so far" />
+          <p className="mt-2 max-w-[75ch] whitespace-pre-wrap text-[14px] leading-relaxed text-mist-200">{briefing.text}</p>
         </Card>
 
         <Card>
@@ -101,10 +101,10 @@ export default async function Customer360({ params }: { params: Promise<{ id: st
             {sentimentTimeline(id).slice(-8).map((e) => (
               <div key={e.id} className="flex items-start gap-2 text-[13px]">
                 <Badge tone={["NEGATIVE", "VERY_NEGATIVE"].includes(e.sentiment) ? "bad" : ["POSITIVE", "VERY_POSITIVE"].includes(e.sentiment) ? "good" : "neutral"}>
-                  {e.sentiment.replace("_", " ")}
+                  {sentence(e.sentiment)}
                 </Badge>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-mist-300">{e.intent.replace(/_/g, " ")}</span>
+                  <span className="block text-mist-300">{sentence(e.intent)}</span>
                   <span className="block text-[12px] text-mist-400">{e.reason}</span>
                 </span>
                 <span className="tnum shrink-0 text-[12px] text-mist-500">{dayMonthYear(e.createdAt)}</span>
@@ -119,7 +119,7 @@ export default async function Customer360({ params }: { params: Promise<{ id: st
         <Card>
           <SectionTitle
             title="Loan case"
-            hint={`${loanCase.status.replace(/_/g, " ")} · ${loanCase.loanType} · officer ${name(loanCase.assignedOfficerId)}`}
+            hint={`${sentence(loanCase.status)} · ${loanCase.loanType} · officer ${name(loanCase.assignedOfficerId)}`}
             action={
               can(session, "loan:write") ? (
                 <a href={`/ops/loans/${loanCase.id}`} className="rounded-lg border border-ink-700 px-2.5 py-1.5 text-[13px] text-mist-200 hover:border-ink-600">
@@ -152,7 +152,7 @@ export default async function Customer360({ params }: { params: Promise<{ id: st
                   <td className="py-2 text-mist-400">{i.required ? "Required" : "Optional"}</td>
                   <td className="py-2">
                     <Badge tone={i.status === "ACCEPTED" ? "good" : i.status === "REJECTED" ? "bad" : ["UPLOADED", "UNDER_REVIEW"].includes(i.status) ? "warn" : "neutral"}>
-                      {i.status.replace(/_/g, " ")}
+                      {sentence(i.status)}
                     </Badge>
                   </td>
                   <td className="py-2 text-mist-400">{i.rejectionReason ?? "—"}</td>
@@ -176,7 +176,7 @@ export default async function Customer360({ params }: { params: Promise<{ id: st
                   <div key={d.id} className="flex flex-wrap items-center gap-2 text-[13px]">
                     <span className="text-mist-200">{d.filename}</span>
                     <span className="text-mist-500">{Math.round(d.sizeBytes / 1024)}KB</span>
-                    <Badge tone={d.status === "ACCEPTED" ? "good" : d.status === "REJECTED" ? "bad" : "warn"}>{d.status}</Badge>
+                    <Badge tone={d.status === "ACCEPTED" ? "good" : d.status === "REJECTED" ? "bad" : "warn"}>{sentence(d.status)}</Badge>
                     {d.rejectionReason && <span className="text-bad-400">{d.rejectionReason}</span>}
                     <span className="tnum ml-auto text-[12px] text-mist-400">
                       {d.uploadedBy} · {fullStamp(d.createdAt)}

@@ -1,7 +1,6 @@
 import { isSampleAccount } from "@/lib/sample";
 import { dayMonth } from "@/lib/when";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
 import { channelMeta, isUsableConnection } from "@/lib/platforms/registry";
 import { rollupByChannel, statsFor, type Range } from "@/lib/metrics/aggregate";
 import { updatedAgo, youtubeRangeRollup } from "@/lib/metrics/youtube";
@@ -9,7 +8,7 @@ import { Card, Dot, SectionTitle, fmt } from "@/components/ui";
 import type { ChannelId, Database } from "@/lib/types";
 
 /**
- * One card per connected social channel, shared by /analytics and /dashboard
+ * One row per connected social channel, side by side so they can be compared,, shared by /analytics and /dashboard
  * so the two never disagree. YouTube and the connector-backed Instagram /
  * Facebook / LinkedIn rows carry real synced numbers from `dailyStats`; a
  * channel with no analytics behind it yet shows what is known — follower
@@ -41,7 +40,6 @@ export function SocialOverview({
       meta: channelMeta(channel),
       handles: conns.map((c) => c.handle).join(", "),
       followers: conns.reduce((n, c) => n + (c.followers ?? 0), 0),
-      native: conns.some((c) => Boolean(c.accessToken?.trim())),
       rollup: rollups.find((r) => r.channel === channel) ?? null,
       lastPostAt: lastPost?.publishedAt ?? null,
     };
@@ -52,71 +50,59 @@ export function SocialOverview({
       <SectionTitle
         title="Social overview"
         hint={cards.length ? "Every connected channel, what each one can report" : "No social channel is connected yet"}
-        action={<span className="tnum text-[12px] text-mist-400">Updated {updatedAgo(lastSyncedAt)}</span>}
+        action={lastSyncedAt ? <span className="tnum text-[12px] text-mist-400">Updated {updatedAgo(lastSyncedAt)}</span> : undefined}
       />
       {cards.length === 0 ? (
         <p className="py-6 text-center text-[14px] text-mist-400">
           Connect a channel to see it here. <Link href={`/connections${link}`} className="text-mist-200 underline">Connections</Link>
         </p>
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          {cards.map((c) => (
-            <div key={c.channel} className="rounded-xl border border-ink-800 bg-ink-900/40 p-3.5">
-              <div className="mb-2 flex items-center gap-1.5 text-[13px] font-medium text-mist-100">
-                <Dot color={c.meta.color} />
-                {c.meta.label}
-              </div>
-              <p className="truncate text-[12px] text-mist-500">{c.handles}</p>
-              {c.channel === "youtube" ? (
-                <div className="mt-2 space-y-1 text-[13px]">
-                  <Row label="Subscribers" value={fmt.n(c.followers)} delta={yt.subscriberDelta} />
-                  <Row label="Views" value={fmt.n(yt.views)} />
-                  <Row label="Engagements" value={fmt.n(yt.engagements)} />
-                  <Row label="Uploads" value={String(yt.uploads)} />
-                </div>
-              ) : (
-                <div className="mt-2 space-y-1 text-[13px]">
-                  <Row label="Followers" value={c.followers ? fmt.n(c.followers) : "—"} />
-                  <Row label="Last post" value={c.lastPostAt ? dayMonth(c.lastPostAt) : "none yet"} />
-                  {c.rollup && (c.rollup.impressions > 0 || c.rollup.reach > 0 || c.rollup.engagements > 0 || c.rollup.videoViews > 0 || c.rollup.posts > 0) ? (
-                    <>
-                      <Row label="Reach" value={fmt.n(c.rollup.reach)} />
-                      <Row label="Views" value={fmt.n(c.rollup.videoViews || c.rollup.impressions)} />
-                      <Row label="Engagements" value={fmt.n(c.rollup.engagements)} />
-                      <Row label="Posts" value={fmt.n(c.rollup.posts)} />
-                    </>
-                  ) : c.native && c.rollup ? (
-                    <Row label="Impressions" value={fmt.n(c.rollup.impressions)} />
-                  ) : (
-                    <p className="pt-1 text-[12px] leading-snug text-mist-400">
-                      Connected.{" "}
-                      <Link href={`/connections${link}`} className="inline-flex items-center gap-0.5 text-mist-200 hover:underline">
-                        Manage <ArrowUpRight size={10} />
-                      </Link>
-                    </p>
-                  )}
-                </div>
-              )}
-            </div>
-          ))}
+        <div tabIndex={0} className="-mx-4 overflow-x-auto sm:-mx-5.5">
+          <table className="w-full min-w-[760px] text-[14px]">
+            <thead>
+              <tr className="text-left text-[13px] text-mist-400">
+                <th className="px-5.5 py-2.5 font-medium">Channel</th>
+                <th className="px-3 py-2.5 text-right font-medium">Followers</th>
+                <th className="px-3 py-2.5 text-right font-medium">Reach</th>
+                <th className="px-3 py-2.5 text-right font-medium">Views</th>
+                <th className="px-3 py-2.5 text-right font-medium">Engagements</th>
+                <th className="px-3 py-2.5 text-right font-medium">Posts</th>
+                <th className="px-5.5 py-2.5 text-right font-medium">Last post</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-ink-700/70">
+              {cards.map((c) => {
+                const r = c.rollup;
+                const you = c.channel === "youtube";
+                // A channel that reports nothing gets a dash, never a zero.
+                const measured = Boolean(r && (r.impressions || r.reach || r.engagements || r.videoViews || r.posts));
+                const show = (n: number | undefined) => (measured && n !== undefined ? fmt.n(n) : "—");
+                return (
+                  <tr key={c.channel}>
+                    <td className="px-5.5 py-3">
+                      <span className="flex items-center gap-2 font-medium text-mist-100"><Dot color={c.meta.color} />{c.meta.label}</span>
+                      <span className="mt-0.5 block max-w-[220px] truncate pl-4 text-[13px] text-mist-400">{c.handles}</span>
+                    </td>
+                    <td className="tnum px-3 py-3 text-right font-medium text-mist-100">
+                      {c.followers ? fmt.n(c.followers) : "—"}
+                      {you && yt.subscriberDelta !== 0 && (
+                        <span className={`block text-[12px] font-normal ${yt.subscriberDelta > 0 ? "text-good-400" : "text-bad-400"}`}>
+                          {yt.subscriberDelta > 0 ? "+" : ""}{fmt.n(yt.subscriberDelta)}
+                        </span>
+                      )}
+                    </td>
+                    <td className="tnum px-3 py-3 text-right text-mist-200">{you ? "—" : show(r?.reach)}</td>
+                    <td className="tnum px-3 py-3 text-right text-mist-200">{you ? fmt.n(yt.views) : show(r ? r.videoViews || r.impressions : undefined)}</td>
+                    <td className="tnum px-3 py-3 text-right text-mist-200">{you ? fmt.n(yt.engagements) : show(r?.engagements)}</td>
+                    <td className="tnum px-3 py-3 text-right text-mist-200">{you ? String(yt.uploads) : show(r?.posts)}</td>
+                    <td className="px-5.5 py-3 text-right text-mist-300">{c.lastPostAt ? dayMonth(c.lastPostAt) : "None yet"}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
       )}
     </Card>
-  );
-}
-
-function Row({ label, value, delta }: { label: string; value: string; delta?: number }) {
-  return (
-    <div className="flex items-center justify-between gap-2">
-      <span className="text-mist-400">{label}</span>
-      <span className="tnum text-mist-100">
-        {value}
-        {delta !== undefined && delta !== 0 && (
-          <span className={`ml-1 text-[12px] ${delta > 0 ? "text-good-400" : "text-bad-400"}`}>
-            {delta > 0 ? "+" : ""}{fmt.n(delta)}
-          </span>
-        )}
-      </span>
-    </div>
   );
 }

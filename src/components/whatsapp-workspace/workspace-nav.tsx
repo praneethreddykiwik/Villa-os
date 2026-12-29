@@ -49,7 +49,7 @@ export function WorkspaceNav({ permissions = [] }: { permissions?: string[] }) {
   if (!group) return null;
 
   return (
-    <div className="border-b border-ink-700/70 bg-ink-900/40">
+    <div className="border-b border-ink-700/70">
       {/* Scrolls sideways on a phone rather than wrapping. Thirteen sections
           wrapped onto four rows pushed the page itself off the bottom of the
           screen before any content appeared. */}
@@ -66,7 +66,7 @@ export function WorkspaceNav({ permissions = [] }: { permissions?: string[] }) {
               className={clsx(
                 "shrink-0 rounded-lg px-3 py-1.5 text-[14px] font-medium transition",
                 current
-                  ? "bg-ink-700 text-mist-100"
+                  ? "bg-ink-800 text-mist-100"
                   : "text-mist-400 hover:bg-ink-800 hover:text-mist-200",
               )}
             >
@@ -80,7 +80,7 @@ export function WorkspaceNav({ permissions = [] }: { permissions?: string[] }) {
           IS that screen, and a lone chip repeating its name reads as a choice
           when there is nothing to choose. */}
       {group.items.length > 1 && (
-      <div className="flex items-center gap-x-1 gap-y-0.5 overflow-x-auto px-4 pb-3 pt-2 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible sm:px-6 [&::-webkit-scrollbar]:hidden">
+      <div className="flex items-center gap-x-1 gap-y-0.5 overflow-x-auto px-4 pt-2 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible sm:px-6 [&::-webkit-scrollbar]:hidden">
         {group.items.map((item) => {
           const current = item.href === active;
           const Icon = item.icon;
@@ -90,10 +90,10 @@ export function WorkspaceNav({ permissions = [] }: { permissions?: string[] }) {
               href={item.href}
               aria-current={current ? "page" : undefined}
               className={clsx(
-                "inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[14px] transition",
+                "inline-flex shrink-0 items-center gap-1.5 border-b-2 px-2.5 pb-2.5 pt-1.5 text-[14px] transition-colors",
                 current
-                  ? "bg-ink-800 text-mist-100"
-                  : "text-mist-400 hover:bg-ink-800/60 hover:text-mist-200",
+                  ? "border-brand-500 font-medium text-mist-100"
+                  : "border-transparent text-mist-400 hover:border-ink-600 hover:text-mist-200",
               )}
             >
               <Icon size={13} strokeWidth={1.75} aria-hidden />

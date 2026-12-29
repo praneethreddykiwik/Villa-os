@@ -1,3 +1,4 @@
+import { sentence } from "../words";
 import { db } from "./supabase";
 
 /**
@@ -35,26 +36,26 @@ export interface LogActivityInput {
 /** Badge label + colour per known activity type. Unknown types fall back. */
 const ACTIVITY_STYLES: Record<string, { label: string; className: string }> = {
   lead_created: { label: "New lead", className: "bg-[var(--color-gold-soft)] text-[var(--color-gold-300)]" },
-  message_received: { label: "Inbound", className: "bg-slate-100 text-slate-700" },
+  message_received: { label: "Inbound", className: "bg-[var(--color-raised)] text-[var(--color-muted)]" },
   message_sent: { label: "Outbound", className: "bg-[var(--color-raised)] text-[var(--color-gold-600)]" },
-  stage_changed: { label: "Stage", className: "bg-indigo-100 text-indigo-700" },
+  stage_changed: { label: "Stage", className: "bg-[color-mix(in_oklab,var(--c-info)_14%,transparent)] text-[var(--c-info)]" },
   handoff: { label: "Handoff", className: "bg-[var(--color-gold-soft)] text-[var(--color-gold-300)]" },
-  site_visit: { label: "Site visit", className: "bg-emerald-100 text-emerald-700" },
-  follow_up_scheduled: { label: "Follow-up set", className: "bg-amber-100 text-amber-700" },
+  site_visit: { label: "Site visit", className: "bg-[color-mix(in_oklab,var(--c-good)_14%,transparent)] text-[var(--c-good)]" },
+  follow_up_scheduled: { label: "Follow-up set", className: "bg-[color-mix(in_oklab,var(--c-warn)_14%,transparent)] text-[var(--c-warn)]" },
   follow_up_sent: { label: "Follow-up sent", className: "bg-[var(--color-gold-soft)] text-[var(--color-gold-300)]" },
   follow_up_manual: { label: "Needs a human", className: "bg-[var(--color-gold-soft)] text-[var(--color-gold-300)]" },
-  follow_up_failed: { label: "Send failed", className: "bg-red-100 text-red-700" },
-  follow_up_skipped: { label: "Skipped", className: "bg-slate-100 text-slate-600" },
-  inventory_updated: { label: "Inventory", className: "bg-sky-100 text-sky-700" },
-  booking: { label: "Booking", className: "bg-emerald-100 text-emerald-700" },
-  note: { label: "Note", className: "bg-slate-100 text-slate-700" },
+  follow_up_failed: { label: "Send failed", className: "bg-[color-mix(in_oklab,var(--c-bad)_14%,transparent)] text-[var(--c-bad)]" },
+  follow_up_skipped: { label: "Skipped", className: "bg-[var(--color-raised)] text-[var(--color-muted)]" },
+  inventory_updated: { label: "Inventory", className: "bg-[color-mix(in_oklab,var(--c-info)_14%,transparent)] text-[var(--c-info)]" },
+  booking: { label: "Booking", className: "bg-[color-mix(in_oklab,var(--c-good)_14%,transparent)] text-[var(--c-good)]" },
+  note: { label: "Note", className: "bg-[var(--color-raised)] text-[var(--color-muted)]" },
 };
 
 export function activityBadge(type: string): { label: string; className: string } {
   return (
     ACTIVITY_STYLES[type] ?? {
-      label: type.replace(/_/g, " "),
-      className: "bg-slate-100 text-slate-700",
+      label: sentence(type),
+      className: "bg-[var(--color-raised)] text-[var(--color-muted)]",
     }
   );
 }

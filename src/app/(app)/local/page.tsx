@@ -70,12 +70,13 @@ export default async function LocalPage({
         <div className="grid gap-5 xl:grid-cols-2">
           {keywords.map((kw) => {
             const kwCells = cells.filter((c) => c.keyword === kw);
+            const columns = Math.max(0, ...kwCells.map((c) => c.col)) - Math.min(0, ...kwCells.map((c) => c.col)) + 1;
             const avg = kwCells.reduce((a, c) => a + c.rank, 0) / kwCells.length;
             return (
               <Card key={kw}>
                 <SectionTitle
                   title={`"${kw}"`}
-                  hint={`Average position ${avg.toFixed(1)} across a 5×5 grid around the business`}
+                  hint={`Average position ${avg.toFixed(1)} across ${kwCells.length} points around the business`}
                   action={<Badge tone={avg <= 3 ? "good" : avg <= 8 ? "warn" : "bad"}>avg {avg.toFixed(1)}</Badge>}
                 />
                 {/* The map-grid view: each cell is a search from that point. */}
@@ -88,14 +89,14 @@ export default async function LocalPage({
                       backgroundSize: "34px 34px",
                     }}
                   />
-                  <div className="relative grid grid-cols-5 gap-2.5">
+                  <div className="relative mx-auto grid max-w-[400px] gap-2" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
                     {kwCells
-                      .sort((a, b) => a.row - b.row || a.col - b.col)
+                      .slice().sort((a, b) => a.row - b.row || a.col - b.col)
                       .map((c) => (
                         <div
                           key={`${c.row}-${c.col}`}
                           title={`${c.lat.toFixed(3)}, ${c.lng.toFixed(3)} — rank ${c.rank}`}
-                          className="tnum grid aspect-square place-items-center rounded-full text-[14px] font-bold text-white shadow-lg"
+                          className="tnum grid aspect-square place-items-center rounded-full text-[14px] font-bold text-white"
                           style={{ background: rankColor(c.rank) }}
                         >
                           {c.rank >= 20 ? "20+" : c.rank}

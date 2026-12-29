@@ -396,7 +396,7 @@ describe("active states are visible in light mode", () => {
    * The sidebar item, the range pills and LiquidSegmentedControl once marked
    * "active" with `bg-white/15 dark:bg-white/12 border-white/20`. Flattened
    * over the light page that is ~1.02:1 against the track — no visible active
-   * state at all. The boundary is now carried by an accent-tinted border.
+   * state at all. The chosen option is now filled with the accent.
    */
   const FILES = ["src/components/shell.tsx", "src/components/ui.tsx"];
 
@@ -416,10 +416,33 @@ describe("active states are visible in light mode", () => {
       }
     });
 
-    test(`${file} marks the active state with the accent border`, () => {
-      assert.match(src, /bg-ink-700 text-mist-100 border border-brand-500\/75/);
+    test(`${file} fills the chosen option with the accent`, () => {
+      assert.match(src, /"bg-brand-500 text-\[var\(--a-on\)\]"/);
     });
   }
+
+  test("the current page in the sidebar carries the gold marker", () => {
+    const src = fs.readFileSync(path.join(ROOT, "src/components/shell.tsx"), "utf8");
+    assert.match(src, /bg-ink-800 text-mist-100 before:[^"]*before:bg-brand-400/);
+  });
+
+  test("text on the night ground clears 4.5:1 on every surface it sits on", () => {
+    const css = fs.readFileSync(path.join(ROOT, "src/app/globals.css"), "utf8");
+    const block = css.match(/\n\.night \{[\s\S]*?\n\}/)?.[0] ?? "";
+    const night = Object.fromEntries([...block.matchAll(/--color-([a-z0-9-]+):\s*(#[0-9a-f]{6})/g)].map((m) => [m[1], m[2]]));
+    const panel = css.match(/\.night-panel \{\s*background: (#[0-9a-f]{6})/)?.[1];
+    assert.ok(panel, "night panel ground not found");
+    const lum = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255)
+      .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+      .reduce((t, c, i) => t + c * [0.2126, 0.7152, 0.0722][i], 0);
+    for (const text of ["mist-500", "mist-400", "mist-300", "mist-200", "mist-100", "brand-300", "brand-400"]) {
+      for (const ground of [night["ink-950"], night["ink-800"], panel]) {
+        const [hi, lo] = [lum(night[text]), lum(ground)].sort((p, q) => q - p);
+        const ratio = (hi + 0.05) / (lo + 0.05);
+        assert.ok(ratio >= 4.5, `${text} on ${ground} is ${ratio.toFixed(2)}:1`);
+      }
+    }
+  });
 });
 
 describe("chat bubble decorations flip with the accent bubble", () => {

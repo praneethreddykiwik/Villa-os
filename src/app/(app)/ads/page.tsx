@@ -70,12 +70,12 @@ export default async function AdsPage({
       <TopBar
         brands={db.brands}
         brandId={brandId}
-        title="Ads — Meta + Google"
+        title="Ads, Meta and Google"
         subtitle={`${campaigns.length} campaigns · ${brand.name} · last ${days} days`}
       />
 
       <div className="space-y-6 p-4 sm:p-6 lg:p-7">
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-6">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-6">
           <Stat label="Spend" value={fmt.money(t.spend)} delta={changeSince(t.spend, tPrev.spend)} sub={`${fmt.money(t.spend / days)}/day`} />
           <Stat label="Revenue" value={fmt.money(t.conversionValue)} delta={changeSince(t.conversionValue, tPrev.conversionValue)} sub={`${Math.round(t.conversions)} conversions`} />
           <Stat label="ROAS" value={fmt.x(t.roas)} delta={changeSince(t.roas, tPrev.roas)} sub={`break-even at 1.00x`} />
@@ -94,7 +94,7 @@ export default async function AdsPage({
                 { key: "google", name: "Google Ads", color: "#FBBC04" },
               ]}
               lines={[{ key: "roas", name: "Blended ROAS", color: VIZ[2] }]}
-              height={280}
+              height={370}
             />
           </Card>
 

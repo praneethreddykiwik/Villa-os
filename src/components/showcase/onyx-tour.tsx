@@ -330,7 +330,7 @@ function SiteVisitCta({ unitNumber, brandId }: { unitNumber?: string; brandId: s
 
   if (done) {
     return (
-      <p className="mt-4 flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-[12.5px] text-emerald-200">
+      <p className="mt-4 flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-[12.5px] text-good-400">
         <Check className="size-3.5" aria-hidden />
         Lead created for {subject}. It is in the CRM pipeline as a new enquiry.
       </p>
@@ -380,7 +380,7 @@ function SiteVisitCta({ unitNumber, brandId }: { unitNumber?: string; brandId: s
               className="rounded-lg border border-ink-700 bg-ink-850 px-2.5 py-2 text-[12.5px] outline-none placeholder:text-mist-500 focus:border-brand-500"
             />
           </div>
-          {error && <p className="mt-2 text-[12px] text-amber-300">{error}</p>}
+          {error && <p className="mt-2 text-[12px] text-warn-400">{error}</p>}
           <div className="mt-2 flex gap-2">
             <Button size="sm" variant="primary" type="submit" disabled={busy}>
               {busy ? <Loader2 className="mr-1.5 size-3.5 animate-spin" aria-hidden /> : null}

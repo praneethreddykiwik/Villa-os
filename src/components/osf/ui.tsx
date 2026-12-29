@@ -19,7 +19,7 @@ export function PageHeader({
   return (
     <header className="mb-7 flex flex-wrap items-start justify-between gap-4">
       <div className="min-w-0">
-        <h1 className="text-[22px] font-semibold leading-tight tracking-tight text-[var(--color-ink)]">
+        <h1 className="text-[24px] font-semibold leading-tight tracking-[-0.02em] text-[var(--color-ink)]">
           {title}
         </h1>
         {sub && <p className="mt-1.5 max-w-2xl text-sm text-[var(--color-muted)]">{sub}</p>}
@@ -49,7 +49,7 @@ export function Card({
       {(title || actions) && (
         <header className="mb-4 flex items-start justify-between gap-3">
           <div className="min-w-0">
-            {title && <h2 className="text-[17px] font-semibold tracking-tight text-[var(--color-ink)]">{title}</h2>}
+            {title && <h2 className="text-[16px] font-semibold tracking-tight text-[var(--color-ink)]">{title}</h2>}
             {hint && <p className="mt-0.5 text-[13px] leading-relaxed text-[var(--color-muted)]">{hint}</p>}
           </div>
           {actions && <div className="shrink-0">{actions}</div>}
@@ -77,19 +77,19 @@ export function Stat({
   return (
     <div className={`card ${gold ? "card-gold" : ""}`}>
       <p className="label">{label}</p>
-      <div className="mt-2.5 flex items-baseline gap-2">
+      <div className="mt-2.5 flex flex-wrap items-center gap-2">
         <span className={`stat ${gold ? "text-[var(--color-gold-300)]" : ""}`}>{value}</span>
         {delta !== undefined && delta !== null && (
           <span
-            className={`text-xs font-semibold tabular-nums ${
-              delta >= 0 ? "text-[var(--color-success)]" : "text-[var(--color-danger)]"
+            className={`rounded-md px-1.5 py-0.5 text-[12px] font-medium tabular-nums ${
+              delta >= 0 ? "bg-good-500/12 text-[var(--color-success)]" : "bg-bad-500/12 text-[var(--color-danger)]"
             }`}
           >
-            {delta >= 0 ? "▲" : "▼"} {Math.abs(delta).toFixed(1)}%
+            {delta >= 0 ? "↑" : "↓"} {Math.abs(delta).toFixed(Math.abs(delta) < 10 ? 1 : 0)}%
           </span>
         )}
       </div>
-      {sub && <p className="mt-1 text-[13px] text-[var(--color-muted)]">{sub}</p>}
+      {sub && <p className="mt-2 text-[13px] text-[var(--color-muted)]">{sub}</p>}
     </div>
   );
 }

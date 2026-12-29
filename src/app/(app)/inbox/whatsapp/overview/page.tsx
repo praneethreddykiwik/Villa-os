@@ -1,3 +1,5 @@
+import { SOURCE_LABELS } from "@/lib/crm/types";
+import { sentence } from "@/lib/words";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Flame, AlertTriangle, MessageSquare } from "lucide-react";
@@ -224,7 +226,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
             <Empty>No attributed leads yet.</Empty>
           ) : (
             <>
-              <DonutChart data={sourceSplit} height={230} />
+              <DonutChart data={sourceSplit.map((s) => ({ ...s, label: (SOURCE_LABELS as Record<string, string>)[s.label] ?? sentence(s.label) }))} height={230} />
             </>
           )}
         </Card>

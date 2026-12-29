@@ -67,12 +67,12 @@ export function TrendArea({
         <defs>
           {series.map((s, i) => (
             <linearGradient key={s.key} id={`g-${s.key}`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={s.color ?? VIZ[i]} stopOpacity={0.35} />
-              <stop offset="100%" stopColor={s.color ?? VIZ[i]} stopOpacity={0.02} />
+              <stop offset="0%" stopColor={s.color ?? VIZ[i]} stopOpacity={0.18} />
+              <stop offset="100%" stopColor={s.color ?? VIZ[i]} stopOpacity={0} />
             </linearGradient>
           ))}
         </defs>
-        <CartesianGrid strokeDasharray="3 3" vertical={false} />
+        <CartesianGrid vertical={false} />
         <XAxis tick={TICK} dataKey="date" tickFormatter={shortDate} tickLine={false} axisLine={false} minTickGap={28} />
         <YAxis tick={TICK} tickFormatter={compact} tickLine={false} axisLine={false} width={52} />
         <Tooltip content={<ChartTooltip prefix={prefix} />} />
@@ -108,7 +108,7 @@ export function ComboChart({
   return (
     <ResponsiveContainer width="100%" height={height}>
       <BarChart data={data} margin={{ top: 6, right: 6, left: -18, bottom: 0 }}>
-        <CartesianGrid strokeDasharray="3 3" vertical={false} />
+        <CartesianGrid vertical={false} />
         <XAxis tick={TICK} dataKey="date" tickFormatter={shortDate} tickLine={false} axisLine={false} minTickGap={28} />
         <YAxis tick={TICK} yAxisId="l" tickFormatter={compact} tickLine={false} axisLine={false} width={52} />
         <YAxis tick={TICK} yAxisId="r" orientation="right" tickFormatter={compact} tickLine={false} axisLine={false} width={44} />
@@ -139,7 +139,7 @@ export function StackedBars({
   return (
     <ResponsiveContainer width="100%" height={height}>
       <BarChart data={data} margin={{ top: 6, right: 6, left: -18, bottom: 0 }}>
-        <CartesianGrid strokeDasharray="3 3" vertical={false} />
+        <CartesianGrid vertical={false} />
         <XAxis tick={TICK} dataKey={xKey} tickLine={false} axisLine={false} minTickGap={20} />
         <YAxis tick={TICK} tickFormatter={compact} tickLine={false} axisLine={false} width={48} />
         <Tooltip content={<ChartTooltip />} />

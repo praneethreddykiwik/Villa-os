@@ -1,5 +1,6 @@
 "use client";
 
+import { sentence } from "@/lib/words";
 import { clock, stamp, weekdayDay } from "@/lib/when";
 import { useMemo, useState } from "react";
 import {
@@ -24,7 +25,7 @@ const STATUS_TONE: Record<AppointmentStatus, "neutral" | "good" | "warn" | "bad"
 const CHANNELS: AppointmentChannel[] = ["whatsapp", "phone", "walk_in", "website", "instagram", "staff"];
 
 function label(status: AppointmentStatus): string {
-  return status.replace("_", " ");
+  return sentence(status);
 }
 
 function timeOf(iso: string): string {
@@ -361,7 +362,7 @@ export function AppointmentsView({
       <div className="mt-2 grid gap-3 rounded-lg border border-ink-700 bg-ink-900/40 p-2.5 text-[12px] md:grid-cols-3">
         <div>
           <div className="mb-1 font-semibold  text-mist-500">Source</div>
-          <div className="text-mist-300">{a.channel.replace("_", " ")}</div>
+          <div className="text-mist-300">{sentence(a.channel)}</div>
           <div className="text-mist-500">by {a.createdBy} · {stamp(a.createdAt)}</div>
           <a
             href={`/api/appointments/${a.id}/ics`}
@@ -428,7 +429,7 @@ export function AppointmentsView({
               <span className="tnum flex items-center gap-1">
                 {a.channel === "whatsapp" ? <MessageCircle size={9} /> : <Phone size={9} />} {a.customerPhone}
               </span>
-              <span>· {a.channel.replace("_", " ")}</span>
+              <span>· {sentence(a.channel)}</span>
               <span className="flex items-center gap-1">
                 <UserRound size={9} /> {a.assignedTo || "Unassigned"}
               </span>
@@ -664,7 +665,7 @@ export function AppointmentsView({
                   className="mt-1 w-full rounded-lg border border-ink-700 bg-ink-850 px-2 py-1.5 text-[13px] text-mist-100 outline-none focus:border-brand-500"
                 >
                   {CHANNELS.map((c) => (
-                    <option key={c} value={c}>{c.replace("_", " ")}</option>
+                    <option key={c} value={c}>{sentence(c)}</option>
                   ))}
                 </select>
               </label>

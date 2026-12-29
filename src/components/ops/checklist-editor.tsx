@@ -1,5 +1,6 @@
 "use client";
 
+import { sentence } from "@/lib/words";
 import { fullStamp } from "@/lib/when";
 import { useState } from "react";
 import { Check, FileText, Loader2, Plus, Send, Trash2, X } from "lucide-react";
@@ -202,7 +203,7 @@ export function ChecklistEditor({
                 <div className="flex flex-wrap items-center gap-2">
                   <FileText size={14} className="text-mist-400" />
                   <span className="text-[14px] font-medium text-mist-100">{i.customerLabel}</span>
-                  <Badge tone={STATUS_TONE[i.status]}>{i.status.replace(/_/g, " ")}</Badge>
+                  <Badge tone={STATUS_TONE[i.status]}>{sentence(i.status)}</Badge>
                   <Badge tone="neutral">{i.required ? "Required" : "Optional"}</Badge>
                   <span className="text-[12px] text-mist-500">{i.acceptedFormats.join(", ")}</span>
 
@@ -253,7 +254,7 @@ export function ChecklistEditor({
                     <div className="flex flex-wrap items-center gap-2 text-[13px]">
                       <span className="text-mist-200">{doc.filename}</span>
                       <span className="text-mist-500">{Math.round(doc.sizeBytes / 1024)}KB</span>
-                      <Badge tone={doc.status === "ACCEPTED" ? "good" : doc.status === "REJECTED" ? "bad" : "warn"}>{doc.status}</Badge>
+                      <Badge tone={doc.status === "ACCEPTED" ? "good" : doc.status === "REJECTED" ? "bad" : "warn"}>{sentence(doc.status)}</Badge>
                       <span className="tnum text-[12px] text-mist-400">{fullStamp(doc.createdAt)}</span>
                       <button onClick={() => download(doc.id)} className="ml-auto rounded border border-ink-700 px-2 py-1 text-[12px] text-mist-200 hover:border-ink-600">
                         Open

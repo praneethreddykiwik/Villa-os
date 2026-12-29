@@ -654,7 +654,7 @@ export function PanoramaViewer({
               Drag to look around · scroll to zoom
             </span>
             {watermark && (
-              <span className="max-w-[60%] rounded-md border border-amber-400/25 bg-ink-900/75 px-2 py-1 text-right text-[10px] leading-tight text-amber-200/90 backdrop-blur">
+              <span className="max-w-[60%] rounded-md border border-amber-400/25 bg-ink-900/75 px-2 py-1 text-right text-[10px] leading-tight text-warn-400 backdrop-blur">
                 {watermark}
               </span>
             )}

@@ -79,7 +79,7 @@ export function CustomerControls({
               )}
             >
               {busy === lane ? <Loader2 size={13} className="animate-spin" /> : active ? <Bot size={13} /> : <UserCheck size={13} />}
-              {label}: {active ? "AI ACTIVE" : "HUMAN CONTROL"}
+              {label}: {active ? "AI answering" : "Person in charge"}
             </button>
           );
         })}

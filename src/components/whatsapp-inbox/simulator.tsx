@@ -283,7 +283,7 @@ export function WhatsAppSimulator({
                       </span>
                     )}
                     <span>Just now</span>
-                    {h.sender === "user" && <Check size={11} className="text-sky-700 dark:text-sky-400" />}
+                    {h.sender === "user" && <Check size={11} className="text-sky-700 dark:text-[var(--c-info)]" />}
                   </div>
                 </div>
               </div>

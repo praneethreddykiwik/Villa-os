@@ -128,15 +128,15 @@ export default async function RankingsPage({ searchParams }: { searchParams: Pro
             <table className="w-full min-w-[860px] text-sm">
               <thead>
                 <tr className="border-b border-[var(--color-line)] text-left text-xs  text-[var(--color-faint)]">
-                  <th className="w-14 pb-2.5 pl-1">#</th>
-                  <th className="pb-2.5">Client</th>
-                  <th className="pb-2.5">Score</th>
-                  <th className="pb-2.5">Temp</th>
-                  <th className="pb-2.5">Sentiment</th>
-                  <th className="pb-2.5">Stage</th>
-                  <th className="pb-2.5">Budget</th>
-                  <th className="pb-2.5">Owner</th>
-                  <th className="pb-2.5 pr-1 text-right">Last contact</th>
+                  <th className="w-14 py-2.5 pl-1">#</th>
+                  <th className="py-2.5">Client</th>
+                  <th className="py-2.5">Score</th>
+                  <th className="py-2.5">Temp</th>
+                  <th className="py-2.5">Sentiment</th>
+                  <th className="py-2.5">Stage</th>
+                  <th className="py-2.5">Budget</th>
+                  <th className="py-2.5">Owner</th>
+                  <th className="py-2.5 pr-1 text-right">Last contact</th>
                 </tr>
               </thead>
               <tbody>
@@ -196,7 +196,7 @@ function Row({ client: c }: { client: RankedClient }) {
           {c.city ? ` · ${c.city}` : ""}
         </p>
       </td>
-      <td className="w-28 py-3 align-middle">
+      <td className="w-32 py-3 pr-5 align-middle">
         <div className="flex items-center gap-2">
           <span className="w-7 tabular-nums text-xs">{c.lead_score}</span>
           <div className="flex-1">

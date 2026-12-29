@@ -100,12 +100,12 @@ const STATUS_LABEL: Record<UnitStatus, string> = {
 
 /** Dot colour / badge classes per status. Chosen to stay legible on the dark plan. */
 const STATUS_STYLE: Record<UnitStatus, { dot: string; badge: string }> = {
-  available: { dot: "bg-emerald-400 ring-emerald-200/40", badge: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30" },
-  no_leads: { dot: "bg-sky-400 ring-sky-200/40", badge: "bg-sky-500/15 text-sky-300 border-sky-500/30" },
-  enquiry: { dot: "bg-amber-400 ring-amber-200/40", badge: "bg-amber-500/15 text-amber-300 border-amber-500/30" },
-  deal_pending: { dot: "bg-violet-400 ring-violet-200/40", badge: "bg-violet-500/15 text-violet-300 border-violet-500/30" },
-  blocked: { dot: "bg-orange-400 ring-orange-200/40", badge: "bg-orange-500/15 text-orange-300 border-orange-500/30" },
-  sold: { dot: "bg-rose-500 ring-rose-200/40", badge: "bg-rose-500/15 text-rose-300 border-rose-500/30" },
+  available: { dot: "bg-emerald-400 ring-emerald-200/40", badge: "bg-emerald-500/15 text-good-400 border-emerald-500/30" },
+  no_leads: { dot: "bg-sky-400 ring-sky-200/40", badge: "bg-sky-500/15 text-[var(--c-info)] border-sky-500/30" },
+  enquiry: { dot: "bg-amber-400 ring-amber-200/40", badge: "bg-amber-500/15 text-warn-400 border-amber-500/30" },
+  deal_pending: { dot: "bg-violet-400 ring-violet-200/40", badge: "bg-violet-500/15 text-mist-200 border-violet-500/30" },
+  blocked: { dot: "bg-orange-400 ring-orange-200/40", badge: "bg-orange-500/15 text-warn-400 border-orange-500/30" },
+  sold: { dot: "bg-rose-500 ring-rose-200/40", badge: "bg-rose-500/15 text-bad-400 border-rose-500/30" },
 };
 
 const MIN_SCALE = 1;
@@ -176,6 +176,20 @@ function roleLabel(role: string): string {
   return role ? role.toLowerCase().replace(/_/g, " ") : "";
 }
 
+function StatusKey({ counts, className }: { counts: Partial<Record<UnitStatus, number>>; className: string }) {
+  return (
+    <ul className={className}>
+      {STATUSES.map((s) => (
+        <li key={s} className="flex items-center gap-2 text-[11px] text-mist-300">
+          <span className={clsx("h-2 w-2 rounded-full", STATUS_STYLE[s].dot)} />
+          {STATUS_LABEL[s]}
+          <span className="tnum ml-auto text-mist-500">{counts[s] ?? 0}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 const Hotspots = memo(function Hotspots({
   plots,
   statusOf,
@@ -209,8 +223,9 @@ const Hotspots = memo(function Hotspots({
             aria-label={`Villa ${p.villaNo}, ${p.plotSqYds} sq yds, ${STATUS_LABEL[st]}`}
             style={{ left: `${p.xPct}%`, top: `${p.yPct}%` }}
             className={clsx(
-              "absolute h-[18px] w-[18px] -translate-x-1/2 -translate-y-1/2 rounded-full",
-              "ring-2 ring-black/40 transition-[transform,opacity] duration-150",
+              // Sized from the map, so neighbouring villas stay apart on a phone.
+              "absolute h-[clamp(6px,2.1cqw,18px)] w-[clamp(6px,2.1cqw,18px)] -translate-x-1/2 -translate-y-1/2 rounded-full",
+              "ring-1 ring-black/40 sm:ring-2 transition-[transform,opacity] duration-150",
               "focus:outline-none focus-visible:ring-4 focus-visible:ring-white",
               "hover:scale-125",
               STATUS_STYLE[st].dot,
@@ -496,7 +511,7 @@ export function SerenityMasterPlan({
             </button>
             <span className="tnum w-11 text-center text-[11px] text-mist-400">{scale.toFixed(1)}×</span>
             {hdSrc && (
-              <span className="rounded border border-emerald-500/30 bg-emerald-500/10 px-1 py-0.5 text-[9px] font-semibold tracking-wider text-emerald-300">
+              <span className="rounded border border-emerald-500/30 bg-emerald-500/10 px-1 py-0.5 text-[9px] font-semibold tracking-wider text-good-400">
                 HD
               </span>
             )}
@@ -551,7 +566,7 @@ export function SerenityMasterPlan({
       </div>
 
       {error && !loading && (
-        <p className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-[11px] text-rose-300">
+        <p className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-[11px] text-bad-400">
           {error} Sale status is not being shown.
         </p>
       )}
@@ -566,7 +581,7 @@ export function SerenityMasterPlan({
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
           onPointerCancel={onPointerUp}
-          className="relative touch-none select-none overflow-hidden rounded-2xl border border-ink-700/60 bg-ink-950"
+          className="@container relative touch-none select-none overflow-hidden rounded-2xl border border-ink-700/60 bg-ink-950"
           style={{ aspectRatio: `${plan.width} / ${plan.height}`, cursor: drag.current ? "grabbing" : "grab" }}
         >
           <div
@@ -609,19 +624,12 @@ export function SerenityMasterPlan({
             </div>
           )}
 
-          {/* Legend */}
-          <div className="pointer-events-none absolute right-3 top-3 rounded-xl border border-ink-700 bg-ink-900/90 p-2.5">
-            <ul className="space-y-1">
-              {STATUSES.map((s) => (
-                <li key={s} className="flex items-center gap-2 text-[10.5px] text-mist-300">
-                  <span className={clsx("h-2 w-2 rounded-full", STATUS_STYLE[s].dot)} />
-                  {STATUS_LABEL[s]}
-                  <span className="tnum ml-auto text-mist-500">{counts[s] ?? 0}</span>
-                </li>
-              ))}
-            </ul>
+          {/* Legend: over the map where there is room, under it on a phone. */}
+          <div className="pointer-events-none absolute right-3 top-3 hidden rounded-xl border border-ink-700 bg-ink-900/90 p-2.5 sm:block">
+            <StatusKey counts={counts} className="space-y-1" />
           </div>
         </div>
+        <StatusKey counts={counts} className="grid grid-cols-2 gap-x-6 gap-y-1.5 sm:hidden" />
 
         {/*
           The desk's controls live UNDER THE MAP, not in the detail drawer.
@@ -741,7 +749,7 @@ export function SerenityMasterPlan({
                     <dl className="mt-1.5 space-y-1 text-[11.5px]">
                       <div className="flex justify-between gap-2">
                         <dt className="text-mist-400">Collected</dt>
-                        <dd className="tnum text-emerald-300">{money(pos.paid)}</dd>
+                        <dd className="tnum text-good-400">{money(pos.paid)}</dd>
                       </div>
                       <div className="flex justify-between gap-2">
                         <dt className="text-mist-400">Pending</dt>
@@ -749,7 +757,7 @@ export function SerenityMasterPlan({
                       </div>
                       <div className="flex justify-between gap-2">
                         <dt className="text-mist-400">Overdue</dt>
-                        <dd className={clsx("tnum", pos.overdue > 0 ? "text-rose-300" : "text-mist-100")}>
+                        <dd className={clsx("tnum", pos.overdue > 0 ? "text-bad-400" : "text-mist-100")}>
                           {money(pos.overdue)}
                         </dd>
                       </div>
@@ -768,7 +776,7 @@ export function SerenityMasterPlan({
                   </p>
                 </div>
 
-                {error && <p className="text-[11px] text-rose-400 sm:col-span-2 xl:col-span-4">{error}</p>}
+                {error && <p className="text-[11px] text-bad-400 sm:col-span-2 xl:col-span-4">{error}</p>}
               </div>
             );
           })()}
@@ -847,7 +855,7 @@ export function SerenityMasterPlan({
               </dl>
 
               {vt && !vt.exact && (
-                <p className="mt-2 text-[10.5px] leading-snug text-amber-300/80">
+                <p className="mt-2 text-[10.5px] leading-snug text-warn-400">
                   Indicative only: no plan is published for a {selectedPlot.plotSqYds} sq yd plot.
                   Areas shown are the nearest published type ({vt.plotSqYds} sq yds, {vt.facing} facing);
                   this villa&apos;s own built-up area is to be confirmed.
@@ -972,7 +980,7 @@ export function SerenityMasterPlan({
                   className={clsx(
                     "rounded-lg border px-2.5 py-1 text-[11.5px] font-medium transition",
                     tour.tab === "render"
-                      ? "border-emerald-400/60 bg-emerald-500/15 text-emerald-100"
+                      ? "border-emerald-400/60 bg-emerald-500/15 text-good-400"
                       : "border-ink-700 text-mist-300 hover:text-mist-100",
                   )}
                 >
@@ -990,7 +998,7 @@ export function SerenityMasterPlan({
                       className="w-full object-cover"
                     />
                   </div>
-                  <p className="mt-2 text-[11px] text-emerald-300/80">
+                  <p className="mt-2 text-[11px] text-good-400">
                     Interior render supplied by the client. Furnishings and finishes are
                     an artist&apos;s impression.
                   </p>

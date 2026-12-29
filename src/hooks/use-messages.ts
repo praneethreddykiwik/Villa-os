@@ -52,6 +52,8 @@ export interface UseMessages {
 /** The caller's id and a fresh access token, re-asked for a minute before it lapses. */
 let pass: { userId: string; accessToken: string; expiresAt: number } | null = null;
 async function getPass() {
+  // The first render also happens on the server, which has nobody to sign in.
+  if (typeof window === "undefined") return null;
   if (!pass || pass.expiresAt * 1000 < Date.now() + 60_000) {
     const res = await fetch("/api/ops/realtime-token", { cache: "no-store" });
     pass = res.ok ? await res.json() : null;

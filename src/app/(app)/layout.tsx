@@ -67,9 +67,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       />
       {/* pt-16 below lg clears the fixed drawer opener, which would otherwise
           sit on top of the first heading on every page. */}
-      <main className="min-w-0 flex-1 pb-24 pt-16 lg:pt-0">
+      <main className="min-w-0 flex-1 pb-24 pt-16 lg:pb-12 lg:pt-0">
         {sample && (
-          <p className="border-b border-ink-700 bg-ink-850 px-4 py-2 text-center text-[13px] text-mist-200">
+          <p className="border-b border-ink-700/70 bg-brand-500/8 px-4 py-1.5 text-center text-[12px] text-mist-200">
             Sample data is showing. Names marked (Sample) and social, ad and review figures are examples, not real results.
           </p>
         )}

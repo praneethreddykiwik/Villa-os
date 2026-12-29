@@ -32,6 +32,9 @@ import { applyTheme, THEME_EVENT, type ThemeChoice } from "@/lib/theme";
  * signed in as.
  */
 
+/** Sent by the button in the sidebar, which is where this lives on a computer. */
+export const OPEN_SETTINGS = "propreal:open-settings";
+
 interface Props {
   /** Resolved on the server from the cookie, so the right option is lit on the
    *  first paint rather than flicking across after hydration. */
@@ -97,6 +100,12 @@ export function QuickSettings({ initialTheme, person }: Props) {
     return () => window.removeEventListener(THEME_EVENT, follow);
   }, []);
 
+  useEffect(() => {
+    const toggle = () => setOpen((v) => !v);
+    window.addEventListener(OPEN_SETTINGS, toggle);
+    return () => window.removeEventListener(OPEN_SETTINGS, toggle);
+  }, []);
+
   // Escape closes, and focus goes back to the button that opened it — losing
   // focus to the top of the document is the usual way a keyboard user gets
   // stranded by a popover.
@@ -105,11 +114,12 @@ export function QuickSettings({ initialTheme, person }: Props) {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setOpen(false);
-        launcher.current?.focus();
+        backToLauncher();
       }
     };
     const onDown = (e: MouseEvent) => {
-      const t = e.target as Node;
+      const t = e.target as Element;
+      if (t.closest("[data-settings-launcher]")) return; // that button toggles it itself
       if (!panel.current?.contains(t) && !launcher.current?.contains(t)) setOpen(false);
     };
     document.addEventListener("keydown", onKey);
@@ -119,6 +129,12 @@ export function QuickSettings({ initialTheme, person }: Props) {
       document.removeEventListener("mousedown", onDown);
     };
   }, [open]);
+
+  function backToLauncher() {
+    // Whichever of the two buttons is on screen at this width.
+    const side = document.querySelector<HTMLElement>("[data-settings-launcher]");
+    (side?.offsetParent ? side : launcher.current)?.focus();
+  }
 
   const toggleFullscreen = useCallback(async () => {
     setFullError("");
@@ -159,7 +175,7 @@ export function QuickSettings({ initialTheme, person }: Props) {
           role="dialog"
           aria-modal="false"
           aria-label="Quick settings"
-          className="fixed bottom-[76px] right-4 z-40 w-[268px] overflow-hidden rounded-2xl border border-ink-700/80 bg-ink-900/95 shadow-[0_24px_48px_-16px_rgba(0,0,0,0.55)] backdrop-blur-3xl sm:right-6"
+          className="fixed bottom-[76px] right-4 z-40 w-[268px] overflow-hidden rounded-2xl border border-ink-700/80 bg-ink-900/95 shadow-[0_24px_48px_-16px_rgba(0,0,0,0.55)] backdrop-blur-3xl sm:right-6 lg:bottom-4 lg:left-[252px] lg:right-auto"
         >
           <div className="flex items-center justify-between border-b border-ink-800/70 px-3.5 py-2.5">
             <span className="text-[14px] font-semibold text-mist-100">Settings</span>
@@ -167,7 +183,7 @@ export function QuickSettings({ initialTheme, person }: Props) {
               type="button"
               onClick={() => {
                 setOpen(false);
-                launcher.current?.focus();
+                backToLauncher();
               }}
               aria-label="Close settings"
               className="grid h-6 w-6 place-items-center rounded-lg text-mist-400 transition hover:bg-ink-800 hover:text-mist-100"
@@ -284,7 +300,7 @@ export function QuickSettings({ initialTheme, person }: Props) {
         aria-label="Settings, appearance and account"
         title="Settings"
         className={clsx(
-          "fixed bottom-4 right-4 z-40 grid h-11 w-11 place-items-center rounded-full border shadow-[0_8px_24px_-8px_rgba(0,0,0,0.5)] backdrop-blur-xl transition-all sm:right-6",
+          "fixed bottom-4 right-4 z-40 grid lg:hidden h-11 w-11 place-items-center rounded-full border shadow-[0_8px_24px_-8px_rgba(0,0,0,0.5)] backdrop-blur-xl transition-all sm:right-6",
           "motion-safe:hover:scale-105",
           open
             ? "border-brand-500/55 bg-ink-800 text-mist-100"

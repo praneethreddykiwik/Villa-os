@@ -1,3 +1,4 @@
+import { sentence } from "@/lib/words";
 import { fullStamp } from "@/lib/when";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -31,7 +32,7 @@ export default async function SalesWorkspacePage() {
   return (
     <div className="space-y-6 p-4 sm:p-6 lg:p-7">
       <div>
-        <h1 className="text-[19px] font-semibold tracking-tight">Sales workspace</h1>
+        <h1 className="text-[24px] font-semibold leading-tight tracking-[-0.02em]">Sales workspace</h1>
         <p className="text-[13px] text-mist-400">
           {session.role === "ADMIN" ? "All managers" : session.name} · {ws.myLeads.length} leads
         </p>
@@ -42,13 +43,13 @@ export default async function SalesWorkspacePage() {
         <Stat label="New" value={String(ws.newLeads.length)} sub="not yet worked" />
         <Stat label="Hot" value={String(ws.hotLeads.length)} sub={`score > ${cfg.scoring.bands.warm}`} />
         <Stat label="Calls pending" value={String(ws.callsPending.length)} />
-        <Stat label="Overdue" value={String(ws.overdueTasks.length)} sub="past SLA" />
+        <Stat label="Overdue" value={String(ws.overdueTasks.length)} sub="past the promised time" />
         <Stat label="Financing" value={String(ws.loanRequired.length)} sub="loan required" />
       </div>
 
       {ws.callsPending.length > 0 && (
         <div>
-          <SectionTitle title="Calls to make" hint="Each carries an AI briefing — you should not need the transcript first" />
+          <SectionTitle title="Calls to make" hint="Soonest first, with what the AI already learned" />
           <div className="space-y-2.5">
             {[...ws.callsPending]
               .sort((a, b) => a.dueAt.localeCompare(b.dueAt))
@@ -61,18 +62,16 @@ export default async function SalesWorkspacePage() {
                       <Link href={`/ops/customers/${t.customerId}`} className="text-[14px] font-semibold text-mist-100 hover:underline">
                         {customer?.name ?? "Unknown"}
                       </Link>
-                      <Badge tone={t.priority === "URGENT" ? "bad" : t.priority === "HIGH" ? "warn" : "neutral"}>{t.priority}</Badge>
-                      <Badge tone="neutral">score {t.leadScore}</Badge>
-                      <Badge tone={["NEGATIVE", "VERY_NEGATIVE"].includes(t.sentiment) ? "bad" : "neutral"}>{t.sentiment}</Badge>
-                      {overdue && <Badge tone="bad">overdue</Badge>}
+                      <Badge tone={t.priority === "URGENT" ? "bad" : t.priority === "HIGH" ? "warn" : "neutral"}>{sentence(t.priority)}</Badge>
+                      <Badge tone="neutral">Score {t.leadScore}</Badge>
+                      <Badge tone={["NEGATIVE", "VERY_NEGATIVE"].includes(t.sentiment) ? "bad" : "neutral"}>{sentence(t.sentiment)}</Badge>
+                      {overdue && <Badge tone="bad">Overdue</Badge>}
                       <span className="ml-auto text-[12px] text-mist-400">
                         {name(t.assignedToId)} · due {fullStamp(t.dueAt)}
                       </span>
                     </div>
                     <p className="mt-1.5 text-[13px] text-mist-300">{t.reason}</p>
-                    <pre className="mt-2 overflow-x-auto whitespace-pre-wrap rounded-lg border border-ink-700 bg-ink-850 p-3 text-[13px] leading-relaxed text-mist-300">
-{t.aiSummary}
-                    </pre>
+                    <p className="mt-2 max-w-[75ch] whitespace-pre-wrap text-[14px] leading-relaxed text-mist-200">{t.aiSummary}</p>
                   </Card>
                 );
               })}
@@ -104,17 +103,17 @@ export default async function SalesWorkspacePage() {
                     <Link href={`/ops/customers/${c.id}`} className="font-medium text-mist-100 hover:underline">{c.name}</Link>
                     <div className="text-[12px] text-mist-400">{c.phone}</div>
                   </td>
-                  <td className="px-3 py-2.5"><Badge tone="neutral">{c.leadStage.replace(/_/g, " ")}</Badge></td>
-                  <td className="px-3 py-2.5 text-mist-300">{c.intent.replace(/_/g, " ")}</td>
+                  <td className="px-3 py-2.5"><Badge tone="neutral">{sentence(c.leadStage)}</Badge></td>
+                  <td className="px-3 py-2.5 text-mist-300">{sentence(c.intent)}</td>
                   <td className="px-3 py-2.5">
                     <Badge tone={["NEGATIVE", "VERY_NEGATIVE"].includes(c.sentiment) ? "bad" : ["POSITIVE", "VERY_POSITIVE"].includes(c.sentiment) ? "good" : "neutral"}>
-                      {c.sentiment.replace("_", " ")}
+                      {sentence(c.sentiment)}
                     </Badge>
                   </td>
-                  <td className="px-3 py-2.5 text-mist-300">{c.loanRequired}</td>
+                  <td className="px-3 py-2.5 text-mist-300">{sentence(c.loanRequired)}</td>
                   <td className="px-3 py-2.5">
                     <Badge tone={c.salesControl === "HUMAN_CONTROL" ? "warn" : "good"}>
-                      {c.salesControl === "HUMAN_CONTROL" ? "HUMAN" : "AI"}
+                      {c.salesControl === "HUMAN_CONTROL" ? "Person" : "AI"}
                     </Badge>
                   </td>
                   <td className="px-3 py-2.5 text-mist-400">{name(c.assignedSalesManagerId)}</td>

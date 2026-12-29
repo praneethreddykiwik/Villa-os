@@ -3,6 +3,7 @@ import { getSession, hasPermission } from "@/lib/auth/session";
 import { nextOpenSlot, suggestSlots } from "@/lib/engine/besttime";
 import { reachableUrl } from "@/lib/media/publishable";
 import { adapterFor, connectionProblem, isUsableConnection } from "@/lib/platforms/registry";
+import { isSampleAccount } from "@/lib/sample";
 import { TopBar } from "@/components/shell";
 import type { ComposerAccount, ComposerMedia } from "@/components/composer";
 import { Composer } from "@/components/browser-only";
@@ -28,7 +29,8 @@ export default async function ComposePage({
       const a = adapterFor(c.channel)!;
       return {
         id: c.id, channel: c.channel, label: a.label, color: a.color, handle: c.handle,
-        problem: isUsableConnection(c) ? null : connectionProblem(c) ?? "Connect this account again.",
+        sample: isSampleAccount(c),
+        problem: isUsableConnection(c) ? null : isSampleAccount(c) ? "A sample account shows example figures and cannot post. Connect the real one under Connections." : connectionProblem(c) ?? "Connect this account again.",
         captionLimit: a.capabilities.captionLimit, formats: a.capabilities.formats, firstComment: a.capabilities.supportsFirstComment,
       };
     });

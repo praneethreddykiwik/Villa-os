@@ -1,3 +1,4 @@
+import { sentence } from "@/lib/words";
 import { clock, dayMonthYear, fullStamp } from "@/lib/when";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -48,7 +49,7 @@ export default async function LoanCasePage({ params }: { params: Promise<{ caseI
 
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex-1">
-          <h1 className="text-[19px] font-semibold tracking-tight">{customer?.name ?? "Unknown customer"}</h1>
+          <h1 className="text-[24px] font-semibold leading-tight tracking-[-0.02em]">{customer?.name ?? "Unknown customer"}</h1>
           <p className="text-[13px] text-mist-400">
             {customer?.phone} · {loanCase.loanType}
             {loanCase.requestedAmount ? ` · requested ${loanCase.requestedAmount.toLocaleString("en-IN")}` : ""} · opened{" "}
@@ -56,11 +57,11 @@ export default async function LoanCasePage({ params }: { params: Promise<{ caseI
           </p>
         </div>
         <Badge tone={loanCase.status === "READY_FOR_ANALYSIS" ? "good" : loanCase.status === "DOCUMENTS_INCOMPLETE" ? "bad" : "neutral"}>
-          {loanCase.status.replace(/_/g, " ")}
+          {sentence(loanCase.status)}
         </Badge>
         {customer && (
           <Badge tone={customer.loanControl === "HUMAN_CONTROL" ? "warn" : "good"}>
-            {customer.loanControl === "HUMAN_CONTROL" ? "HUMAN CONTROL" : "AI ACTIVE"}
+            {customer.loanControl === "HUMAN_CONTROL" ? "Person in charge" : "AI answering"}
           </Badge>
         )}
         <Link href={`/ops/customers/${loanCase.customerId}`} className="rounded-lg border border-ink-700 px-2.5 py-1.5 text-[13px] text-mist-200 hover:border-ink-600">
@@ -101,7 +102,7 @@ export default async function LoanCasePage({ params }: { params: Promise<{ caseI
         </div>
         <p className="mt-2 text-[13px] text-mist-400">
           Completion counts accepted <em>required</em> items only. Once every required document is received the case moves to
-          READY_FOR_ANALYSIS and you are notified — the assistant tells the customer everything was received, and says nothing about approval.
+          &ldquo;Ready for analysis&rdquo; and you are notified — the assistant tells the customer everything was received, and says nothing about approval.
         </p>
       </Card>
 
@@ -145,7 +146,7 @@ export default async function LoanCasePage({ params }: { params: Promise<{ caseI
         <div className="space-y-1.5">
           {followUps.map((f) => (
             <div key={f.id} className="flex flex-wrap items-center gap-2 text-[13px]">
-              <Badge tone={f.status === "ESCALATED" ? "bad" : f.status === "SCHEDULED" ? "brand" : "neutral"}>{f.status}</Badge>
+              <Badge tone={f.status === "ESCALATED" ? "bad" : f.status === "SCHEDULED" ? "brand" : "neutral"}>{sentence(f.status)}</Badge>
               <span className="text-mist-200">{f.kind.replace(/_/g, " ").toLowerCase()}</span>
               <span className="text-mist-400">{f.reason}</span>
               <span className="tnum ml-auto text-[12px] text-mist-400">

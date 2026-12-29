@@ -2,17 +2,18 @@
 
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Activity, BarChart3, CalendarCheck, CalendarDays, Film, Gauge, Inbox, KanbanSquare, Lightbulb, MapPin,
   Megaphone, PlugZap, Sparkles, Star, FileText, Settings,
   Users, GitBranch, Contact, UserCheck, ListTodo, BellRing, Building2, PenSquare, Wallet, ShieldCheck, MessageSquare,
-  PhoneCall, Menu, X,
+  PhoneCall, Menu, X, Settings2,
   Instagram, Facebook, Linkedin, Youtube, Workflow,
 } from "lucide-react";
 import clsx from "clsx";
 import { PRODUCT_NAME } from "@/lib/product";
 import { ThemeSwitch } from "./theme-switch";
+import { OPEN_SETTINGS } from "./quick-settings";
 import { ProductMark } from "./brand/product-mark";
 import type { Brand } from "@/lib/types";
 import { VisitRequestsBell } from "./visit-requests-bell";
@@ -113,6 +114,19 @@ export function Sidebar({
    * usable; the dashboard was effectively desktop-only.
    */
   const [open, setOpen] = useState(false);
+  const nav = useRef<HTMLElement>(null);
+
+  // The list is longer than the screen, so the current page can start out of
+  // sight. Scrolls the list only, never the page behind it.
+  useEffect(() => {
+    const box = nav.current;
+    const here = box?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!box || !here) return;
+    const top = here.offsetTop - box.offsetTop;
+    if (top < box.scrollTop || top + here.offsetHeight > box.scrollTop + box.clientHeight) {
+      box.scrollTop = top - box.clientHeight / 2;
+    }
+  }, [pathname]);
 
   // Opening a link must reveal the page it opened, not leave the drawer over it.
   useEffect(() => {
@@ -158,7 +172,7 @@ export function Sidebar({
 
     <aside
       className={clsx(
-        "z-50 flex h-screen w-[260px] shrink-0 flex-col border-r border-ink-800/80 bg-ink-950 transition-transform duration-200",
+        "night z-50 flex h-dvh w-[260px] shrink-0 flex-col border-r border-ink-800 bg-ink-950 transition-transform duration-200",
         "fixed inset-y-0 left-0",
         open ? "translate-x-0" : "-translate-x-full",
         // At lg it stops being a drawer and goes back to being a column.
@@ -173,7 +187,7 @@ export function Sidebar({
       >
         <X size={16} strokeWidth={1.75} aria-hidden />
       </button>
-      <div className="flex items-center gap-3 px-5 py-5 border-b border-ink-800/40">
+      <div className="flex items-center gap-3 px-5 pb-4 pt-5">
         <div className="relative grid h-9 w-9 shrink-0 place-items-center rounded-[9px] bg-ink-800 text-brand-400">
           <ProductMark size={22} />
         </div>
@@ -185,10 +199,10 @@ export function Sidebar({
         </div>
       </div>
 
-      <nav className="flex-1 overflow-y-auto px-3 py-4">
+      <nav ref={nav} aria-label="Main" className="flex-1 overflow-y-auto px-3 pb-4 pt-1">
         {visible.map((section) => (
           <div key={section.group} className="mb-5">
-            <div className="px-2.5 pb-1.5 text-[12px] font-semibold  text-mist-400">
+            <div className="px-2.5 pb-1 text-[12px] font-medium text-mist-500">
               {section.group}
             </div>
             {section.items.map((item) => {
@@ -203,10 +217,10 @@ export function Sidebar({
                      screen reader cannot read out. */
                   aria-current={active ? "page" : undefined}
                   className={clsx(
-                    "group relative mb-0.5 flex items-center gap-2.5 rounded-[9px] px-2.5 py-2 text-[14px] font-medium transition-colors",
+                    "group relative flex items-center gap-2.5 rounded-[9px] px-2.5 py-[7px] text-[14px] font-medium transition-colors",
                     active
-                      ? "bg-ink-700 text-mist-100 border border-brand-500/75"
-                      : "border border-transparent text-mist-400 hover:bg-ink-800/60 hover:text-mist-100",
+                      ? "bg-ink-800 text-mist-100 before:absolute before:-left-3 before:top-1.5 before:bottom-1.5 before:w-[3px] before:rounded-r-full before:bg-brand-400"
+                      : "text-mist-300 hover:bg-ink-800/60 hover:text-mist-100",
                   )}
                 >
                   <Icon
@@ -230,9 +244,9 @@ export function Sidebar({
       </nav>
 
       {sessionInfo && (
-        <div className="mt-auto border-t border-ink-800/60 p-3">
-          <div className="flex items-center gap-2.5 p-1.5">
-            <div className="grid h-8 w-8 place-items-center rounded-full bg-ink-700 text-[13px] font-semibold uppercase text-mist-100">
+        <div className="mt-auto border-t border-ink-800 p-3">
+          <div className="flex items-center gap-1 py-1.5 pl-1.5">
+            <div className="grid mr-1.5 h-8 w-8 shrink-0 place-items-center rounded-full bg-ink-700 text-[13px] font-semibold uppercase text-mist-100">
               {sessionInfo.name ? sessionInfo.name.charAt(0) : "U"}
             </div>
             <div className="min-w-0 flex-1">
@@ -241,7 +255,17 @@ export function Sidebar({
                 {sessionInfo.role ? sessionInfo.role.replace(/_/g, " ") : "Staff"}
               </div>
             </div>
-            <ThemeSwitch className="grid h-9 w-9 shrink-0 place-items-center rounded-[9px] text-mist-400 transition-colors hover:bg-ink-800 hover:text-mist-100" />
+            <button
+              type="button"
+              data-settings-launcher
+              onClick={() => window.dispatchEvent(new Event(OPEN_SETTINGS))}
+              aria-label="Settings, appearance and account"
+              title="Settings"
+              className="hidden h-8 w-8 shrink-0 place-items-center rounded-[9px] text-mist-400 transition-colors hover:bg-ink-800 hover:text-mist-100 lg:grid"
+            >
+              <Settings2 size={18} strokeWidth={1.9} aria-hidden />
+            </button>
+            <ThemeSwitch className="grid h-8 w-8 shrink-0 place-items-center rounded-[9px] text-mist-400 transition-colors hover:bg-ink-800 hover:text-mist-100" />
           </div>
         </div>
       )}
@@ -249,6 +273,12 @@ export function Sidebar({
     </>
   );
 }
+
+/**
+ * The screens whose figures move with 7d / 30d / 90d. Anywhere else the control
+ * did nothing when pressed, which reads as a broken button.
+ */
+const RANGED = /^\/(dashboard|insights|analytics|ads|local|reports|channels(\/[^/]+)?)$/;
 
 export function TopBar({
   brands,
@@ -283,9 +313,10 @@ export function TopBar({
   const range = params.get("range") ?? "30";
 
   return (
-    <header className="phone-top sticky top-0 z-20 flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-ink-800/70 bg-ink-950/90 px-4 sm:px-6 lg:px-7 py-3.5 backdrop-blur-md">
-      <div className="min-w-0 basis-full pl-12 md:flex-1 md:basis-0 lg:pl-0">
-        <h1 className="truncate text-[22px] font-semibold leading-tight tracking-tight text-mist-100">{title}</h1>
+    <header className="phone-top sticky top-0 z-20 flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-ink-700/70 bg-ink-950/90 px-4 sm:px-6 lg:px-7 py-3.5 backdrop-blur-md">
+      {/* Its own row on a phone only when there are controls to put on the next one. */}
+      <div className={clsx("min-w-0 pl-12 md:flex-1 md:basis-0 lg:pl-0", right || brands.length > 1 || RANGED.test(pathname) ? "basis-full" : "flex-1 basis-0")}>
+        <h1 className="truncate text-[24px] font-semibold leading-tight tracking-[-0.02em] text-mist-100">{title}</h1>
         {subtitle && <p className="truncate text-[13px] text-mist-400">{subtitle}</p>}
       </div>
 
@@ -296,29 +327,34 @@ export function TopBar({
             asked to visit and is waiting on an answer. */}
         <VisitRequestsBell />
         {right}
-        <div className="flex overflow-hidden rounded-[10px] border border-ink-700 bg-ink-850 p-0.5">
+        {RANGED.test(pathname) && (
+        <div className="flex gap-0.5 rounded-[10px] bg-ink-800 p-1">
           {["7", "30", "90"].map((d) => (
             <button
               key={d}
+              aria-pressed={range === d}
               onClick={() => setRange(d)}
               className={clsx(
-                "rounded-[7px] px-3 py-1.5 text-[13px] font-medium transition-colors",
+                "rounded-[7px] px-3 py-1 text-[13px] font-medium transition-colors",
                 range === d
-                  ? "bg-ink-700 text-mist-100 border border-brand-500/75"
-                  : "border border-transparent text-mist-400 hover:text-mist-200",
+                  ? "bg-brand-500 text-[var(--a-on)]"
+                  : "text-mist-400 hover:text-mist-100",
               )}
             >
               {d}d
             </button>
           ))}
         </div>
+        )}
 
+        {/* One project needs no picker. */}
+        {brands.length > 1 && (
         <div className="relative min-w-0">
           <select
             aria-label="Project"
             value={brandId}
             onChange={(e) => switchBrand(e.target.value)}
-            className="w-full appearance-none truncate rounded-full border border-ink-700/80 bg-ink-900/70 py-1.5 pl-7 pr-7 text-[13px] font-medium text-mist-100 outline-none hover:border-ink-600 backdrop-blur-xl cursor-pointer transition-all shadow-sm"
+            className="w-full appearance-none truncate rounded-[10px] border border-ink-700 bg-ink-900 py-1.5 pl-7 pr-7 text-[13px] font-medium text-mist-100 outline-none hover:border-ink-600 backdrop-blur-xl cursor-pointer transition-all shadow-sm"
           >
             {brands.map((b) => (
               <option key={b.id} value={b.id}>
@@ -331,6 +367,7 @@ export function TopBar({
             style={{ background: brand?.color }}
           />
         </div>
+        )}
       </div>
     </header>
   );

@@ -1,3 +1,4 @@
+import { sentence } from "@/lib/words";
 import { dayMonth, dayMonthYear } from "@/lib/when";
 import { Suspense } from "react";
 import Link from "next/link";
@@ -97,7 +98,7 @@ export default async function DashboardPage({
             <Suspense key={days} fallback={<SalesOverviewSkeleton />}>
               <SalesOverview days={days} />
             </Suspense>
-            <h2 className="border-t border-ink-700 pt-6 text-[20px] font-semibold tracking-tight">Marketing</h2>
+            <h2 className="pt-4 text-[20px] font-semibold tracking-[-0.02em]">Marketing</h2>
           </>
         )}
 
@@ -126,7 +127,7 @@ export default async function DashboardPage({
           </div>
         </Card>
 
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-6">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-6">
           <Stat label="Impressions" value={fmt.n(t.impressions)} delta={changeSince(t.impressions, tPrev.impressions)} sub={`${fmt.n(t.reach)} reach`} />
           <Stat label="Engagements" value={fmt.n(t.engagements)} delta={changeSince(t.engagements, tPrev.engagements)} sub={fmt.pct(t.engagementRate, 2) + " rate"} />
           <Stat label="Followers" value={fmt.n(t.followers)} delta={changeSince(t.followers, tPrev.followers)} sub={`${t.followerDelta >= 0 ? "+" : ""}${fmt.full(t.followerDelta)} net`} />
@@ -151,6 +152,7 @@ export default async function DashboardPage({
                 { key: "reach", name: "Reach", color: VIZ[1] },
                 { key: "engagements", name: "Engagements", color: VIZ[2] },
               ]}
+              height={330}
             />
           </Card>
 
@@ -179,7 +181,7 @@ export default async function DashboardPage({
         <div className="grid gap-5 xl:grid-cols-3">
           <Card className="xl:col-span-2">
             <SectionTitle
-              title="Paid performance — Meta + Google combined"
+              title="Paid ads, Meta and Google together"
               hint="Daily spend and revenue with blended ROAS on the right axis"
               action={<Link href={`/ads${link}`} className="flex items-center gap-1 text-[12px] text-mist-400 hover:text-mist-100">Manage ads <ArrowUpRight size={12} /></Link>}
             />
@@ -237,7 +239,7 @@ export default async function DashboardPage({
                       {new Date(p.scheduledAt!).toLocaleString("en-IN", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" })}
                     </span>
                     <Badge tone={p.status === "failed" ? "bad" : p.status === "needs_approval" ? "warn" : "neutral"}>
-                      {p.status.replace("_", " ")}
+                      {sentence(p.status)}
                     </Badge>
                     {p.autoScheduled && <Badge tone="brand">auto-timed</Badge>}
                   </div>

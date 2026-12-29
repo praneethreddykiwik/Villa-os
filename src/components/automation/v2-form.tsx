@@ -330,7 +330,7 @@ export function V2Form({ brandId, brandName }: V2FormProps) {
       <form onSubmit={handleSubmit} className="space-y-6">
         <Card variant="panel" className="p-6 space-y-6">
           <SectionTitle
-            title="Upload Video & Workflow Details"
+            title="Your video"
             hint="Add the video and we handle the rest — branding, captions and posting to your channels."
           />
 
@@ -461,7 +461,7 @@ export function V2Form({ brandId, brandName }: V2FormProps) {
           <div>
             <div className="flex items-center justify-between mb-1.5">
               <label htmlFor="video-title" className="text-xs font-semibold  text-mist-300">
-                Video Title <span className="text-bad-400">*</span>
+                Video title <span className="text-bad-400">*</span>
               </label>
               <span
                 className={clsx(
@@ -703,7 +703,7 @@ export function V2Form({ brandId, brandName }: V2FormProps) {
               <thead>
                 <tr className="border-b border-ink-800 text-mist-400 font-medium">
                   <th className="pb-3 pl-2">Status</th>
-                  <th className="pb-3">Video Title</th>
+                  <th className="pb-3">Video</th>
                   <th className="pb-3">Channels</th>
                   <th className="pb-3 pr-2 text-right">Timestamp</th>
                 </tr>

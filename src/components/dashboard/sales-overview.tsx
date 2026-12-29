@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { Badge, Card, SectionTitle, Stat, fmt } from "@/components/ui";
+import { SalesHeadline } from "@/components/dashboard/sales-headline";
+import { Badge, Card, SectionTitle, fmt } from "@/components/ui";
 import { TrendArea, VIZ } from "@/components/charts";
 import { analyticsWindow, delta, leadTrend, snapshot, unassignedHotLeads } from "@/lib/osf/analytics";
 import { humanise, listFollowUps } from "@/lib/osf/crm";
@@ -66,15 +67,16 @@ export async function SalesOverview({ days }: { days: number }) {
 
   return (
     <>
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-        <Stat label="New leads" value={fmt.full(snap.leads)} delta={change(trend.current.leads, prev?.leads)} sub={`${fmt.full(snap.qualified)} qualified`} />
-        <Stat label="Hot leads" value={fmt.full(snap.hot)} delta={change(trend.current.hot, prev?.hot)} sub={hot.length ? `${hot.length}${hot.length === 5 ? "+" : ""} without an owner` : "All have an owner"} />
-        <Stat label="Site visits" value={fmt.full(snap.siteVisits)} sub={`${fmt.full(snap.siteVisitsCompleted)} completed`} />
-        <Stat label="Bookings" value={fmt.full(snap.bookings)} sub={snap.leads ? `${fmt.pct((snap.bookings / snap.leads) * 100)} of new leads` : "No leads yet"} />
-        <div className="col-span-2 lg:col-span-1">
-          <Stat label="Booked value" value={fmt.moneyCompact(snap.revenueInr)} sub={snap.bookings ? `${fmt.moneyCompact(snap.revenueInr / snap.bookings)} average` : "No bookings yet"} />
-        </div>
-      </div>
+      <SalesHeadline
+        figures={snap}
+        days={days}
+        leadsChange={change(trend.current.leads, prev?.leads)}
+        hotChange={change(trend.current.hot, prev?.hot)}
+        hotSub={hot.length ? `${hot.length}${hot.length === 5 ? "+" : ""} without an owner` : "All have an owner"}
+        dueToday={due.length}
+        dueLate={due.filter((f) => Date.parse(f.scheduled_at) < now).length}
+        links={{ leads: LEADS, visits: VISITS }}
+      />
 
       <div className="grid gap-5 xl:grid-cols-3">
         <Card>
@@ -92,7 +94,7 @@ export async function SalesOverview({ days }: { days: number }) {
                         {l.budget_max_inr ? `Up to ${fmt.moneyCompact(l.budget_max_inr)}, ` : ""}last spoke {timeAgo(l.last_contact_at)}
                       </span>
                     </span>
-                    <span className="tnum text-[14px] font-semibold text-mist-100" title="Lead score out of 100">{l.lead_score}</span>
+                    <span className="tnum rounded-md bg-brand-500/12 px-2 py-1 text-[13px] font-semibold text-brand-300" title="Lead score out of 100">{l.lead_score}</span>
                   </Link>
                 </li>
               ))}
@@ -170,8 +172,11 @@ export async function SalesOverview({ days }: { days: number }) {
 export function SalesOverviewSkeleton() {
   return (
     <div aria-busy="true" aria-label="Loading sales" className="space-y-6">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-        {[0, 1, 2, 3, 4].map((i) => <div key={i} className="card h-[106px] animate-pulse" />)}
+      <div className="grid gap-4 xl:grid-cols-12">
+        <div className="night night-panel h-[232px] animate-pulse xl:col-span-7" />
+        <div className="grid grid-cols-2 gap-3 xl:col-span-5">
+          {[0, 1, 2, 3].map((i) => <div key={i} className="card min-h-[106px] animate-pulse" />)}
+        </div>
       </div>
       <div className="grid gap-5 xl:grid-cols-3">
         {[0, 1, 2].map((i) => <div key={i} className="card h-[300px] animate-pulse" />)}

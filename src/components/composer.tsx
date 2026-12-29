@@ -11,7 +11,7 @@ import { hyderabadNote } from "@/lib/site-time";
 import { Badge, Button, Card, SectionTitle } from "./ui";
 
 export interface ComposerAccount {
-  id: string; channel: ChannelId; label: string; color: string; handle: string; problem: string | null;
+  id: string; channel: ChannelId; label: string; color: string; handle: string; problem: string | null; sample?: boolean;
   captionLimit: number; formats: PostFormat[]; firstComment: boolean;
 }
 export interface ComposerMedia {
@@ -214,7 +214,7 @@ export function Composer({
                   <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: a.color }} />
                   <span className="min-w-0">
                     <span className="block text-[14px] font-medium text-mist-100">{a.label}</span>
-                    <span className="block max-w-[180px] truncate text-[13px] text-mist-400">{a.problem ? "Needs reconnecting" : a.handle}</span>
+                    <span className="block max-w-[180px] truncate text-[13px] text-mist-400">{a.sample ? "Sample account" : a.problem ? "Needs reconnecting" : a.handle}</span>
                   </span>
                 </button>
               );

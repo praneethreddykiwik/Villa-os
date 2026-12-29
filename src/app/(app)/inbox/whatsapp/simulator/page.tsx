@@ -151,7 +151,7 @@ export default function SimulatorPage() {
                 <p className="text-xs text-[var(--color-muted)]">agent is typing…</p>
               )}
               {error && (
-                <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">
+                <div className="rounded-lg border border-[var(--color-danger)] bg-[color-mix(in_oklab,var(--color-danger)_10%,transparent)] p-3 text-xs text-[var(--color-danger)]">
                   {error}
                 </div>
               )}

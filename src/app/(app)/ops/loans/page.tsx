@@ -1,3 +1,4 @@
+import { sentence } from "@/lib/words";
 import { fullStamp } from "@/lib/when";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -27,7 +28,7 @@ export default async function LoanWorkspacePage() {
   return (
     <div className="space-y-6 p-4 sm:p-6 lg:p-7">
       <div>
-        <h1 className="text-[19px] font-semibold tracking-tight">Loan department</h1>
+        <h1 className="text-[24px] font-semibold leading-tight tracking-[-0.02em]">Loan department</h1>
         <p className="text-[13px] text-mist-400">
           {session.role === "ADMIN" ? "All officers" : session.name} · {ws.active.length} active cases
         </p>
@@ -56,13 +57,13 @@ export default async function LoanWorkspacePage() {
                     {customer?.name ?? "Unknown"}
                   </Link>
                   <Badge tone={loanCase.status === "READY_FOR_ANALYSIS" ? "good" : loanCase.status === "DOCUMENTS_INCOMPLETE" ? "bad" : "neutral"}>
-                    {loanCase.status.replace(/_/g, " ")}
+                    {sentence(loanCase.status)}
                   </Badge>
                   {progress.awaitingReview.length > 0 && <Badge tone="warn">{progress.awaitingReview.length} to review</Badge>}
                   {overdue && <Badge tone="bad">overdue</Badge>}
                   {customer && (
                     <Badge tone={customer.loanControl === "HUMAN_CONTROL" ? "warn" : "good"}>
-                      {customer.loanControl === "HUMAN_CONTROL" ? "HUMAN CONTROL" : "AI ACTIVE"}
+                      {customer.loanControl === "HUMAN_CONTROL" ? "Person in charge" : "AI answering"}
                     </Badge>
                   )}
                   <span className="ml-auto text-[12px] text-mist-400">{name(loanCase.assignedOfficerId)}</span>
