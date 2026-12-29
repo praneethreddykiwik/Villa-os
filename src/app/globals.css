@@ -1107,3 +1107,6 @@ textarea:focus-visible {
     margin-top: -4rem;
   }
 }
+
+/* A room, or a line of the walkthrough, coming up in the 3D view. */
+@keyframes villa-in { from { opacity: 0; } }

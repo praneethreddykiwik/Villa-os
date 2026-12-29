@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import css from "./landing.module.css";
 import { THEME_EVENT } from "@/lib/theme";
+import { canRun3d } from "@/lib/can-run-3d";
 import type { SceneHandle } from "./scene";
 
 /**
@@ -12,14 +13,6 @@ import type { SceneHandle } from "./scene";
  * Nothing is asked for until the page has loaded. Data saver, weak machines
  * and browsers without WebGL 2 get a photograph instead.
  */
-function capable(): boolean {
-  const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
-  if (nav.connection?.saveData || (nav.hardwareConcurrency ?? 4) < 4 || (nav.deviceMemory ?? 4) < 3) return false;
-  const gl = document.createElement("canvas").getContext("webgl2");
-  gl?.getExtension("WEBGL_lose_context")?.loseContext();
-  return Boolean(gl);
-}
-
 /** Day or night, by the same rule the stylesheet uses. */
 function isDay(): boolean {
   const chosen = document.documentElement.dataset.theme;
@@ -65,7 +58,7 @@ export function Stage({ children }: { children: React.ReactNode }) {
 
     const start = () => {
       timer = window.setTimeout(async () => {
-        if (!capable()) { setState("photo"); return; }
+        if (!canRun3d()) { setState("photo"); return; }
         try {
           const { createScene } = await import("./scene");
           if (gone) return;

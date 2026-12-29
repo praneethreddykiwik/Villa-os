@@ -14,7 +14,7 @@ import {
 import clsx from "clsx";
 import { Card, SectionTitle } from "../ui";
 import { PanoramaViewer } from "./panorama-viewer";
-import { serenityTourForPlot } from "@/lib/showcase/panorama-scenes";
+import { RENDERED_NOTE, serenityTourForPlot } from "@/lib/showcase/panorama-scenes";
 import {
   HANDOVER_STAGES,
   HANDOVER_STAGE_DEPARTMENT,
@@ -947,8 +947,8 @@ export function SerenityMasterPlan({
                 </button>
               </div>
 
-              {/* Schematic panoramas and real photography are never mixed on the
-                  same tab — the label says which one you are looking at. */}
+              {/* Our renderings and the client's own are never mixed on the same
+                  tab — the caption says which one you are looking at. */}
               <div className="mb-3 flex flex-wrap items-center gap-1.5">
                 {t.scenes.map((sc) => (
                   <button
@@ -991,7 +991,7 @@ export function SerenityMasterPlan({
                     />
                   </div>
                   <p className="mt-2 text-[11px] text-emerald-300/80">
-                    Photoreal interior render supplied by the client. Furnishings and finishes are
+                    Interior render supplied by the client. Furnishings and finishes are
                     an artist&apos;s impression.
                   </p>
                 </div>
@@ -1000,7 +1000,8 @@ export function SerenityMasterPlan({
                   scene={scene}
                   scenes={t.scenes}
                   onSceneChange={(id) => setTour({ ...tour, sceneId: id, tab: "tour" })}
-                  caption={`${scene.plan} — ${t.source}.`}
+                  watermark={null}
+                  caption={`${scene.plan}. ${RENDERED_NOTE}`}
                 />
               )}
             </div>

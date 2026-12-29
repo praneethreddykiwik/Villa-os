@@ -77,14 +77,20 @@ const ALLOW: Record<string, string> = {
   "src/components/showcase/cinematic-stage.tsx:border-white/20": "hairline on those controls, over the image",
   "src/components/showcase/cinematic-stage.tsx:bg-white/40": "slide indicator dots, over the image",
   "src/components/showcase/cinematic-stage.tsx:bg-white/70": "active slide indicator dot, over the image",
-  // The 3D viewer's overlays sit on the WebGL canvas, whose background is set
-  // by the scene itself (#e6e9eb in daylight, #8995a7 in evening) and never by
-  // the app theme. A token that flipped with the theme would be the bug here:
-  // in dark mode it would paint dark chrome onto a light render.
-  "src/components/showcase/villa-360.tsx:bg-white/70":
-    "badge and compass, over the fixed-colour 3D canvas",
-  "src/components/showcase/villa-360.tsx:border-black/10":
-    "hairline on those same two overlays",
+  // The 3D villa is a picture with its own daylight and evening, whatever the
+  // app theme is, so its controls are light on a dark veil in both themes.
+  "src/components/showcase/villa-360.tsx:bg-white": "the main button and the current step, over the picture",
+  "src/components/showcase/villa-360.tsx:from-black/60": "veil under the controls, over the picture",
+  "src/components/showcase/villa-360.tsx:text-white": "words over the picture",
+  "src/components/showcase/villa-360.tsx:text-white/75": "loading line on the picture's own dark ground",
+  "src/components/showcase/villa-360.tsx:bg-black/45": "control pills over the 3D picture",
+  "src/components/showcase/villa-360.tsx:hover:bg-black/65": "hover state of the same pills",
+  "src/components/showcase/villa-360.tsx:bg-black/70": "pressed state of the same pills",
+  "src/components/showcase/villa-360.tsx:border-white/20": "hairline on the same pills",
+  "src/components/showcase/villa-360.tsx:border-white/70": "pressed state hairline",
+  "src/components/showcase/villa-360.tsx:hover:bg-white/90": "hover state of the main button, over the picture",
+  "src/components/showcase/villa-360.tsx:bg-white/70": "walkthrough steps already seen, over the picture",
+  "src/components/showcase/villa-360.tsx:bg-white/35": "walkthrough steps to come, over the picture",
   "src/components/showcase/serenity-master-plan.tsx:bg-black/80": "modal scrim over the aerial master plan",
   "src/components/osf/shell/CommandPalette.tsx:bg-black/70":
     "scrim behind the command dialog — a dark veil is correct under a modal in either theme",

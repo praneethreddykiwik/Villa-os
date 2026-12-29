@@ -1,24 +1,23 @@
 /**
- * The 360 scenes the showcase screens can open, and how they connect.
+ * The 360 rooms of the Serenity villa, and how they connect.
  *
- * Every entry here must exist in public/showcase/panoramas/manifest.json,
- * which `scripts/gen-panoramas.mjs` writes. tests/panorama.test.ts enforces
- * that, so a scene can never be referenced by the UI without the image having
- * been generated.
+ * Every entry here must exist in public/showcase/panoramas/manifest.json;
+ * tests/panorama.test.ts enforces that, so a room can never be offered without
+ * its picture.
  *
- * These panoramas are SCHEMATIC. They are ray-traced from the published floor
- * plan. Where the sheet legibly prints a room dimension the footprint is that
- * figure; where it does not, the footprint is the drawn proportion only and
- * the caption says the dimensions are to be confirmed.
- * Clear height, finishes, furniture and daylight are indicative. The viewer
- * watermarks every one of them so they are never mistaken for photography.
+ * The pictures are 3D RENDERINGS made by scripts/rooms3d. Which room opens onto
+ * which follows the published floor plan; sizes, finishes and furniture are
+ * indicative, and RENDERED_NOTE says so wherever they are shown.
  */
 
-import type { PanoHotspot } from './panorama';
+import { normalizeYaw, type PanoHotspot } from './panorama';
 
-/** Matches the geometry convention baked into the generator. */
-const DOOR_YAW = Math.PI;
-const ARCH_YAW = Math.PI / 2;
+export const RENDERED_NOTE =
+  '3D rendering, not a photograph. The arrangement of rooms follows the floor plan; sizes, finishes and furniture are indicative.';
+
+/** Where the front door leads. Only a view that has an outside offers it. */
+export const OUTSIDE = 'outside';
+
 /** Pins sit a touch below the horizon, where a doorway actually is. */
 const PIN_PITCH = -0.09;
 
@@ -29,9 +28,7 @@ export type PanoScene = {
   /** Public path to the equirectangular source. */
   image: string;
   /**
-   * Caption line: the room and the floor it sits on. It quotes a dimension
-   * only where the sanctioned sheet legibly prints one; otherwise it says the
-   * dimensions are to be confirmed.
+   * Caption line: the room as the plan names it, and the floor it sits on.
    */
   plan: string;
   /** Where the viewer opens. */
@@ -48,21 +45,12 @@ export type PanoTour = {
   scenes: PanoScene[];
 };
 
-function door(target: string, label: string): PanoHotspot {
-  return { id: `door-${target}`, yaw: DOOR_YAW, pitch: PIN_PITCH, label, targetSceneId: target };
-}
-function arch(target: string, label: string): PanoHotspot {
-  return { id: `arch-${target}`, yaw: ARCH_YAW, pitch: PIN_PITCH, label, targetSceneId: target };
-}
-
-function scene(
-  id: string,
-  title: string,
-  plan: string,
-  hotspots: PanoHotspot[],
-  initialYaw = 0,
-): PanoScene {
-  return { id, title, plan, image: `/showcase/panoramas/${id}.webp`, initialYaw, hotspots };
+/** `ways` are [room, label, yaw]; the yaws are measured in the model by render.py. */
+function scene(id: string, title: string, plan: string, initialYaw: number, ways: Array<[string, string, number]>): PanoScene {
+  return {
+    id, title, plan, initialYaw, image: `/showcase/panoramas/${id}.webp`,
+    hotspots: ways.map(([to, label, yaw]) => ({ id: `${id}-to-${to}`, yaw: normalizeYaw(yaw), pitch: PIN_PITCH, label, targetSceneId: to })),
+  };
 }
 
 export const PANO_TOURS: readonly PanoTour[] = [
@@ -71,57 +59,24 @@ export const PANO_TOURS: readonly PanoTour[] = [
     label: '267 sq yds east facing villa',
     source: "267 sq yds east facing triplex, total 3,715 Sft (G+2)",
     scenes: [
-      scene('ser-267e-living', 'Living', 'Living, ground floor (double height) — dimensions to be confirmed', [
-        door('ser-267e-master', 'Master bedroom'),
-        arch('ser-267e-kitchen', 'Kitchen'),
+      scene('ser-267e-living', 'Living', 'Living, ground floor, double height', 1.15, [
+        ['ser-267e-dining', 'Dining', -2.266], ['ser-267e-master', 'Upstairs', -0.691], [OUTSIDE, 'Front door', 2.657],
       ]),
-      scene('ser-267e-master', 'Master bedroom', 'Bedroom-2, first floor — dimensions to be confirmed', [
-        door('ser-267e-living', 'Living'),
-        arch('ser-267e-terrace', 'Terrace'),
+      scene('ser-267e-dining', 'Dining', 'Dining, ground floor', -1.45, [
+        ['ser-267e-living', 'Living', 1.221], ['ser-267e-kitchen', 'Kitchen', -2.795],
       ]),
-      scene('ser-267e-kitchen', 'Kitchen', 'Kitchen, ground floor — dimensions to be confirmed', [
-        door('ser-267e-living', 'Living'),
+      scene('ser-267e-kitchen', 'Kitchen', 'Kitchen, ground floor', -2.1, [
+        ['ser-267e-dining', 'Dining', 0],
       ]),
-      scene('ser-267e-terrace', 'Terrace', 'Terrace, second floor — dimensions to be confirmed', [
-        door('ser-267e-master', 'Master bedroom'),
+      scene('ser-267e-master', 'Master bedroom', 'Bedroom-2, first floor', 0.35, [
+        ['ser-267e-living', 'Downstairs', -1.762], ['ser-267e-terrace', 'Up to the terrace', -1.45],
       ]),
-    ],
-  },
-  {
-    id: 'onyx-unit-2',
-    label: 'Unit 2 — 2,945 sq ft',
-    source: 'Apartment plan, unit 2 — 2,945 SFT, east facing',
-    scenes: [
-      scene('onyx-u2-living', 'Living', `Living 13'-0" x 16'-9"`, [
-        door('onyx-u2-master', 'Master bedroom'),
-        arch('onyx-u2-kitchen', 'Kitchen'),
-      ]),
-      scene('onyx-u2-master', 'Master bedroom', `M.Bedroom 14'-5" x 12'-0"`, [
-        door('onyx-u2-living', 'Living'),
-      ]),
-      scene('onyx-u2-kitchen', 'Kitchen', `Kitchen 8'-6" x 12'-0"`, [
-        door('onyx-u2-living', 'Living'),
+      scene('ser-267e-terrace', 'Terrace', 'Terrace, second floor', -0.1, [
+        ['ser-267e-master', 'Back inside', 3.091],
       ]),
     ],
   },
-  {
-    id: 'onyx-unit-3',
-    label: 'Unit 3 — 2,032 sq ft',
-    source: 'Apartment plan, unit 3 — 2,032 SFT, east facing',
-    scenes: [
-      scene('onyx-u3-living', 'Living', `Living 12'-0" x 12'-0"`, [
-        door('onyx-u3-master', 'Master bedroom'),
-        arch('onyx-u3-kitchen', 'Kitchen'),
-      ]),
-      scene('onyx-u3-master', 'Master bedroom', `Bedroom 12'-0" x 14'-7"`, [
-        door('onyx-u3-living', 'Living'),
-      ]),
-      scene('onyx-u3-kitchen', 'Kitchen', `Kitchen 11'-5" x 10'-7"`, [
-        door('onyx-u3-living', 'Living'),
-      ]),
-    ],
-  },
-] as const;
+];
 
 export function panoTour(id: string): PanoTour | undefined {
   return PANO_TOURS.find((t) => t.id === id);
@@ -132,20 +87,6 @@ export function allPanoScenes(): Map<string, PanoScene> {
   const m = new Map<string, PanoScene>();
   for (const t of PANO_TOURS) for (const s of t.scenes) m.set(s.id, s);
   return m;
-}
-
-/**
- * Which Onyx unit number maps to a generated tour.
- *
- * Only units 2 and 3 have panoramas so far — they are the two plans the client
- * asked to lead with. The other five fall back to the flat plan sheet, and the
- * UI says so rather than showing a stand-in.
- */
-export function onyxTourForUnit(unitNumber: string): PanoTour | undefined {
-  const suffix = unitNumber.trim().slice(-1);
-  if (suffix === '2') return panoTour('onyx-unit-2');
-  if (suffix === '3') return panoTour('onyx-unit-3');
-  return undefined;
 }
 
 /**

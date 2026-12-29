@@ -2,12 +2,11 @@
  * The Glentree Onyx 360 tour: five rooms, how they connect, and where they sit
  * relative to each other on the minimap.
  *
- * The panoramas under /showcase/onyx/panos are REPRESENTATIVE interiors (CC0
- * Poly Haven HDRIs — see the CREDITS.md beside them), not photographs of a
- * Glentree apartment. The layout, the room names and every dimension quoted
- * here come from the client's own APARTMENT PLAN sheets via ONYX_UNIT_TYPES;
- * only the furnishing imagery is a stand-in, and `REPRESENTATIVE_NOTE` is the
- * line the UI must keep on screen wherever these images appear.
+ * The panoramas under /showcase/onyx/panos are 3D renderings of one flat made
+ * by scripts/rooms3d, arranged like the minimap below. They are representative:
+ * the room names and every dimension quoted come from the client's own
+ * APARTMENT PLAN sheets via ONYX_UNIT_TYPES, the furnishing is indicative, and
+ * `REPRESENTATIVE_NOTE` stays on screen wherever they appear.
  *
  * No DOM, no React: the scene graph is plain data so tests can walk it.
  */
@@ -15,10 +14,9 @@
 import { normalizeYaw, type PanoHotspot } from './panorama';
 import { onyxUnitFloor, onyxUnitType, type OnyxUnitType } from './onyx-units';
 
-/** Permanent, non-alarming caption. Drop it only when the client's own 360
- *  captures replace these files. */
+/** Permanent caption. */
 export const REPRESENTATIVE_NOTE =
-  'Layout, room names and dimensions are from the Glentree Onyx apartment plan. The furnishing imagery is representative, not a photograph of this apartment.';
+  'Layout, room names and dimensions are from the Glentree Onyx apartment plan. The interiors are 3D renderings: representative, not a photograph of this apartment.';
 
 export type OnyxRoomId = 'living' | 'dining' | 'bedroom' | 'kitchen' | 'balcony';
 
@@ -30,8 +28,12 @@ export type OnyxRoom = {
   image: string;
   /** Where the room sits in the minimap's 100x100 box. */
   rect: { x: number; y: number; w: number; h: number };
-  /** Rooms you can walk into from here. */
+  /** Where the view opens: the best of the room. */
+  look: number;
+  /** Rooms you can walk into from here, and which way the doorway is. */
   neighbours: OnyxRoomId[];
+  /** Yaw of each doorway, in the same order, as measured in the model. */
+  doors: number[];
   /**
    * Names to look for in the unit's printed room schedule, best first. The
    * first one that matches supplies the dimension shown in the caption.
@@ -51,7 +53,9 @@ export const ONYX_TOUR_ROOMS: readonly OnyxRoom[] = [
     label: 'Master bedroom',
     image: '/showcase/onyx/panos/bedroom.webp',
     rect: { x: 2, y: 6, w: 30, h: 40 },
+    look: 3.0,
     neighbours: ['living'],
+    doors: [2.08],
     planNames: ['Master bedroom', 'Bedroom 2', 'Bedroom'],
   },
   {
@@ -59,7 +63,9 @@ export const ONYX_TOUR_ROOMS: readonly OnyxRoom[] = [
     label: 'Living',
     image: '/showcase/onyx/panos/living.webp',
     rect: { x: 34, y: 6, w: 34, h: 40 },
+    look: 0.75,
     neighbours: ['bedroom', 'balcony', 'dining'],
+    doors: [-1.38, 1.44, -2.82],
     planNames: ['Living', 'Living / dining', 'Drawing'],
   },
   {
@@ -67,7 +73,9 @@ export const ONYX_TOUR_ROOMS: readonly OnyxRoom[] = [
     label: 'Balcony',
     image: '/showcase/onyx/panos/balcony.webp',
     rect: { x: 70, y: 6, w: 28, h: 40 },
+    look: 0.9,
     neighbours: ['living'],
+    doors: [-1.57],
     planNames: ['Sitout'],
   },
   {
@@ -75,7 +83,9 @@ export const ONYX_TOUR_ROOMS: readonly OnyxRoom[] = [
     label: 'Kitchen',
     image: '/showcase/onyx/panos/kitchen.webp',
     rect: { x: 2, y: 52, w: 30, h: 42 },
+    look: -1.2,
     neighbours: ['dining'],
+    doors: [1.57],
     planNames: ['Kitchen'],
   },
   {
@@ -83,7 +93,9 @@ export const ONYX_TOUR_ROOMS: readonly OnyxRoom[] = [
     label: 'Dining',
     image: '/showcase/onyx/panos/dining.webp',
     rect: { x: 34, y: 52, w: 34, h: 42 },
+    look: 2.3,
     neighbours: ['living', 'kitchen'],
+    doors: [0.33, -2.33],
     planNames: ['Dining', 'Living / dining'],
   },
 ] as const;
@@ -112,12 +124,12 @@ export function yawTowards(from: OnyxRoom, to: OnyxRoom): number {
 const ARROW_PITCH = -0.08;
 
 export function roomHotspots(room: OnyxRoom): PanoHotspot[] {
-  return room.neighbours.map((id) => {
+  return room.neighbours.map((id, i) => {
     const target = onyxRoom(id);
     if (!target) throw new Error(`onyx tour: ${room.id} points at unknown room ${id}`);
     return {
       id: `${room.id}-to-${id}`,
-      yaw: yawTowards(room, target),
+      yaw: normalizeYaw(room.doors[i] ?? yawTowards(room, target)),
       pitch: ARROW_PITCH,
       label: target.label,
       targetSceneId: id,
@@ -155,8 +167,7 @@ export function onyxTourScenes(unit?: OnyxUnitType): OnyxTourScene[] {
     id: room.id,
     title: room.label,
     image: room.image,
-    // Face the first doorway so the way onward is visible on arrival.
-    initialYaw: room.neighbours.length ? yawTowards(room, onyxRoom(room.neighbours[0])!) : 0,
+    initialYaw: room.look,
     hotspots: roomHotspots(room),
     plan: roomPlanLine(room, unit),
   }));

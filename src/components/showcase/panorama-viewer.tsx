@@ -3,7 +3,7 @@
 /**
  * A real equirectangular 360 viewer — no three.js, no new dependencies.
  *
- * The image is reprojected per pixel into a perspective view on a <canvas>:
+ * WebGL 2 draws it (panorama-gl.ts). Where that is missing, the image is reprojected per pixel into a perspective view on a <canvas>:
  * for every output pixel we take the ray through it, turn that into a
  * latitude/longitude on the sphere, and sample the source. That is what makes
  * it an actual panorama rather than a wide image being scrolled sideways.
@@ -32,6 +32,7 @@ import {
   canPaint, createFrameLoop, paintPanorama,
   type FrameLoop, type PanoSource,
 } from "@/lib/showcase/panorama-render";
+import { createPanoGl, type PanoGl } from "@/lib/showcase/panorama-gl";
 
 export type PanoramaScene = {
   id: string;
@@ -56,6 +57,11 @@ export function PanoramaViewer({
   caption,
   onCamera,
   overlay,
+  drift = false,
+  onTouch,
+  fill = false,
+  exits,
+  controls = true,
 }: {
   scene: PanoramaScene;
   /** Other scenes reachable via hotspots. */
@@ -71,6 +77,16 @@ export function PanoramaViewer({
   onCamera?: (cam: Camera) => void;
   /** Chrome drawn inside the viewport, so it follows into full screen. */
   overlay?: React.ReactNode;
+  /** Turn slowly by itself until the person takes over. */
+  drift?: boolean;
+  /** The person took hold of the view. */
+  onTouch?: () => void;
+  /** Fill the parent instead of keeping 16:9. */
+  fill?: boolean;
+  /** Pins that lead somewhere other than a room, handled by the caller. */
+  exits?: string[];
+  /** Hide the buttons and the hint where the caller draws its own. */
+  controls?: boolean;
 }) {
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -78,6 +94,14 @@ export function PanoramaViewer({
   const velRef = useRef({ yaw: 0, pitch: 0 });
   const imgRef = useRef<PanoSource | null>(null);
   const loopRef = useRef<FrameLoop | null>(null);
+  /** undefined until asked for; null where WebGL 2 is missing. */
+  const glRef = useRef<PanoGl | null | undefined>(undefined);
+  /** When the walk from the previous room began, or 0. */
+  const walkRef = useRef(0);
+  const lastRef = useRef(0);
+  const driftRef = useRef(drift);
+  const onTouchRef = useRef(onTouch);
+  onTouchRef.current = onTouch;
   const sizeRef = useRef({ w: 0, h: 0, dpr: 1 });
   /** Set by the first frame that actually reached putImageData. */
   const paintedRef = useRef(false);
@@ -94,9 +118,15 @@ export function PanoramaViewer({
   // Hotspot pins live in React state; they are repainted at most once a frame.
   const [pins, setPins] = useState<{ h: PanoHotspot; x: number; y: number }[]>([]);
   const reduceMotion = usePrefersReducedMotion();
+  const reduceMotionRef = useRef(reduceMotion);
+  reduceMotionRef.current = reduceMotion;
   const labelId = useId();
 
-  const hotspots = useMemo(() => scene.hotspots ?? [], [scene.hotspots]);
+  // A pin that would go nowhere is not shown.
+  const hotspots = useMemo(
+    () => (scene.hotspots ?? []).filter((h) => !h.targetSceneId || exits?.includes(h.targetSceneId) || scenes?.some((s) => s.id === h.targetSceneId)),
+    [scene.hotspots, scenes, exits],
+  );
 
   /* ---------------------------------------------------------------- */
   /* Source decode                                                     */
@@ -106,15 +136,18 @@ export function PanoramaViewer({
     let cancelled = false;
     setStatus("loading");
     setProgress(null);
-    imgRef.current = null;
-    paintedRef.current = false;
-    camRef.current = { yaw: scene.initialYaw ?? 0, pitch: 0, fov: DEFAULT_FOV };
+    if (glRef.current === undefined && canvasRef.current) glRef.current = createPanoGl(canvasRef.current);
+    const gl = glRef.current;
+    // With WebGL the room being left stays in view until the next one is here.
+    const leaving = gl && paintedRef.current ? camRef.current : null;
+    if (!gl) { imgRef.current = null; paintedRef.current = false; }
     velRef.current = { yaw: 0, pitch: 0 };
+    if (!leaving) camRef.current = { yaw: scene.initialYaw ?? 0, pitch: 0, fov: DEFAULT_FOV };
     // Wipe the backing store. Without this the previous room stays painted
     // underneath the loading overlay, so a switch to a slow-decoding scene
     // looks like the click did nothing — and anything sampling the canvas
     // mid-load reads the room the viewer already left.
-    {
+    if (!gl) {
       const canvas = canvasRef.current;
       const ctx = canvas?.getContext("2d");
       if (canvas && ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -126,6 +159,14 @@ export function PanoramaViewer({
     img.onload = () => {
       if (cancelled) return;
       try {
+        if (gl) {
+          gl.upload(img, leaving && { ...camRef.current });
+          imgRef.current = { data: new Uint32Array(0), width: img.naturalWidth, height: img.naturalHeight };
+          camRef.current = { yaw: scene.initialYaw ?? 0, pitch: 0, fov: DEFAULT_FOV };
+          walkRef.current = leaving && !reduceMotionRef.current ? performance.now() : 0;
+          setStatus("ready");
+          return;
+        }
         const off = document.createElement("canvas");
         off.width = img.naturalWidth;
         off.height = img.naturalHeight;
@@ -208,8 +249,10 @@ export function PanoramaViewer({
     const size = sizeRef.current;
     if (!canvas || !src || !canPaint(canvas, src, size)) return;
 
-    const ctx = canvas.getContext("2d");
-    if (!ctx) {
+    const gl = glRef.current;
+    if (gl?.lost) { setStatus("error"); return; }
+    const ctx = gl ? null : canvas.getContext("2d");
+    if (!gl && !ctx) {
       // A canvas that will not give us a 2D context can never paint. Say so,
       // rather than presenting an empty viewport that claims to be ready.
       setStatus("error");
@@ -217,7 +260,11 @@ export function PanoramaViewer({
     }
 
     const cam = camRef.current;
-    paintPanorama(ctx, size, cam, src);
+    if (gl) {
+      const walk = walkRef.current ? Math.min(1, (performance.now() - walkRef.current) / 1100) : 1;
+      if (walk >= 1) walkRef.current = 0;
+      gl.paint(size, cam, walk);
+    } else if (ctx) paintPanorama(ctx, size, cam, src);
     paintedRef.current = true;
     onCameraRef.current?.(cam);
 
@@ -276,8 +323,12 @@ export function PanoramaViewer({
             v.pitch = 0;
           }
         }
+        const now = performance.now(), dt = Math.min(0.05, (now - lastRef.current) / 1000);
+        lastRef.current = now;
+        const turning = driftRef.current && paintedRef.current;
+        if (turning) camRef.current = { ...camRef.current, yaw: normalizeYaw(camRef.current.yaw + dt * 0.14) };
         paintRef.current();
-        if (velRef.current.yaw !== 0 || velRef.current.pitch !== 0) loopRef.current?.schedule();
+        if (turning || walkRef.current || velRef.current.yaw !== 0 || velRef.current.pitch !== 0) loopRef.current?.schedule();
       });
       loopRef.current = loop;
     }
@@ -360,6 +411,30 @@ export function PanoramaViewer({
     [],
   );
 
+  // Have the rooms next door ready, so a step through a doorway does not wait.
+  useEffect(() => {
+    const nav = navigator as Navigator & { connection?: { saveData?: boolean } };
+    if (status !== "ready" || !glRef.current || nav.connection?.saveData) return;
+    const t = window.setTimeout(() => {
+      for (const h of hotspots) {
+        const next = scenes?.find((s) => s.id === h.targetSceneId);
+        if (next) new Image().src = next.image;
+      }
+    }, 1200);
+    return () => window.clearTimeout(t);
+  }, [status, hotspots, scenes]);
+
+  useEffect(() => {
+    driftRef.current = drift && !reduceMotion;
+    if (driftRef.current) schedule();
+  }, [drift, reduceMotion, schedule]);
+
+  /** The person is steering now: stop turning, and say so. */
+  const takeOver = () => {
+    driftRef.current = false;
+    onTouchRef.current?.();
+  };
+
   /* ---------------------------------------------------------------- */
   /* Interaction                                                       */
   /* ---------------------------------------------------------------- */
@@ -384,6 +459,7 @@ export function PanoramaViewer({
 
   const onPointerDown = (e: React.PointerEvent) => {
     if (status !== "ready") return;
+    takeOver();
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     velRef.current = { yaw: 0, pitch: 0 };
@@ -452,6 +528,7 @@ export function PanoramaViewer({
     }
     if (handled) {
       e.preventDefault();
+      takeOver();
       velRef.current = { yaw: 0, pitch: 0 };
       schedule();
     }
@@ -479,14 +556,15 @@ export function PanoramaViewer({
   /* ---------------------------------------------------------------- */
 
   return (
-    <div className={clsx("relative", className)}>
+    <div className={clsx("relative", fill && "size-full", className)}>
       <div
         ref={wrapRef}
         className={clsx(
-          "relative w-full select-none overflow-hidden rounded-xl border border-ink-700/70 bg-ink-800/40",
+          "relative w-full select-none overflow-hidden bg-ink-800/40",
+          !fill && "rounded-xl border border-ink-700/70",
           status === "ready" ? "cursor-grab active:cursor-grabbing" : "cursor-default",
         )}
-        style={{ aspectRatio: full ? undefined : "16 / 9", height: full ? "100%" : undefined, touchAction: "none" }}
+        style={{ aspectRatio: full || fill ? undefined : "16 / 9", height: full || fill ? "100%" : undefined, touchAction: "none" }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={endPointer}
@@ -503,7 +581,7 @@ export function PanoramaViewer({
         </span>
 
         {status === "loading" && (
-          <div className="absolute inset-0 grid place-items-center bg-ink-900/50 text-mist-400">
+          <div className={clsx("absolute inset-0 grid place-items-center text-mist-400", !paintedRef.current && "bg-ink-900/50")}>
             <div className="flex w-40 flex-col items-center gap-2" role="status" aria-live="polite">
               <Loader2 className="size-5 animate-spin" aria-hidden />
               <div className="h-1 w-full overflow-hidden rounded-full bg-ink-700/80">
@@ -545,9 +623,7 @@ export function PanoramaViewer({
               style={{ left: x, top: y }}
               onPointerDown={(e) => e.stopPropagation()}
               onClick={() => {
-                if (h.targetSceneId && scenes?.some((s) => s.id === h.targetSceneId)) {
-                  onSceneChange?.(h.targetSceneId);
-                }
+                if (h.targetSceneId) onSceneChange?.(h.targetSceneId);
               }}
             >
               <span className="inline-flex items-center gap-1.5">
@@ -560,7 +636,7 @@ export function PanoramaViewer({
         {overlay}
 
         {/* Controls */}
-        {status === "ready" && (
+        {controls && status === "ready" && (
           <div className="absolute right-2 top-2 z-10 flex gap-1.5">
             <IconBtn label="Reset the view" onClick={reset}>
               <RotateCcw className="size-3.5" aria-hidden />
@@ -571,7 +647,7 @@ export function PanoramaViewer({
           </div>
         )}
 
-        {status === "ready" && (
+        {controls && status === "ready" && (
           <div className="pointer-events-none absolute inset-x-2 bottom-2 z-10 flex flex-wrap items-end justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-ink-900/70 px-2.5 py-1 text-[11px] text-mist-300 backdrop-blur">
               <Compass className="size-3" aria-hidden />

@@ -22,6 +22,16 @@ import { ASSEMBLE, BUMP, MIRROR_SKY, NOISE, SURFACE } from "./villa/look";
  * advance, and are read from two small pictures.
  */
 
+/** A view chosen by the person instead of the page: used by the Project Showcase. */
+export interface FreeView {
+  /** Radians round the house (0 is the street front), radians above it, metres away. */
+  az: number; el: number; r: number;
+  /** What it looks at. */
+  x: number; y: number; z: number;
+  /** 0 drawing only, 4 and up finished. */
+  build: number;
+}
+
 export interface SceneHandle {
   /** Where the reader is: 0 hero, 1..6 the six moments, 7 the aerial. */
   setAt(at: number): void;
@@ -82,8 +92,8 @@ const BY_DAY: Array<Partial<Key>> = [
 ];
 const DAY: Key[] = KEYS.map((k, i) => ({ ...k, ...BY_DAY[i] }));
 
-export async function createScene(host: HTMLElement, opts: { phone: boolean; still: boolean; day: boolean }): Promise<SceneHandle> {
-  const { phone, still } = opts;
+export async function createScene(host: HTMLElement, opts: { phone: boolean; still: boolean; day: boolean; free?: (dt: number) => FreeView }): Promise<SceneHandle> {
+  const { phone, free } = opts, still = opts.still && !free;
   const rnd = randomiser(1147);
   const villa = await loadVilla(rnd);
   const renderer = new THREE.WebGLRenderer({ antialias: phone, powerPreference: "high-performance" });
@@ -488,6 +498,7 @@ export async function createScene(host: HTMLElement, opts: { phone: boolean; sti
   let want = 0, at = 0, dirty = true, active = true, dead = false, drawn = still ? 1 : 0;
   let day = opts.day ? 1 : 0, wantDay = day;
   let px = 0, py = 0, sx = 0, sy = 0, time = 0;
+  let view: FreeView | null = null;
   const cA = new THREE.Color(), cB = new THREE.Color();
   const night = new THREE.Color();
 
@@ -518,7 +529,7 @@ export async function createScene(host: HTMLElement, opts: { phone: boolean; sti
     }
     u.uStars!.value = n("stars"); u.uHaze!.value = n("haze") + dawn * 0.6; u.uMoon!.value = n("moon"); u.uCloud!.value = n("cloud");
     host.parentElement?.style.setProperty("--aerial", aerial.toFixed(3));
-    const az = THREE.MathUtils.degToRad(n("az") - narrow * aerial * 90) + sx * 0.09, sunAz = THREE.MathUtils.degToRad(n("sunAz")), el = THREE.MathUtils.degToRad(n("sunEl"));
+    const az = view ? view.az : THREE.MathUtils.degToRad(n("az") - narrow * aerial * 90) + sx * 0.09, sunAz = THREE.MathUtils.degToRad(n("sunAz")), el = THREE.MathUtils.degToRad(n("sunEl"));
     sun.position.set(Math.sin(sunAz) * Math.cos(el), Math.sin(el), Math.cos(sunAz) * Math.cos(el)).multiplyScalar(45);
     u.uSunDir!.value.copy(sun.position).normalize(); shared.uSunDir.value.copy(u.uSunDir!.value); shared.uSunI.value = n("sunI") * 0.3;
     // The light and the moon the reader can see are not the same one: the moon
@@ -541,9 +552,10 @@ export async function createScene(host: HTMLElement, opts: { phone: boolean; sti
     birds.mesh.rotation.y = az + time * 0.01;
     garden.near.visible = garden.far.visible = garden.trunks.visible = aerial < 0.999; garden.trunks.scale.y = 1 - aerial; posts.visible = aerial < 0.6;
 
-    shared.uBuild.value = at; shared.uLit.value = lit; shared.uAerial.value = aerial; shared.uTime.value = time;
+    const built = view ? view.build : at;
+    shared.uBuild.value = built; shared.uLit.value = lit; shared.uAerial.value = aerial; shared.uTime.value = time;
     shared.uLines.value = drawn;
-    lines.visible = at < 5; houses.visible = wood.visible = pools.visible = aerial > 0.001;
+    lines.visible = built < 5; houses.visible = wood.visible = pools.visible = aerial > 0.001;
     wood.position.y = (smooth(0.25, 0.7, aerial) - 1) * 9;
     plotMat.opacity = Math.max(aerial * 0.42, (1 - smooth(0.4, 1.4, at)) * 0.14) * drawn;
 
@@ -552,8 +564,13 @@ export async function createScene(host: HTMLElement, opts: { phone: boolean; sti
     const cx = aerial * 15, cz = aerial * -127;
     camera.position.set(cx + Math.sin(az) * r, y , cz + Math.cos(az) * r);
     camera.lookAt(cx, n("ty"), cz);
+    if (view) {
+      const d = view.r * (1 + narrow * 0.6), flat = Math.cos(view.el) * d;
+      camera.position.set(view.x + Math.sin(az) * flat, Math.max(0.9, view.y + Math.sin(view.el) * d), view.z + Math.cos(az) * flat);
+      camera.lookAt(view.x, view.y, view.z);
+    }
     // Words on the left, house on the right. On a phone, house above, words below.
-    const side = (1 - narrow) * (1 - aerial) * 0.22, lift = narrow * (0.2 - aerial * 0.27) - aerial * (1 - narrow) * 0.1;
+    const side = view ? 0 : (1 - narrow) * (1 - aerial) * 0.22, lift = view ? 0 : narrow * (0.2 - aerial * 0.27) - aerial * (1 - narrow) * 0.1;
     camera.setViewOffset(w, hgt, -side * w, lift * hgt, w, hgt);
     camera.updateProjectionMatrix(); camera.updateMatrixWorld();
     u.uInvProj!.value.copy(camera.projectionMatrixInverse); u.uCam!.value.copy(camera.matrixWorld);
@@ -586,7 +603,9 @@ export async function createScene(host: HTMLElement, opts: { phone: boolean; sti
   const clock = new THREE.Clock();
   let slow = 0, counted = 0, last = 0;
   if (!dead) renderer.setAnimationLoop((now) => {
-    const raw = clock.getDelta(), dt = Math.min(raw, 0.05);
+    // Steered from outside, the scene keeps to the clock however few frames it
+    // gets: captions run in real time and the house has to be up when they say so.
+    const raw = clock.getDelta(), dt = Math.min(raw, free ? 0.5 : 0.05);
     if (!active || document.hidden) { last = 0; return; }
     if (still) { if (dirty || at !== want) { at = want; draw(); dirty = false; } return; }
     // A machine that cannot keep up loses the glow first and then resolution,
@@ -601,7 +620,9 @@ export async function createScene(host: HTMLElement, opts: { phone: boolean; sti
     last = now;
     time += dt; drawn = Math.min(1, drawn + dt / 2.6);
     day += Math.sign(wantDay - day) * Math.min(Math.abs(wantDay - day), dt / 0.9);
-    at += (want - at) * (1 - Math.exp(-dt * 5.5)); if (Math.abs(want - at) < 0.0005) at = want;
+    if (free) view = free(dt);
+    // Seen from a view of their own, evening falls slowly enough to watch.
+    at += free ? Math.sign(want - at) * Math.min(Math.abs(want - at), opts.still ? 9 : dt * 0.7) : (want - at) * (1 - Math.exp(-dt * 5.5)); if (Math.abs(want - at) < 0.0005) at = want;
     sx += (px - sx) * (1 - Math.exp(-dt * 3)); sy += (py - sy) * (1 - Math.exp(-dt * 3));
     draw();
   });

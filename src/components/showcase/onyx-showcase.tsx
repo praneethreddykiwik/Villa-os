@@ -10,7 +10,6 @@ import {
 import { Badge, Button, Card, SectionTitle } from "@/components/ui";
 import { PanoramaViewer } from "./panorama-viewer";
 import { OnyxTowerExplorer, type ExplorerUnit } from "./onyx-tower-explorer";
-import { onyxTourForUnit } from "@/lib/showcase/panorama-scenes";
 import {
   ONYX_PLATE_LAYOUT,
   ONYX_UNIT_PLANS_OVERVIEW,

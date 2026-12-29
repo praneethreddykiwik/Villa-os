@@ -23,7 +23,7 @@ import {
   uvToDirection,
   type Camera,
 } from "../src/lib/showcase/panorama";
-import { PANO_TOURS, onyxTourForUnit, serenityTourForPlot } from "../src/lib/showcase/panorama-scenes";
+import { OUTSIDE, PANO_TOURS, RENDERED_NOTE, serenityTourForPlot } from "../src/lib/showcase/panorama-scenes";
 
 const D = (deg: number) => (deg * Math.PI) / 180;
 const near = (a: number, b: number, eps = 1e-9) =>
@@ -228,9 +228,9 @@ describe("generated panorama manifest", () => {
   const manifest = JSON.parse(fs.readFileSync(MANIFEST, "utf8")) as Manifest;
   const byId = new Map(manifest.scenes.map((s) => [s.id, s]));
 
-  test("the manifest is 2048x1024 equirectangular", () => {
-    assert.equal(manifest.width, 2048);
-    assert.equal(manifest.height, 1024);
+  test("the manifest is 4096x2048 equirectangular", () => {
+    assert.equal(manifest.width, 4096);
+    assert.equal(manifest.height, 2048);
     assert.equal(manifest.width / manifest.height, 2, "equirectangular sources must be 2:1");
   });
 
@@ -253,7 +253,7 @@ describe("generated panorama manifest", () => {
         );
       }
     }
-    assert.ok(count >= 10, `expected at least 10 scenes, found ${count}`);
+    assert.ok(count >= 5, `expected at least 5 scenes, found ${count}`);
   });
 
   test("every hotspot target is a scene inside the same tour", () => {
@@ -261,7 +261,8 @@ describe("generated panorama manifest", () => {
       const ids = new Set(tour.scenes.map((s) => s.id));
       for (const scene of tour.scenes) {
         for (const h of scene.hotspots) {
-          if (!h.targetSceneId) continue;
+          // The front door leads out of the rooms, to a view that has an outside.
+          if (!h.targetSceneId || h.targetSceneId === OUTSIDE) continue;
           assert.ok(
             ids.has(h.targetSceneId),
             `${scene.id} hotspot ${h.id} points outside its tour: ${h.targetSceneId}`,
@@ -292,7 +293,7 @@ describe("generated panorama manifest", () => {
       while (queue.length) {
         const cur = byIdLocal.get(queue.shift()!)!;
         for (const h of cur.hotspots) {
-          if (h.targetSceneId && !seen.has(h.targetSceneId)) {
+          if (h.targetSceneId && h.targetSceneId !== OUTSIDE && !seen.has(h.targetSceneId)) {
             seen.add(h.targetSceneId);
             queue.push(h.targetSceneId);
           }
@@ -308,12 +309,9 @@ describe("generated panorama manifest", () => {
 });
 
 describe("tour lookup", () => {
-  test("Onyx units 2 and 3 have a tour, the rest honestly have none", () => {
-    assert.equal(onyxTourForUnit("1202")?.id, "onyx-unit-2");
-    assert.equal(onyxTourForUnit("0503")?.id, "onyx-unit-3");
-    for (const n of ["1201", "1204", "1205", "1206", "1207"]) {
-      assert.equal(onyxTourForUnit(n), undefined, `unit ${n} should not claim a tour`);
-    }
+  test("the rooms are always described as renderings, never as photographs", () => {
+    assert.match(RENDERED_NOTE, /3D rendering, not a photograph/);
+    assert.match(RENDERED_NOTE, /indicative/);
   });
 
   test("only the 267 sq yds east facing villa type has a tour", () => {

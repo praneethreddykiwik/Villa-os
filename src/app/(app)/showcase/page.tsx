@@ -167,7 +167,7 @@ export default async function ShowcasePage({
               images={SERENITY_RENDERS}
               youtubeId={SERENITY_WALKTHROUGH_YOUTUBE_ID}
               title="Cinematic view"
-              hint="Project renders and the walkthrough video"
+              hint="Walk round the villa, step inside, or browse the project renders"
             />
 
             {/* D. Project information — bottom */}

@@ -5,11 +5,11 @@
  *
  * It is a shell around the existing <PanoramaViewer/> — the projection maths
  * and the interaction model are that component's, unchanged. What lives here is
- * the tour: room pills with a soft cross-fade, a yaw-synced minimap of the
+ * the tour: room pills, a yaw-synced minimap of the
  * plate and of the room you are standing in, a thumbnail strip, the time-inside
  * counter and the site-visit CTA that writes a real CRM lead.
  *
- * The panoramas are representative interiors, not photographs of this
+ * The panoramas are 3D renderings, representative, not photographs of this
  * apartment; REPRESENTATIVE_NOTE is on screen the whole time it is open.
  */
 
@@ -54,19 +54,10 @@ export function OnyxTour({
   );
   const [roomId, setRoomId] = useState<OnyxRoomId>("living");
   const [yaw, setYaw] = useState(0);
-  const [visible, setVisible] = useState(false);
   const [seconds, setSeconds] = useState(0);
 
   const scene = tour.scenes.find((s) => s.id === roomId) ?? tour.scenes[0];
   const position = unitNumber ? onyxUnitPosition(unitNumber) : null;
-
-  // Soft cross-fade: the incoming room fades up over the frame that is already
-  // painted, so switching rooms never flashes the page background.
-  useEffect(() => {
-    setVisible(false);
-    const id = requestAnimationFrame(() => setVisible(true));
-    return () => cancelAnimationFrame(id);
-  }, [roomId]);
 
   // Time inside the home — the same engagement signal the sales team reads off
   // a site visit.
@@ -93,9 +84,9 @@ export function OnyxTour({
             : "Drag to look around, scroll to zoom, and step through a doorway to walk into the next room. This is a typical residence — pick a unit on the plate above to see that unit's own plan, status and room dimensions."
         }
         action={
-          <div className="flex items-center gap-1.5">
+          <div className="hidden shrink-0 items-center gap-1.5 whitespace-nowrap lg:flex">
             <Badge tone="neutral">{tour.headline}</Badge>
-            <span className="hidden rounded-full border border-ink-700 px-2 py-0.5 font-mono text-[11px] text-mist-400 sm:inline">
+            <span className="hidden rounded-full border border-ink-700 px-2 py-0.5 font-mono text-[11px] text-mist-400 xl:inline">
               In home {mm}:{ss}
             </span>
           </div>
@@ -118,12 +109,7 @@ export function OnyxTour({
         ))}
       </div>
 
-      <div
-        className={clsx(
-          "transition-opacity duration-500 motion-reduce:transition-none",
-          visible ? "opacity-100" : "opacity-0",
-        )}
-      >
+      <div>
         <PanoramaViewer
           scene={scene}
           scenes={tour.scenes}
@@ -133,8 +119,8 @@ export function OnyxTour({
           overlay={
             <>
               <Minimap roomId={scene.id} yaw={yaw} position={position} onPick={setRoomId} />
-              <span className="pointer-events-none absolute bottom-2 left-2 z-10 max-w-[62%] rounded-md bg-ink-900/70 px-2 py-1 text-[10px] leading-tight text-mist-300 backdrop-blur">
-                Representative interior imagery · layout and dimensions are from the Glentree Onyx plan
+              <span className="pointer-events-none absolute bottom-10 left-2 z-10 max-w-[62%] rounded-md bg-ink-900/70 px-2 py-1 text-[10px] leading-tight text-mist-300 backdrop-blur">
+                Representative 3D rendering · room names and dimensions are from the Glentree Onyx plan
               </span>
             </>
           }

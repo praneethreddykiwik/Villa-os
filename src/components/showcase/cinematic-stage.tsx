@@ -7,14 +7,14 @@ import clsx from "clsx";
 import { Card, SectionTitle } from "../ui";
 
 /**
- * three is ~600KB and most people never open the 3D tab, so it is not in the
- * page's bundle. ssr:false because the viewer needs a WebGL context, which the
+ * three is ~600KB, so it is not in the page's bundle, and the villa itself is
+ * fetched only once the visitor scrolls near it. ssr:false because the viewer needs a WebGL context, which the
  * server has not got.
  */
 const Villa360 = dynamic(() => import("./villa-360").then((m) => m.Villa360), {
   ssr: false,
   loading: () => (
-    <div className="flex aspect-[16/9] items-center justify-center rounded-2xl border border-ink-700/60 bg-ink-950 text-[13px] text-mist-500">
+    <div className="flex aspect-[4/5] items-center justify-center rounded-2xl sm:aspect-[16/9] border border-ink-700/60 bg-ink-950 text-[13px] text-mist-500">
       Loading the 3D view…
     </div>
   ),
@@ -52,7 +52,7 @@ export function CinematicStage({
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
   const [reduced, setReduced] = useState(false);
-  const [mode, setMode] = useState<Mode>("gallery");
+  const [mode, setMode] = useState<Mode>(model ? "model" : "gallery");
   const stageRef = useRef<HTMLDivElement>(null);
   const showVideo = mode === "video";
 
@@ -99,7 +99,7 @@ export function CinematicStage({
                     aria-selected={mode === m.key}
                     onClick={() => setMode(m.key)}
                     className={clsx(
-                      "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-medium transition-colors",
+                      "inline-flex whitespace-nowrap items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-medium transition-colors",
                       mode === m.key
                         ? "border border-brand-500/55 bg-ink-700 text-mist-100"
                         : "border border-transparent text-mist-400 hover:text-mist-200",
@@ -125,7 +125,7 @@ export function CinematicStage({
       />
 
       {mode === "model" ? (
-        <Villa360 className="aspect-[16/9]" />
+        <Villa360 className="aspect-[4/5] sm:aspect-[16/9]" />
       ) : (
       <div
         ref={stageRef}
@@ -202,7 +202,7 @@ export function CinematicStage({
 }
 
 const MODES: Array<{ key: Mode; label: string; icon: typeof Images }> = [
+  { key: "model", label: "3D villa", icon: Box },
   { key: "gallery", label: "Gallery", icon: Images },
-  { key: "model", label: "3D", icon: Box },
   { key: "video", label: "Video", icon: Play },
 ];

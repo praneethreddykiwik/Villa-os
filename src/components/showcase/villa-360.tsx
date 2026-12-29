@@ -1,410 +1,305 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { Loader2, Maximize2, Minus, Moon, Pause, Play, Plus, RotateCcw, Sun } from "lucide-react";
-import clsx from "clsx";
-
 /**
- * THE INTERACTIVE VILLA.
+ * The Serenity 267 villa, to walk round and into.
  *
- * Ported from the 360-villa-os-astra viewer. That project ships two ways in:
- * a React Three Fiber scene, and a standalone page meant to be dropped into
- * /public and framed. Neither one could be used as supplied here.
- *
- *  - The R3F path pins React Three Fiber 8, which supports React 18. This
- *    application is on React 19, where that version does not render.
- *  - The iframe path is blocked twice over by this application's own security
- *    headers: `script-src` carries `strict-dynamic`, so a module script in a
- *    framed document that has no nonce never executes; and the same middleware
- *    sets `X-Frame-Options: DENY` with `frame-ancestors 'none'`, which refuses
- *    the frame before the script question is even reached. Both would have had
- *    to be carved out for a path serving no data and needing no session.
- *
- * So the geometry — which is plain three.js, six classes and one exported
- * function — is kept, and the viewer around it is rewritten as an ordinary
- * client component. three is loaded by `import()` from inside a bundle the
- * middleware has already nonced, which `strict-dynamic` permits by design,
- * and the chrome is this application's own rather than a second design system
- * arriving in a frame.
+ * Outside is the front page's own model (marketing/scene.ts) with the camera
+ * handed to the visitor. Inside are the five rooms of the 360 tour. One button
+ * plays the two together as a guided walk; touching anything takes over.
  */
 
-type Preset = "perspective" | "front" | "right" | "rear" | "left" | "roof";
+import { useCallback, useEffect, useRef, useState } from "react";
+import clsx from "clsx";
+import { DoorOpen, Hammer, Home, Loader2, Maximize2, Minimize2, Minus, Moon, Pause, Play, Plus, RotateCw, Sun } from "lucide-react";
+import type { FreeView, SceneHandle } from "@/components/marketing/scene";
+import { canRun3d } from "@/lib/can-run-3d";
+import { OUTSIDE, RENDERED_NOTE, serenityTourForPlot } from "@/lib/showcase/panorama-scenes";
+import { PanoramaViewer } from "./panorama-viewer";
 
-const PRESETS: Array<{ key: Preset; label: string }> = [
-  { key: "front", label: "Front" },
-  { key: "right", label: "Right" },
-  { key: "rear", label: "Rear" },
-  { key: "left", label: "Left" },
-  { key: "roof", label: "Roof" },
+const EXITS = [OUTSIDE];
+const RAD = Math.PI / 180;
+const at = (az: number, el: number, r: number, y = 4.4, x = 0, z = 0): Omit<FreeView, "build"> => ({ az: az * RAD, el: el * RAD, r, x, y, z });
+
+const VIEWS = [
+  { key: "corner", label: "Corner", view: at(-38, 8, 30) },
+  { key: "front", label: "Front", view: at(0, 3, 28) },
+  { key: "right", label: "Right", view: at(88, 7, 30) },
+  { key: "rear", label: "Rear", view: at(180, 9, 30) },
+  { key: "left", label: "Left", view: at(-88, 7, 30) },
+  { key: "roof", label: "Roof", view: at(-30, 56, 31) },
+] as const;
+const START = VIEWS[0].view;
+/** In front of the entrance, looking in. */
+const DOOR = at(2, 3, 4.4, 2, 2.2, 1);
+
+/** The guided walk: outside, in at the door, through the rooms, and out to the evening. */
+const WALK: Array<{ room?: string; say: string; secs: number }> = [
+  { say: "Serenity, a triplex villa on a 267 sq yd plot", secs: 13 },
+  { say: "In at the front door", secs: 3.2 },
+  { room: "ser-267e-living", say: "Double-height living room", secs: 9 },
+  { room: "ser-267e-dining", say: "Dining, open to the living room", secs: 8 },
+  { room: "ser-267e-kitchen", say: "Kitchen beside the dining room", secs: 7 },
+  { room: "ser-267e-master", say: "Upstairs, the master bedroom", secs: 8 },
+  { room: "ser-267e-terrace", say: "The terrace on the second floor", secs: 8 },
+  { say: "Home, in the evening", secs: 12 },
 ];
 
-/** What the render loop and the buttons both need to reach. */
-interface Rig {
-  setPreset: (name: Preset | "in" | "out") => void;
-  setNight: (night: boolean) => void;
-  setAutoRotate: (on: boolean) => void;
-}
+const turn = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
+const hold = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
 export function Villa360({ className }: { className?: string }) {
-  const hostRef = useRef<HTMLDivElement>(null);
-  const stageRef = useRef<HTMLDivElement>(null);
-  const rigRef = useRef<Rig | null>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const host = useRef<HTMLDivElement>(null);
+  const handle = useRef<SceneHandle | null>(null);
+  /** Where the camera is, where it is going, and how it is being moved. */
+  const rig = useRef({ now: { ...START, build: 5 } as FreeView, want: { ...START, build: 5 } as FreeView, spin: true, pace: 2.6, build: 5 });
+  const hands = useRef(new Map<number, { x: number; y: number }>());
+  const pinch = useRef(0);
 
-  const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
-  const [night, setNight] = useState(false);
-  const [spinning, setSpinning] = useState(false);
-  const [active, setActive] = useState<Preset>("perspective");
-  const [heading, setHeading] = useState(0);
+  const [state, setState] = useState<"waiting" | "loading" | "live" | "photo">("waiting");
+  const [spin, setSpin] = useState(true);
+  const [view, setView] = useState<string | null>("corner");
+  const [evening, setEvening] = useState(false);
+  const [room, setRoom] = useState<string | null>(null);
+  const [step, setStep] = useState<number | null>(null);
   const [full, setFull] = useState(false);
 
-  useEffect(() => {
-    const host = hostRef.current;
-    if (!host) return;
-    let cancelled = false;
-    let teardown: (() => void) | undefined;
+  const scenes = serenityTourForPlot(267, "East")?.scenes ?? [];
+  const scene = scenes.find((s) => s.id === room);
+  const walking = step !== null;
 
-    (async () => {
+  /* ------------------------------------------------------- the model */
+  useEffect(() => {
+    const el = stage.current, box = host.current;
+    if (!el || !box) return;
+    let gone = false, asked = false;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (still) { rig.current.spin = false; setSpin(false); }
+
+    const start = async () => {
+      if (!canRun3d()) { setState("photo"); return; }
+      setState("loading");
       try {
-        // Loaded on demand, and only here: three is ~600KB, and most people
-        // opening the showcase never switch to the 3D tab at all.
-        const [THREE, { OrbitControls }, { createVilla }] = await Promise.all([
-          import("three"),
-          import("three/examples/jsm/controls/OrbitControls.js"),
-          import("@/lib/showcase/villa-360-model"),
-        ]);
-        if (cancelled) return;
-
-        const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.6));
-        renderer.shadowMap.enabled = true;
-        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-        renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 1.15;
-        renderer.domElement.style.display = "block";
-        renderer.domElement.style.width = "100%";
-        renderer.domElement.style.height = "100%";
-        host.append(renderer.domElement);
-
-        const scene = new THREE.Scene();
-        const camera = new THREE.PerspectiveCamera(43, 1, 0.1, 160);
-        const controls = new OrbitControls(camera, renderer.domElement);
-        controls.target.set(0, 4.2, 0);
-        controls.enableDamping = true;
-        controls.dampingFactor = 0.075;
-        controls.rotateSpeed = 0.65;
-        controls.zoomSpeed = 0.7;
-        controls.panSpeed = 0.55;
-        controls.minDistance = 12;
-        controls.maxDistance = 48;
-        controls.minPolarAngle = 0.02;
-        controls.maxPolarAngle = Math.PI / 2 - 0.025;
-        controls.autoRotateSpeed = 0.65;
-
-        const ambient = new THREE.AmbientLight("#ffffff", 1.1);
-        const hemisphere = new THREE.HemisphereLight("#e8f4ff", "#99937d", 1.6);
-        const sun = new THREE.DirectionalLight("#fff4df", 2.5);
-        sun.position.set(-12, 20, 14);
-        sun.castShadow = true;
-        sun.shadow.mapSize.set(2048, 2048);
-        Object.assign(sun.shadow.camera, { left: -17, right: 17, top: 17, bottom: -17 });
-        sun.shadow.normalBias = 0.04;
-        const porch = new THREE.PointLight("#ffd49b", 0, 12);
-        porch.position.set(-1.6, 5, 5.1);
-        scene.add(ambient, hemisphere, sun, porch);
-
-        const ground = new THREE.Mesh(
-          new THREE.PlaneGeometry(180, 180),
-          new THREE.MeshStandardMaterial({ color: "#e2e5e6", roughness: 1 }),
-        );
-        ground.rotation.x = -Math.PI / 2;
-        ground.position.y = -0.25;
-        ground.receiveShadow = true;
-        scene.add(ground);
-
-        let model = createVilla(false);
-        scene.add(model);
-
-        let isNight = false;
-        let destination: InstanceType<typeof THREE.Vector3> | null = null;
-        let targetDestination: InstanceType<typeof THREE.Vector3> | null = null;
-        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-        function applyLight() {
-          const background = new THREE.Color(isNight ? "#8995a7" : "#e6e9eb");
-          scene.background = background;
-          scene.fog = new THREE.Fog(background, 48, 100);
-          ambient.intensity = isNight ? 0.65 : 1.1;
-          hemisphere.intensity = isNight ? 0.8 : 1.6;
-          sun.intensity = isNight ? 0.6 : 2.5;
-          porch.intensity = isNight ? 32 : 0;
-          (ground.material as InstanceType<typeof THREE.MeshStandardMaterial>).color.set(
-            isNight ? "#a4abb4" : "#e2e5e6",
-          );
-        }
-        applyLight();
-
-        /** Materials differ between the two schemes, so the model is rebuilt. */
-        function swapModel(to: boolean) {
-          isNight = to;
-          model.traverse((obj) => {
-            const mesh = obj as InstanceType<typeof THREE.Mesh>;
-            if (!mesh.isMesh) return;
-            mesh.geometry.dispose();
-            const material = mesh.material;
-            if (Array.isArray(material)) material.forEach((m) => m.dispose());
-            else material.dispose();
-          });
-          scene.remove(model);
-          model = createVilla(to);
-          scene.add(model);
-          applyLight();
-        }
-
-        // Narrowing does not survive into this hoisted declaration, and the
-        // element is captured for the life of the effect anyway.
-        const stage: HTMLDivElement = host;
-        function setPreset(name: Preset | "in" | "out") {
-          const radius = stage.clientWidth < 680 ? 34 : 26;
-          const views: Record<Preset, [number, number, number]> = {
-            perspective: [radius * 0.65, 13, radius * 0.8],
-            front: [0, 7, radius],
-            right: [radius, 7, 0],
-            rear: [0, 7, -radius],
-            left: [-radius, 7, 0],
-            roof: [0, 31, 0.5],
-          };
-          if (name === "in" || name === "out") {
-            destination = camera.position
-              .clone()
-              .sub(controls.target)
-              .multiplyScalar(name === "in" ? 0.8 : 1.25)
-              .clampLength(12, 48)
-              .add(controls.target);
-            targetDestination = controls.target.clone();
-          } else {
-            destination = new THREE.Vector3(...views[name]);
-            targetDestination = new THREE.Vector3(0, 4.2, 0);
-          }
-          if (reduceMotion) {
-            camera.position.copy(destination);
-            if (targetDestination) controls.target.copy(targetDestination);
-            destination = null;
-            controls.update();
-          }
-        }
-
-        // A drag is the person taking over: stop the orbit and drop any
-        // in-flight camera move, or the two fight for the same matrix.
-        const onStart = () => {
-          destination = null;
-          controls.autoRotate = false;
-          setSpinning(false);
-        };
-        controls.addEventListener("start", onStart);
-
-        const fit = () => {
-          const w = host.clientWidth, h = host.clientHeight;
-          if (!w || !h) return;
-          camera.aspect = w / h;
-          camera.updateProjectionMatrix();
-          renderer.setSize(w, h, false);
-        };
-        const resize = new ResizeObserver(fit);
-        resize.observe(host);
-
-        setPreset("perspective");
-        if (destination) {
-          camera.position.copy(destination);
-          if (targetDestination) controls.target.copy(targetDestination);
-          destination = null;
-          controls.update();
-        }
-
-        // Draw once now, so the loading message never clears onto an empty box.
-        fit();
-        renderer.render(scene, camera);
-
-        const clock = new THREE.Clock();
-        let onScreen = true;
-        const seen = new IntersectionObserver(([entry]) => { onScreen = entry?.isIntersecting ?? true; });
-        seen.observe(host);
-
-        let lastHeading = -1;
-        renderer.setAnimationLoop(() => {
-          const delta = Math.min(clock.getDelta(), 0.1);
-          if (document.hidden || !onScreen) return;
-          if (destination) {
-            camera.position.lerp(destination, 1 - Math.exp(-delta * 5));
-            if (targetDestination) controls.target.lerp(targetDestination, 1 - Math.exp(-delta * 5));
-            if (camera.position.distanceTo(destination) < 0.025) destination = null;
-          }
-          controls.update();
-          const angle = (Math.round(THREE.MathUtils.radToDeg(controls.getAzimuthalAngle())) + 360) % 360;
-          // Only cross the React boundary when the needle actually moves a
-          // degree — a setState every frame would re-render sixty times a
-          // second for a three-character readout.
-          if (angle !== lastHeading) { lastHeading = angle; setHeading(angle); }
-          renderer.render(scene, camera);
+        const { createScene } = await import("@/components/marketing/scene");
+        if (gone) return;
+        const made = await createScene(box, {
+          phone: window.matchMedia("(max-width: 820px), (pointer: coarse)").matches, still, day: true,
+          free: (dt) => {
+            const g = rig.current, n = g.now, w = g.want;
+            if (g.spin) w.az += dt * 0.16;
+            g.build = Math.min(5, g.build + dt * 0.8); n.build = still ? 5 : g.build;
+            const k = still ? 1 : 1 - Math.exp(-dt * g.pace);
+            for (const p of ["az", "el", "r", "x", "y", "z"] as const) n[p] += (w[p] - n[p]) * k;
+            return n;
+          },
         });
-
-        const onLost = (e: Event) => {
-          e.preventDefault();
-          setStatus("failed");
-        };
-        renderer.domElement.addEventListener("webglcontextlost", onLost);
-
-        rigRef.current = {
-          setPreset,
-          setNight: swapModel,
-          setAutoRotate: (on) => { controls.autoRotate = on; if (on) destination = null; },
-        };
-        setStatus("ready");
-
-        teardown = () => {
-          renderer.setAnimationLoop(null);
-          renderer.domElement.removeEventListener("webglcontextlost", onLost);
-          controls.removeEventListener("start", onStart);
-          resize.disconnect();
-          seen.disconnect();
-          controls.dispose();
-          scene.traverse((obj) => {
-            const mesh = obj as InstanceType<typeof THREE.Mesh>;
-            if (!mesh.isMesh) return;
-            mesh.geometry.dispose();
-            const material = mesh.material;
-            if (Array.isArray(material)) material.forEach((m) => m.dispose());
-            else material.dispose();
-          });
-          renderer.dispose();
-          renderer.domElement.remove();
-          rigRef.current = null;
-        };
-      } catch {
-        if (!cancelled) setStatus("failed");
-      }
-    })();
-
-    return () => { cancelled = true; teardown?.(); };
+        if (gone) { made.dispose(); return; }
+        handle.current = made;
+        made.setAt(4);
+        box.querySelector("canvas")?.addEventListener("webglcontextlost", () => setState("photo"));
+        setState("live");
+      } catch { if (!gone) setState("photo"); }
+    };
+    // Nothing is fetched until the visitor is close to it, and nothing is drawn out of sight.
+    const near = new IntersectionObserver(([e]) => { if (e?.isIntersecting && !asked) { asked = true; void start(); } }, { rootMargin: "300px" });
+    near.observe(el);
+    return () => { gone = true; near.disconnect(); handle.current?.dispose(); handle.current = null; };
   }, []);
 
   useEffect(() => {
-    const onChange = () => setFull(document.fullscreenElement === stageRef.current);
-    document.addEventListener("fullscreenchange", onChange);
-    return () => document.removeEventListener("fullscreenchange", onChange);
+    const el = stage.current;
+    if (state !== "live" || !el) return;
+    const seen = new IntersectionObserver(([e]) => handle.current?.setActive(Boolean(e?.isIntersecting) && !room));
+    seen.observe(el);
+    return () => seen.disconnect();
+  }, [state, room]);
+
+  useEffect(() => {
+    const h = handle.current;
+    if (state !== "live" || !h) return;
+    h.setAt(evening ? 6 : 4); h.setDay(!evening);
+  }, [evening, state]);
+
+  const go = useCallback((to: Omit<FreeView, "build">, pace = 2.6) => {
+    const g = rig.current;
+    g.pace = pace;
+    // The short way round.
+    g.want = { ...to, az: g.now.az + turn(to.az - g.now.az), build: 5 };
+  }, []);
+  const setTurning = useCallback((on: boolean) => { rig.current.spin = on; setSpin(on); }, []);
+
+  /* -------------------------------------------------- the guided walk */
+  useEffect(() => {
+    if (step === null) return;
+    const now = WALK[step];
+    if (!now) return;
+    if (step === 0) { setRoom(null); setEvening(false); setView(null); rig.current.build = 0; Object.assign(rig.current.now, at(-46, 13, 34)); go(at(22, 5, 29), 0.24); setTurning(false); }
+    else if (now.room) { setRoom(now.room); setTurning(false); }
+    else if (step === 1) { rig.current.build = 5; setTurning(false); go(DOOR, 1.3); }
+    else { rig.current.build = 5; setRoom(null); setEvening(true); Object.assign(rig.current.now, at(28, 4, 22)); go(at(4, 4, 29), 0.5); }
+    const t = window.setTimeout(() => {
+      if (step + 1 < WALK.length) setStep(step + 1);
+      else { setStep(null); setTurning(true); }
+    }, now.secs * 1000);
+    return () => window.clearTimeout(t);
+  }, [step, go, setTurning]);
+
+  /** The visitor has taken over: end the walk where it stands. */
+  const take = useCallback(() => setStep(null), []);
+
+  const enter = () => {
+    take(); setTurning(false); setView(null); go(DOOR, 2.2);
+    window.setTimeout(() => setRoom("ser-267e-living"), state === "live" ? 1500 : 0);
+  };
+  const leave = () => {
+    take(); setRoom(null); setView("corner");
+    Object.assign(rig.current.now, DOOR); go(START, 1.6);
+  };
+
+  /* ------------------------------------------------- hands on the model */
+  const nudge = (daz: number, del: number, zoom = 1) => {
+    take(); setView(null);
+    if (rig.current.spin) setTurning(false);
+    const w = rig.current.want;
+    rig.current.pace = 9;
+    w.az += daz; w.el = hold(w.el + del, -0.03, 1.35); w.r = hold(w.r * zoom, 13, 62);
+  };
+  const onMove = (e: React.PointerEvent) => {
+    const was = hands.current.get(e.pointerId);
+    if (!was) return;
+    hands.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (hands.current.size > 1) {
+      const [a, b] = [...hands.current.values()], d = Math.hypot(a!.x - b!.x, a!.y - b!.y);
+      if (pinch.current) nudge(0, 0, pinch.current / d);
+      pinch.current = d;
+      return;
+    }
+    const s = 3.4 / (host.current?.clientWidth || 800);
+    nudge(-(e.clientX - was.x) * s, (e.clientY - was.y) * s);
+  };
+  const lift = (e: React.PointerEvent) => { hands.current.delete(e.pointerId); pinch.current = 0; };
+  const onKey = (e: React.KeyboardEvent) => {
+    const k = { ArrowLeft: [-0.14, 0], ArrowRight: [0.14, 0], ArrowUp: [0, 0.08], ArrowDown: [0, -0.08], "+": [0, 0, 0.88], "=": [0, 0, 0.88], "-": [0, 0, 1.14] }[e.key];
+    if (!k) return;
+    e.preventDefault(); nudge(k[0]!, k[1]!, k[2]);
+  };
+  // React's wheel listener cannot stop the page scrolling, so this one is added
+  // by hand. It zooms only with ctrl or a pinch, or once the view is full screen.
+  const nudgeRef = useRef(nudge);
+  nudgeRef.current = nudge;
+  useEffect(() => {
+    const el = host.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      if (!e.ctrlKey && !e.metaKey && !document.fullscreenElement) return;
+      e.preventDefault(); nudgeRef.current(0, 0, Math.exp(hold(e.deltaY, -60, 60) * 0.004));
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, []);
+  useEffect(() => {
+    const on = () => setFull(document.fullscreenElement === stage.current);
+    document.addEventListener("fullscreenchange", on);
+    return () => document.removeEventListener("fullscreenchange", on);
   }, []);
 
-  function preset(name: Preset) {
-    setActive(name);
-    setSpinning(false);
-    rigRef.current?.setAutoRotate(false);
-    rigRef.current?.setPreset(name);
-  }
-
-  const btn =
-    "inline-flex items-center justify-center gap-1.5 rounded-full border border-ink-700 bg-ink-900/80 px-3 py-1.5 " +
-    "text-[12px] font-medium text-mist-200 backdrop-blur transition-colors hover:border-ink-600 hover:text-mist-100";
+  /* ---------------------------------------------------------------- */
+  // The view is a picture of its own in both themes, so its controls are always light on dark.
+  const btn = "inline-flex h-8 items-center justify-center gap-1.5 rounded-full border px-3 text-[12px] font-medium text-white backdrop-blur-md transition-colors";
+  const off = "border-white/20 bg-black/45 hover:bg-black/65", on = "border-white/70 bg-black/70";
+  const ready = state === "live" || state === "photo";
+  const say = walking ? WALK[step]?.say : null;
 
   return (
-    <div
-      ref={stageRef}
-      className={clsx("relative overflow-hidden rounded-2xl border border-ink-700/60 bg-[#e6e9eb]", className)}
-    >
-      <div
-        ref={hostRef}
-        tabIndex={0}
-        role="application"
-        aria-label="Interactive 3D villa. Drag to rotate, scroll to zoom."
-        className="absolute inset-0 touch-none outline-none"
-      />
-
-      {status === "loading" && (
-        <div className="absolute inset-0 flex items-center justify-center gap-2 bg-ink-950 text-[13px] text-mist-400">
-          <Loader2 size={14} className="animate-spin" /> Building the model…
-        </div>
-      )}
-
-      {status === "failed" && (
-        <div className="absolute inset-0 flex items-center justify-center px-8 text-center text-[13px] leading-relaxed text-mist-400">
-          The 3D view could not start in this browser. Switch to Gallery for the project renders.
-        </div>
-      )}
-
-      {status === "ready" && (
-        <>
-          <div className="pointer-events-none absolute left-3 top-3 rounded-md border border-black/10 bg-white/70 px-2.5 py-1.5 text-[12px] font-semibold  text-[#455956]">
-            3D concept model
+    <div>
+      <div ref={stage} className={clsx("relative overflow-hidden rounded-2xl border border-ink-700/60 bg-[#0c1526]", className)}>
+        <div
+          ref={host}
+          role="application" tabIndex={room ? -1 : 0}
+          aria-label="Interactive 3D villa. Drag or use the arrow keys to go round it, plus and minus to zoom."
+          className="absolute inset-0 cursor-grab touch-pan-y outline-none active:cursor-grabbing [&>canvas]:size-full"
+          onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); hands.current.set(e.pointerId, { x: e.clientX, y: e.clientY }); }}
+          onPointerMove={onMove} onPointerUp={lift} onPointerCancel={lift} onKeyDown={onKey}
+        />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {state === "photo" && <img src="/showcase/serenity/hero-1.webp" alt="The Serenity villa, project render" className="absolute inset-0 size-full object-cover" />}
+        {(state === "waiting" || state === "loading") && (
+          <div className="absolute inset-0 flex items-center justify-center gap-2 text-[13px] text-white/75" role="status">
+            <Loader2 size={14} className="animate-spin" /> Setting out the villa…
           </div>
+        )}
 
-          <div className="pointer-events-none absolute right-3 top-3 flex items-center gap-2 rounded-md border border-black/10 bg-white/70 px-2.5 py-1.5 text-[#455956]">
-            <span className="text-[14px] leading-none" style={{ transform: `rotate(${-heading}deg)` }} aria-hidden>
-              ↑
-            </span>
-            <span className="tnum text-[12px] font-semibold">{String(heading).padStart(3, "0")}°</span>
+        {scene && (
+          <div className="absolute inset-0 z-10 animate-[villa-in_.9s_ease-out] motion-reduce:animate-none">
+            <PanoramaViewer
+              fill scene={scene} scenes={scenes} drift={walking} onTouch={take} watermark={null} controls={false}
+              onSceneChange={(id) => { if (id === OUTSIDE) leave(); else { take(); setRoom(id); } }}
+              exits={EXITS}
+            />
           </div>
+        )}
 
-          <div className="absolute bottom-3 left-1/2 flex max-w-[94%] -translate-x-1/2 flex-wrap items-center justify-center gap-1.5">
-            <button
-              type="button"
-              aria-pressed={spinning}
-              onClick={() => {
-                const on = !spinning;
-                setSpinning(on);
-                if (on) setActive("perspective");
-                rigRef.current?.setAutoRotate(on);
-              }}
-              className={clsx(btn, spinning && "!border-brand-500/60 !text-mist-100")}
-            >
-              {spinning ? <Pause size={12} /> : <Play size={12} />}
-              {spinning ? "Pause" : "Auto-rotate"}
-            </button>
-
-            {PRESETS.map((p) => (
-              <button
-                key={p.key}
-                type="button"
-                aria-pressed={active === p.key && !spinning}
-                onClick={() => preset(p.key)}
-                className={clsx(btn, active === p.key && !spinning && "!border-brand-500/60 !text-mist-100")}
-              >
-                {p.label}
+        {ready && (
+          <>
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-32 bg-gradient-to-t from-black/60 to-transparent" />
+            <div className="absolute left-3 top-3 z-20 flex max-w-[70%] flex-wrap items-center gap-1.5">
+              <button type="button" onClick={() => { if (walking) take(); else setStep(state === "live" ? 0 : 2); }} className="inline-flex h-9 items-center gap-2 rounded-full bg-white px-4 text-[12.5px] font-semibold text-[#0c1526] shadow-lg transition hover:bg-white/90">
+                {walking ? <Pause size={13} /> : <Play size={13} />}{walking ? "Stop here" : "Play the walkthrough"}
               </button>
-            ))}
+              <button type="button" onClick={room ? leave : enter} className={clsx(btn, off, "h-9")}>
+                {room ? <Home size={13} /> : <DoorOpen size={13} />}{room ? "Back outside" : "Step inside"}
+              </button>
+            </div>
 
-            <button
-              type="button"
-              aria-pressed={night}
-              onClick={() => { const to = !night; setNight(to); rigRef.current?.setNight(to); }}
-              className={clsx(btn, night && "!border-brand-500/60 !text-mist-100")}
-            >
-              {night ? <Sun size={12} /> : <Moon size={12} />}
-              {night ? "Daylight" : "Evening"}
-            </button>
-          </div>
+            <div className="absolute right-3 top-3 z-20 flex flex-col gap-1.5">
+              <button type="button" aria-label={full ? "Exit full screen" : "Full screen"} title={full ? "Exit full screen" : "Full screen"} className={clsx(btn, off, "w-8 !px-0")}
+                onClick={() => { if (document.fullscreenElement) void document.exitFullscreen(); else void stage.current?.requestFullscreen?.().catch(() => {}); }}>
+                {full ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
+              </button>
+              {!room && state === "live" && (
+                <>
+                  <button type="button" aria-label="Zoom in" title="Zoom in" onClick={() => nudge(0, 0, 0.8)} className={clsx(btn, off, "w-8 !px-0")}><Plus size={13} /></button>
+                  <button type="button" aria-label="Zoom out" title="Zoom out" onClick={() => nudge(0, 0, 1.25)} className={clsx(btn, off, "w-8 !px-0")}><Minus size={13} /></button>
+                </>
+              )}
+            </div>
 
-          <div className="absolute right-3 top-14 flex flex-col gap-1.5">
-            <button type="button" aria-label="Zoom in" onClick={() => rigRef.current?.setPreset("in")} className={clsx(btn, "!px-2")}>
-              <Plus size={13} />
-            </button>
-            <button type="button" aria-label="Zoom out" onClick={() => rigRef.current?.setPreset("out")} className={clsx(btn, "!px-2")}>
-              <Minus size={13} />
-            </button>
-            <button type="button" aria-label="Reset the view" onClick={() => preset("perspective")} className={clsx(btn, "!px-2")}>
-              <RotateCcw size={13} />
-            </button>
-            <button
-              type="button"
-              aria-label={full ? "Exit fullscreen" : "Fullscreen"}
-              onClick={() => {
-                if (document.fullscreenElement) void document.exitFullscreen();
-                else void stageRef.current?.requestFullscreen?.();
-              }}
-              className={clsx(btn, "!px-2")}
-            >
-              <Maximize2 size={13} />
-            </button>
-          </div>
-        </>
-      )}
+            {say && (
+              <p key={say} aria-live="polite" className="pointer-events-none absolute inset-x-0 bottom-16 z-20 animate-[villa-in_.9s_ease-out] px-4 text-center text-[15px] font-semibold text-white [text-shadow:0_1px_12px_rgb(0_0_0/.8)] motion-reduce:animate-none sm:text-xl">
+                {say}
+              </p>
+            )}
+            {walking ? (
+              <div className="absolute inset-x-0 bottom-5 z-20 flex justify-center gap-1.5">
+                {WALK.map((w, i) => (
+                  <button key={w.say} type="button" aria-label={`Go to: ${w.say}`} aria-current={i === step} onClick={() => setStep(i)} className="grid h-6 place-items-center px-0.5">
+                    <span className={clsx("block h-1 rounded-full transition-all", i === step ? "w-9 bg-white" : i < step ? "w-5 bg-white/70" : "w-5 bg-white/35")} />
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <div className="absolute inset-x-3 bottom-3 z-20 flex justify-start gap-1.5 overflow-x-auto [scrollbar-width:none] sm:flex-wrap sm:justify-center [&>button]:shrink-0">
+                {room ? scenes.map((s) => (
+                  <button key={s.id} type="button" aria-pressed={s.id === room} onClick={() => setRoom(s.id)} className={clsx(btn, s.id === room ? on : off)}>{s.title}</button>
+                )) : state === "live" && (
+                  <>
+                    <button type="button" aria-pressed={spin} onClick={() => setTurning(!spin)} className={clsx(btn, spin ? on : off)}><RotateCw size={12} /> Turn</button>
+                    {VIEWS.map((v) => (
+                      <button key={v.key} type="button" aria-pressed={view === v.key && !spin} className={clsx(btn, view === v.key && !spin ? on : off)}
+                        onClick={() => { setTurning(false); setView(v.key); go(v.view); }}>{v.label}</button>
+                    ))}
+                    <button type="button" aria-pressed={evening} onClick={() => setEvening(!evening)} className={clsx(btn, off)}>{evening ? <Sun size={12} /> : <Moon size={12} />}{evening ? "Daylight" : "Evening"}</button>
+                    <button type="button" onClick={() => { rig.current.build = 0; }} className={clsx(btn, off)}><Hammer size={12} /> Watch it build</button>
+                  </>
+                )}
+              </div>
+            )}
+          </>
+        )}
+      </div>
+      <p className="mt-2 text-[11px] text-mist-500">
+        {scene ? `${scene.plan}. ${RENDERED_NOTE}` : "3D model of the 267 sq yd east-facing villa, drawn from the project elevations. Planting and neighbouring plots are indicative."}
+      </p>
     </div>
   );
 }
