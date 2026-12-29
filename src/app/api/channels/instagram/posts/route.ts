@@ -90,7 +90,7 @@ export async function GET(req: NextRequest) {
         followers: reported(stats, "followers"),
         totalPosts: media.length,
         profilePic: account.social_images ?? "",
-        url: `https://www.instagram.com/${encodeURIComponent(handle)}/`,
+        url: isSampleAccount(conn) ? "" : `https://www.instagram.com/${encodeURIComponent(handle)}/`,
       },
       totals: {
         views: reported(stats, "views", "impressions"),

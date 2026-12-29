@@ -1,5 +1,6 @@
 "use client";
 
+import { OutLink } from "@/components/out-link";
 import { clock as istClock, dayMonthYear } from "@/lib/when";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -352,15 +353,13 @@ export function LinkedInStudio({
                         <td className="tnum py-3 text-right text-warn-400 font-semibold">{fmt.n(p.metrics.comments)}</td>
                         <td className="tnum py-3 text-right text-brand-400 font-semibold">{fmt.n(p.metrics.shares)}</td>
                         <td className="py-3 text-right">
-                          <a
-                            href={permalink}
-                            target="_blank"
-                            rel="noreferrer"
+                          <OutLink
+                            href={data?.ok && data.sample ? undefined : permalink}
                             className="inline-flex h-7 w-7 items-center justify-center rounded border border-ink-700 bg-ink-800 text-mist-300 hover:bg-ink-700 hover:text-mist-100 transition-colors"
                             title="View on LinkedIn"
                           >
                             <ExternalLink size={13} />
-                          </a>
+                          </OutLink>
                         </td>
                       </tr>
                     );

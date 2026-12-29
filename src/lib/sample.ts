@@ -142,7 +142,7 @@ export function sampleYouTube(db: Database, conn: Connection): YouTubeSnapshot {
   const videos = publishedOn(db.posts, conn.brandId, "youtube").map(({ post }, i) => ({
     id: videoId(i), title: post.caption, publishedAt: post.publishedAt ?? post.updatedAt, thumbnail: PICTURES[i % PICTURES.length],
     duration: 28 + ((i * 17) % 40), views: post.metrics?.videoViews ?? 0, likes: post.metrics?.likes ?? 0, comments: post.metrics?.comments ?? 0,
-    url: "https://www.youtube.com/",
+    url: "", // no such video, so no link
   }));
   const f = figures(db, conn, 180);
   return {

@@ -2,11 +2,12 @@
 
 import { useCallback, useState } from "react";
 import { Eye, ThumbsUp, MessageCircle, Users, Youtube, ExternalLink } from "lucide-react";
+import { OutLink } from "@/components/out-link";
 import { Card, SectionTitle, fmt } from "@/components/ui";
 import { isAbortError, useInterval, useUnmountSignal } from "@/hooks/use-interval";
 import type { YouTubeSnapshot } from "@/lib/youtube/public";
 
-type Snapshot = YouTubeSnapshot & { handle: string };
+type Snapshot = YouTubeSnapshot & { handle: string; sample?: boolean };
 type Response = ({ ok: true } & Snapshot) | { ok: false; error: string };
 
 /** Ring chart built with SVG — no external dep. */
@@ -73,16 +74,14 @@ export function YouTubeSnapshotBlock({ brandId }: { brandId: string }) {
     <Card>
       <SectionTitle
         title="YouTube"
-        hint={`${snap.channel.title} · live from YouTube`}
+        hint={`${snap.channel.title} · ${snap.sample ? "sample data" : "live from YouTube"}`}
         action={
-          <a
-            href={`https://www.youtube.com/${snap.handle}`}
-            target="_blank"
-            rel="noreferrer"
+          <OutLink
+            href={snap.sample ? undefined : `https://www.youtube.com/${snap.handle}`}
             className="inline-flex items-center gap-1 text-[12px] text-mist-400 hover:text-mist-100"
           >
             <Youtube size={11} className="text-bad-400" /> Open channel <ExternalLink size={10} />
-          </a>
+          </OutLink>
         }
       />
 
@@ -130,9 +129,9 @@ export function YouTubeSnapshotBlock({ brandId }: { brandId: string }) {
               )}
               <span className="flex-1 truncate text-mist-200">{v.title}</span>
               <span className="tnum shrink-0 text-mist-400">{fmt.n(v.views)} views</span>
-              <a href={v.url} target="_blank" rel="noreferrer" aria-label={`Watch ${v.title}`} className="shrink-0 text-mist-500 hover:text-mist-200">
+              <OutLink href={v.url} aria-label={`Watch ${v.title}`} className="shrink-0 text-mist-500 hover:text-mist-200">
                 <ExternalLink size={10} />
-              </a>
+              </OutLink>
             </div>
           ))}
         </div>

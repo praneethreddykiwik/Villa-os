@@ -83,6 +83,7 @@ describe("sample figures", () => {
     assert.ok(s.isSampleVideo(snap.videos[0].id));
     assert.equal(s.isSampleVideo("dQw4w9WgXcQ"), false);
     assert.equal(s.sampleRecentComments(snap).length, 3);
+    assert.equal(snap.videos[0].url, ""); // a made-up video must not link anywhere
   });
   test("connecting the real account removes the sample one and its days", () => {
     db.mutate((d) => s.dropSampleAccount(d, brandId, "instagram"));

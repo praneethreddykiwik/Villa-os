@@ -1,5 +1,6 @@
 "use client";
 
+import { OutLink } from "@/components/out-link";
 import { clock } from "@/lib/when";
 import { useEffect, useState, useTransition } from "react";
 import {
@@ -117,6 +118,9 @@ interface UploadPostData {
   };
   updatedAt: string;
 }
+
+/** 40000 reads "40K", so the side of the chart has room for it. */
+const shortNumber = (v: number) => Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 2 }).format(v);
 
 const windowLabel = (days: number) => `Last ${days} Days`;
 
@@ -286,6 +290,7 @@ export function UploadPostLiveStudio({ brandId, days = 30 }: { brandId?: string;
                   interval={3}
                 />
                 <YAxis
+                  tickFormatter={shortNumber}
                   tickLine={false}
                   axisLine={false}
                   tick={{ fill: "var(--t-muted)", fontSize: 10.5 }}
@@ -430,14 +435,12 @@ export function UploadPostLiveStudio({ brandId, days = 30 }: { brandId?: string;
                     <p className="text-[13px] text-mist-400">{ig?.handle || ""}</p>
                   </div>
                 </div>
-                <a
-                  href={`https://www.instagram.com/${ig?.handle || ""}/`}
-                  target="_blank"
-                  rel="noreferrer"
+                <OutLink
+                  href={data?.sample ? undefined : `https://www.instagram.com/${ig?.handle || ""}/`}
                   className="inline-flex items-center gap-1 text-[13px] text-mist-400 hover:text-mist-100"
                 >
                   View Profile <ExternalLink size={11} />
-                </a>
+                </OutLink>
               </div>
 
               {/* Instagram 6 KPI Cards matching user's Image 1 */}
@@ -519,6 +522,7 @@ export function UploadPostLiveStudio({ brandId, days = 30 }: { brandId?: string;
                         interval={3}
                       />
                       <YAxis
+                        tickFormatter={shortNumber}
                         tickLine={false}
                         axisLine={false}
                         tick={{ fill: "var(--t-muted)", fontSize: 10 }}
@@ -642,6 +646,7 @@ export function UploadPostLiveStudio({ brandId, days = 30 }: { brandId?: string;
                         interval={3}
                       />
                       <YAxis
+                        tickFormatter={shortNumber}
                         tickLine={false}
                         axisLine={false}
                         tick={{ fill: "var(--t-muted)", fontSize: 10 }}
@@ -688,14 +693,12 @@ export function UploadPostLiveStudio({ brandId, days = 30 }: { brandId?: string;
                     <p className="text-[13px] text-mist-400">{yt?.displayName || "YouTube"} · {yt?.handle || ""}</p>
                   </div>
                 </div>
-                <a
-                  href={`https://www.youtube.com/${yt?.handle || ""}`}
-                  target="_blank"
-                  rel="noreferrer"
+                <OutLink
+                  href={data?.sample ? undefined : `https://www.youtube.com/${yt?.handle || ""}`}
                   className="inline-flex items-center gap-1 text-[13px] text-mist-400 hover:text-mist-100"
                 >
                   Open Channel <ExternalLink size={11} />
-                </a>
+                </OutLink>
               </div>
 
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
@@ -732,6 +735,7 @@ export function UploadPostLiveStudio({ brandId, days = 30 }: { brandId?: string;
                         interval={3}
                       />
                       <YAxis
+                        tickFormatter={shortNumber}
                         tickLine={false}
                         axisLine={false}
                         tick={{ fill: "var(--t-muted)", fontSize: 10 }}

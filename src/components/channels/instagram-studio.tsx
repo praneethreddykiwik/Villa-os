@@ -1,5 +1,6 @@
 "use client";
 
+import { OutLink } from "@/components/out-link";
 import { clock as istClock, dayMonth, fullStamp } from "@/lib/when";
 import { readError } from "@/lib/plain-error";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -170,16 +171,14 @@ export function InstagramStudio({ brandId }: { brandId: string }) {
             </div>
 
             {profile && (
-              <a
+              <OutLink
                 href={profile.url}
-                target="_blank"
-                rel="noreferrer"
                 className="liquid-glass-button inline-flex items-center gap-1.5 px-3 py-1.5 text-[13px] font-medium text-mist-200 hover:text-mist-100"
               >
                 <Instagram size={13} className="text-[#E1306C]" />
                 <span>Open Instagram</span>
                 <ExternalLink size={10} />
-              </a>
+              </OutLink>
             )}
           </div>
         </div>
@@ -215,14 +214,12 @@ export function InstagramStudio({ brandId }: { brandId: string }) {
             title="Latest Reel Performance"
             hint="Real-time performance and viewer engagement for your latest Instagram Reel"
             action={
-              <a
+              <OutLink
                 href={latest.permalink}
-                target="_blank"
-                rel="noreferrer"
                 className="inline-flex items-center gap-1 text-[12px] text-pink-700 dark:text-pink-300 hover:underline"
               >
                 Watch on Instagram <ExternalLink size={10} />
-              </a>
+              </OutLink>
             }
           />
 
@@ -413,14 +410,12 @@ function InstagramRow({
         <td className="tnum py-2.5 text-right text-bad-400">{fmt.full(item.likes)}</td>
         <td className="tnum py-2.5 text-right text-mist-300">{fmt.full(item.comments)}</td>
         <td className="py-2.5 text-right">
-          <a
+          <OutLink
             href={item.permalink}
-            target="_blank"
-            rel="noreferrer"
             className="inline-flex items-center gap-1 rounded-lg border border-ink-700 bg-ink-800 px-2.5 py-1 text-[12px] font-medium text-mist-200 transition-colors hover:border-ink-600 hover:bg-ink-700 hover:text-mist-100"
           >
             Open <ExternalLink size={10} />
-          </a>
+          </OutLink>
         </td>
       </tr>
 
@@ -441,9 +436,9 @@ function InstagramRow({
                 <div className="rounded-lg border border-ink-800 bg-ink-900/50 p-2.5 sm:col-span-2">
                   <span className="text-[12px]  text-mist-500">Direct Link</span>
                   <p className="truncate font-semibold text-pink-700 dark:text-pink-400">
-                    <a href={item.permalink} target="_blank" rel="noreferrer" className="hover:underline">
+                    <OutLink href={item.permalink} className="hover:underline">
                       {item.permalink}
-                    </a>
+                    </OutLink>
                   </p>
                 </div>
               </div>

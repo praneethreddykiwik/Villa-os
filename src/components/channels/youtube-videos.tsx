@@ -1,5 +1,6 @@
 "use client";
 
+import { OutLink } from "@/components/out-link";
 import { clock as istClock, dayMonth, dayMonthYear, fullStamp } from "@/lib/when";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -181,16 +182,14 @@ export function YouTubeVideos({ brandId }: { brandId: string }) {
             </div>
 
             {snap && (
-              <a
-                href={`https://www.youtube.com/${snap.handle}`}
-                target="_blank"
-                rel="noreferrer"
+              <OutLink
+                href={snap.sample ? undefined : `https://www.youtube.com/${snap.handle}`}
                 className="liquid-glass-button inline-flex items-center gap-1.5 px-3 py-1.5 text-[13px] font-medium text-mist-200 hover:text-mist-100"
               >
                 <Youtube size={13} className="text-red-500" />
                 <span>Open YouTube</span>
                 <ExternalLink size={10} />
-              </a>
+              </OutLink>
             )}
           </div>
         </div>
@@ -239,14 +238,12 @@ export function YouTubeVideos({ brandId }: { brandId: string }) {
             title="Latest video performance"
             hint="Real-time status of your most recent upload on YouTube"
             action={
-              <a
+              <OutLink
                 href={latest.url}
-                target="_blank"
-                rel="noreferrer"
                 className="inline-flex items-center gap-1 text-[12px] text-brand-300 hover:text-brand-200"
               >
                 Watch on YouTube <ExternalLink size={10} />
-              </a>
+              </OutLink>
             }
           />
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-center">
@@ -264,17 +261,15 @@ export function YouTubeVideos({ brandId }: { brandId: string }) {
                 <span className="absolute bottom-2 right-2 rounded bg-black/80 px-1.5 py-0.5 text-[12px] font-semibold text-white backdrop-blur-sm">
                   {duration(latest.duration)}
                 </span>
-                <a
+                <OutLink
                   href={latest.url}
-                  target="_blank"
-                  rel="noreferrer"
                   aria-label={`Watch ${latest.title}`}
                   className="absolute inset-0 grid place-items-center bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity"
                 >
                   <span className="grid h-10 w-10 place-items-center rounded-full bg-red-600 text-white shadow-lg">
                     <Play size={18} className="translate-x-0.5" />
                   </span>
-                </a>
+                </OutLink>
               </div>
               <h3 className="mt-2.5 text-[14px] font-semibold text-mist-100 line-clamp-2 leading-snug">
                 {latest.title}
@@ -589,16 +584,14 @@ function VideoRowItem({
             >
               {expanded ? "Hide" : "Details"}
             </button>
-            <a
+            <OutLink
               href={v.url}
-              target="_blank"
-              rel="noreferrer"
               title="Watch on YouTube"
               onClick={(e) => e.stopPropagation()}
               className="grid h-7 w-7 place-items-center rounded-lg border border-ink-700 bg-ink-800/80 text-mist-300 hover:text-bad-400 hover:bg-ink-700 transition-colors"
             >
               <ExternalLink size={12} />
-            </a>
+            </OutLink>
           </div>
         </td>
       </tr>
@@ -625,14 +618,12 @@ function VideoRowItem({
 
               {/* Direct links */}
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-[13px]">
-                <a
+                <OutLink
                   href={v.url}
-                  target="_blank"
-                  rel="noreferrer"
                   className="inline-flex items-center gap-1.5 text-bad-400 hover:text-bad-400 font-medium"
                 >
                   <Play size={12} /> Watch on YouTube
-                </a>
+                </OutLink>
                 <span className="text-mist-600">·</span>
                 <span className="text-mist-400">Published {v.publishedAt ? fullStamp(v.publishedAt) : "—"}</span>
                 <span className="text-mist-600">·</span>
@@ -694,9 +685,9 @@ function CommentItem({ t, video }: { t: YouTubeCommentThread; video?: { title: s
         </div>
         <p className="mt-1 whitespace-pre-wrap break-words text-mist-100">{t.text}</p>
         {video && (
-          <a href={video.url} target="_blank" rel="noreferrer" className="mt-1 inline-flex max-w-full items-center gap-1 text-[12px] text-mist-500 hover:text-brand-300">
+          <OutLink href={video.url} className="mt-1 inline-flex max-w-full items-center gap-1 text-[12px] text-mist-500 hover:text-brand-300">
             <Play size={9} className="shrink-0" /> <span className="truncate">on: {video.title}</span>
-          </a>
+          </OutLink>
         )}
       </div>
     </li>

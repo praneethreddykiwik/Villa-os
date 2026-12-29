@@ -1,3 +1,4 @@
+import { OutLink } from "@/components/out-link";
 import { isSampleAccount, sampleYouTube } from "@/lib/sample";
 import { ExternalLink, Youtube } from "lucide-react";
 import { fetchYouTubeSnapshotResult, youtubeChannelRef } from "@/lib/youtube/public";
@@ -47,14 +48,12 @@ export async function YouTubeSection({
         title="YouTube"
         hint={snap ? `${snap.channel.title} · ${isSampleAccount(conn) ? "sample data" : "totals live, daily series from synced stats"} · updated ${updatedAgo(lastSyncedAt)}` : `Live figures unavailable (${result.ok ? "" : result.error}) · showing synced stats`}
         action={
-          <a
-            href={`https://www.youtube.com/${conn.handle.startsWith("@") ? conn.handle : `channel/${snap?.channel.channelId ?? ""}`}`}
-            target="_blank"
-            rel="noreferrer"
+          <OutLink
+            href={isSampleAccount(conn) ? undefined : `https://www.youtube.com/${conn.handle.startsWith("@") ? conn.handle : `channel/${snap?.channel.channelId ?? ""}`}`}
             className="inline-flex items-center gap-1 text-[12px] text-mist-400 hover:text-mist-100"
           >
             <Youtube size={11} className="text-bad-400" /> Open channel <ExternalLink size={10} />
-          </a>
+          </OutLink>
         }
       />
 
@@ -92,9 +91,9 @@ export async function YouTubeSection({
                     <td className="tnum py-1.5 text-right text-mist-300">{fmt.n(v.likes)}</td>
                     <td className="tnum py-1.5 text-right text-mist-300">{fmt.n(v.comments)}</td>
                     <td className="py-1.5 text-right">
-                      <a href={v.url} target="_blank" rel="noreferrer" className="inline-flex text-mist-500 hover:text-mist-200" aria-label="Open video">
+                      <OutLink href={v.url} className="inline-flex text-mist-500 hover:text-mist-200" aria-label="Open video">
                         <ExternalLink size={11} />
-                      </a>
+                      </OutLink>
                     </td>
                   </tr>
                 ))}

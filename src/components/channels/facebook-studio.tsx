@@ -1,5 +1,6 @@
 "use client";
 
+import { OutLink } from "@/components/out-link";
 import { clock as istClock, dayMonth, fullStamp } from "@/lib/when";
 import { readError } from "@/lib/plain-error";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -158,16 +159,14 @@ export function FacebookStudio({ brandId }: { brandId: string }) {
             </div>
 
             {page?.url && (
-              <a
+              <OutLink
                 href={page.url}
-                target="_blank"
-                rel="noreferrer"
                 className="liquid-glass-button inline-flex items-center gap-1.5 px-3 py-1.5 text-[13px] font-medium text-mist-200 hover:text-mist-100"
               >
                 <Facebook size={13} className="text-[#1877F2]" />
                 <span>Open Facebook Page</span>
                 <ExternalLink size={10} />
-              </a>
+              </OutLink>
             )}
           </div>
         </div>
@@ -204,14 +203,12 @@ export function FacebookStudio({ brandId }: { brandId: string }) {
             hint="How your most recent Facebook post is doing"
             action={
               latest.postUrl ? (
-                <a
+                <OutLink
                   href={latest.postUrl}
-                  target="_blank"
-                  rel="noreferrer"
                   className="inline-flex items-center gap-1 text-[12px] text-blue-700 dark:text-blue-300 hover:underline"
                 >
                   Watch Reel on Facebook <ExternalLink size={10} />
-                </a>
+                </OutLink>
               ) : undefined
             }
           />
@@ -404,14 +401,12 @@ function FacebookStudioRow({
         <td className="tnum py-2.5 text-right text-mist-300">{post.comments ?? "—"}</td>
         <td className="py-2.5 text-right">
           {post.postUrl ? (
-            <a
+            <OutLink
               href={post.postUrl}
-              target="_blank"
-              rel="noreferrer"
               className="inline-flex items-center gap-1 rounded-lg border border-ink-700 bg-ink-800 px-2.5 py-1 text-[12px] font-medium text-mist-200 transition-colors hover:border-ink-600 hover:bg-ink-700 hover:text-mist-100"
             >
               Open Reel <ExternalLink size={10} />
-            </a>
+            </OutLink>
           ) : (
             <span className="text-mist-500">—</span>
           )}
@@ -434,9 +429,9 @@ function FacebookStudioRow({
                 <div className="rounded-lg border border-ink-800 bg-ink-900/50 p-2.5">
                   <span className="text-[12px]  text-mist-500">Destination URL</span>
                   <p className="truncate text-[13px] font-semibold text-brand-400">
-                    <a href={post.postUrl || "#"} target="_blank" rel="noreferrer" className="hover:underline">
+                    <OutLink href={post.postUrl || "#"} className="hover:underline">
                       {post.postUrl ?? "Not generated"}
-                    </a>
+                    </OutLink>
                   </p>
                 </div>
               </div>
