@@ -1,3 +1,4 @@
+import { isSampleAccount } from "../sample";
 import { uid } from "../ids";
 import { adapterFor } from "../platforms/registry";
 import type { Database, Post, PostFormat, PostOptions, PostTarget } from "../types";
@@ -89,6 +90,10 @@ export function buildPost(db: Database, brandId: string, input: PostInput, autho
   const targets: PostTarget[] = [...sent];
   for (const c of connections) {
     if (!c || sent.some((t) => t.connectionId === c.id)) continue;
+    if (isSampleAccount(c) && status !== "draft") {
+      errors.push("That is a sample account. Connect the real one to schedule posts.");
+      continue;
+    }
     const adapter = adapterFor(c.channel);
     if (!adapter || c.channel === "whatsapp") {
       errors.push("Posts cannot be published to that account.");

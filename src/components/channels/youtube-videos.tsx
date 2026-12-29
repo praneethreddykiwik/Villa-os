@@ -12,7 +12,7 @@ import { computeTotals, performancePct, rankByViews, type RecentComment, type Yo
 import { Badge, Card, SectionTitle, fmt } from "@/components/ui";
 import { isAbortError, useInterval, useUnmountSignal } from "@/hooks/use-interval";
 
-type Snapshot = YouTubeSnapshot & { handle: string; fresh?: boolean; retryAfter?: number };
+type Snapshot = YouTubeSnapshot & { handle: string; sample?: boolean; fresh?: boolean; retryAfter?: number };
 type SnapshotResponse = ({ ok: true } & Snapshot) | { ok: false; code?: string; error: string };
 type CommentsResponse = { ok: true; threads: YouTubeCommentThread[] } | { ok: false; code?: string; error: string };
 type RecentResponse = { ok: true; comments: RecentComment[] } | { ok: false; code?: string; error: string };
@@ -164,7 +164,7 @@ export function YouTubeVideos({ brandId }: { brandId: string }) {
             {/* Live indicator: green while polling, grey when the tab is hidden */}
             <div className="flex items-center gap-2 rounded-lg border border-ink-800 bg-ink-900/70 px-3 py-1 text-[12px] backdrop-blur-md">
               <span className={snap && visible ? "beacon-dot bg-good-400" : "h-1.5 w-1.5 rounded-full bg-mist-500"} />
-              <span className={`font-medium ${snap && visible ? "text-good-400" : "text-mist-400"}`}>{!snap ? "No live numbers" : visible ? "Live" : "Paused"}</span>
+              <span className={`font-medium ${snap && visible ? "text-good-400" : "text-mist-400"}`}>{!snap ? "No live numbers" : snap.sample ? "Sample data" : visible ? "Live" : "Paused"}</span>
               <span className="tnum text-mist-500 text-[12px] min-w-[92px]">
                 {lastUpdated ? `updated ${clock(lastUpdated)}` : "connecting…"}
               </span>

@@ -1,3 +1,4 @@
+import { sampleAccount, sampleOverview } from "@/lib/sample";
 import { NextResponse } from "next/server";
 import { read, resolveBrandId } from "@/lib/db";
 import { guard } from "@/lib/auth/guard";
@@ -22,6 +23,8 @@ export interface SocialOverviewResponse {
   channel: SocialChannel;
   handle: string | null;
   connected: boolean;
+  /** Invented figures added for a demo. */
+  sample?: boolean;
   fresh: boolean;
   retryAfter: number;
   analytics: SocialChannelAnalytics;
@@ -51,6 +54,15 @@ export async function GET(req: Request, { params }: { params: Promise<{ channel:
   const db = read();
   const brandId = resolveBrandId(db, url.searchParams.get("brandId") ?? url.searchParams.get("brand"));
   const conn = db.connections.find((c) => c.brandId === brandId && c.channel === channel && c.status !== "disconnected" && isUploadPostConnection(c));
+
+  const sample = sampleAccount(db, brandId, channel);
+  if (sample) {
+    const body: SocialOverviewResponse = {
+      ok: true, sample: true, channel, handle: sample.handle, connected: true, fresh: false, retryAfter: 0, ...sampleOverview(db, sample),
+      lastSyncedAt: sample.lastSyncedAt ?? null, fetchedAt: new Date().toISOString(),
+    };
+    return NextResponse.json(body, { headers: { "Cache-Control": "no-store" } });
+  }
 
   const wantFresh = url.searchParams.get("fresh") === "1";
   const throttleKey = `${(await getSession())?.userId ?? "anon"}:${brandId}:${channel}`;

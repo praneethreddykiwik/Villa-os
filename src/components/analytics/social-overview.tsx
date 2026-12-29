@@ -1,3 +1,4 @@
+import { isSampleAccount } from "@/lib/sample";
 import { dayMonth } from "@/lib/when";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
@@ -30,7 +31,7 @@ export function SocialOverview({
   const rollups = rollupByChannel(stats, range);
   const yt = youtubeRangeRollup(stats, range);
   const cards = OVERVIEW_CHANNELS.map((channel) => {
-    const conns = db.connections.filter((c) => c.brandId === brandId && c.channel === channel && isUsableConnection(c));
+    const conns = db.connections.filter((c) => c.brandId === brandId && c.channel === channel && (isUsableConnection(c) || (isSampleAccount(c) && c.status === "connected")));
     if (conns.length === 0) return null;
     const lastPost = db.posts
       .filter((p) => p.brandId === brandId && p.status === "published" && p.publishedAt && p.targets.some((t) => t.channel === channel))

@@ -77,6 +77,8 @@ export function isUsableConnection(c: {
   externalId?: string;
 }): boolean {
   if (c.status !== "connected") return false;
+  // Invented for a demo: there is no account behind it to read or post to.
+  if (c.externalId?.startsWith("sample:")) return false;
   if (c.accessToken?.trim()) return true;
   // Upload-Post-backed rows carry no token of their own; the API key publishes.
   if (c.externalId?.startsWith("uploadpost:") && Boolean(process.env.UPLOAD_POST_API_KEY?.trim())) {
@@ -96,6 +98,7 @@ export function connectionProblem(c: {
   externalId?: string;
 }): string | null {
   if (c.status !== "connected") return null;
+  if (c.externalId?.startsWith("sample:")) return "Sample account for demos. Connect the real one to replace it.";
   if (!c.accessToken?.trim()) {
     if (c.externalId?.startsWith("uploadpost:")) {
       return process.env.UPLOAD_POST_API_KEY?.trim() ? null : "The publishing connector is not configured — this channel publishes through it.";

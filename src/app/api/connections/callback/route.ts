@@ -1,3 +1,4 @@
+import { dropSampleAccount } from "@/lib/sample";
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
@@ -105,6 +106,7 @@ export async function GET(req: Request) {
       : undefined;
 
     mutate((d) => {
+      dropSampleAccount(d, resolvedBrand, channel);
       const existing = d.connections.find((c) => c.brandId === resolvedBrand && c.channel === channel);
       if (existing) {
         existing.status = "connected";

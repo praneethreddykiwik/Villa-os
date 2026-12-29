@@ -26,7 +26,7 @@ type LinkedInPost = {
 };
 
 type LinkedInResponse = 
-  | { ok: true; posts: LinkedInPost[]; handle: string; authorUrn: string; connectionId: string }
+  | { ok: true; sample?: boolean; posts: LinkedInPost[]; handle: string; authorUrn: string; connectionId: string }
   | { ok: false; code?: string; error: string; handle?: string };
 
 const POLL_MS = 60_000;
@@ -264,7 +264,7 @@ export function LinkedInStudio({
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-[16px] font-bold text-mist-100">{data?.ok ? data.handle || "LinkedIn Account" : "LinkedIn Account"}</h2>
-              <Badge tone="good">Live</Badge>
+              <Badge tone={data?.ok && data.sample ? "neutral" : "good"}>{data?.ok && data.sample ? "Sample data" : "Live"}</Badge>
             </div>
             <p className="text-[13px] text-mist-400">Real-time engagement metrics</p>
           </div>

@@ -1,3 +1,4 @@
+import { isSampleAccount, sampleNetwork } from "@/lib/sample";
 import { NextRequest, NextResponse } from "next/server";
 import { guard } from "@/lib/auth/guard";
 import { assertBrandAccess, requireSession } from "@/lib/auth/session";
@@ -42,7 +43,7 @@ export async function GET(req: NextRequest) {
     if (!conn) return NextResponse.json({ ok: false, error: "Instagram is not connected yet." });
 
     const key = uploadPostApiKey();
-    let live = cache.get(conn.id);
+    let live = isSampleAccount(conn) ? { until: Infinity, analytics: sampleNetwork(db, conn) as unknown, account: null as unknown } : cache.get(conn.id);
     if (key && (!live || live.until < Date.now())) {
       const user = encodeURIComponent(uploadPostUser());
       const get = (path: string) =>
@@ -103,6 +104,7 @@ export async function GET(req: NextRequest) {
       timeseries: daily((stats as { reach_timeseries?: unknown } | null)?.reach_timeseries),
       media,
       live: Boolean(stats),
+      sample: isSampleAccount(conn),
       lastSyncedAt: new Date().toISOString(),
     });
   } catch (e) {

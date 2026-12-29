@@ -1,3 +1,4 @@
+import { isSampleVideo, sampleThreads } from "@/lib/sample";
 import { NextResponse } from "next/server";
 import { guard } from "@/lib/auth/guard";
 import { fetchYouTubeComments } from "@/lib/youtube/public";
@@ -15,6 +16,8 @@ export async function GET(req: Request) {
   if (!/^[\w-]{11}$/.test(videoId)) {
     return NextResponse.json({ ok: false, error: "videoId is required." }, { status: 400 });
   }
+
+  if (isSampleVideo(videoId)) return NextResponse.json({ ok: true, videoId, threads: sampleThreads(videoId) });
 
   const result = await fetchYouTubeComments(videoId, 50);
   if (!result.ok) return NextResponse.json({ ok: false, code: result.code, error: result.error });

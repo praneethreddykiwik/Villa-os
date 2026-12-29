@@ -53,6 +53,8 @@ interface UploadPostData {
   days: number;
   /** True when the upstream call failed and these numbers are not live. */
   stale?: boolean;
+  /** Invented figures added for a demo. */
+  sample?: boolean;
   upstreamError?: string | null;
   summary: {
     totalReach: number;
@@ -224,7 +226,9 @@ export function UploadPostLiveStudio({ brandId, days = 30 }: { brandId?: string;
               <h2 className="text-[16px] font-semibold text-mist-100">Total Reach / Views</h2>
 {/* The badge is a claim about the data. When the upstream call fails the
                   numbers are not live, and saying so is the whole point. */}
-              {data?.stale || error ? (
+              {data?.sample ? (
+                <span className="rounded-lg border border-ink-600 bg-ink-850 px-2.5 py-0.5 text-[12px] font-medium text-mist-200">Sample data</span>
+              ) : data?.stale || error ? (
                 <span className="flex items-center gap-1 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 text-[12px] font-medium text-warn-400">
                   <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
                   Not synced

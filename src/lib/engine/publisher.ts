@@ -1,3 +1,4 @@
+import { isSampleAccount } from "../sample";
 import { mutate, read } from "../db";
 import { durableEnabled, flush, hydrate } from "../durable";
 import { emit } from "../events/bus";
@@ -46,7 +47,9 @@ export interface TickResult {
 }
 
 function dueTargets(post: Post, now: Date): PostTarget[] {
+  const sample = new Set(read().connections.filter(isSampleAccount).map((c) => c.id));
   return post.targets.filter((t) => {
+    if (sample.has(t.connectionId)) return false; // a demo post never leaves
     if (t.externalId) return false; // already out
     if (t.status === "published") return false;
     // `failed` is the terminal target state: recordFailure() sets it only for a
@@ -184,6 +187,7 @@ type Step =
 async function prepare(post: Post, target: PostTarget): Promise<Step> {
   const adapter = adapterFor(target.channel);
   const connection = await freshConnection(target.connectionId);
+  if (isSampleAccount(connection)) return { kind: "fail", reason: "This is a sample account, so nothing was sent.", retryable: false };
   if (!adapter || !connection) return { kind: "fail", reason: "This account is no longer connected.", retryable: false };
   if (connection.status !== "connected") {
     return { kind: "defer", reason: plainError(connection.lastError ?? `${adapter.label} needs to be connected again.`, adapter.label) };

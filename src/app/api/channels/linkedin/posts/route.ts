@@ -1,3 +1,5 @@
+import { publishedOn } from "@/lib/channels/reported";
+import { dropSampleAccount, isSampleAccount } from "@/lib/sample";
 import { NextResponse } from "next/server";
 import { read, resolveBrandId } from "@/lib/db";
 import { guard } from "@/lib/auth/guard";
@@ -58,6 +60,16 @@ export async function GET(req: Request) {
   const conn = db.connections.find(
     (c) => c.brandId === brandId && c.channel === "linkedin" && c.status !== "disconnected"
   );
+
+  if (conn && isSampleAccount(conn)) {
+    return NextResponse.json({
+      ok: true, sample: true, handle: conn.handle, authorUrn: "", connectionId: conn.id,
+      posts: publishedOn(db.posts, brandId, "linkedin").map(({ post, target }) => ({
+        id: target.externalId, text: post.caption, publishedAt: post.publishedAt ?? post.updatedAt, visibility: "PUBLIC",
+        metrics: { likes: post.metrics?.likes ?? 0, comments: post.metrics?.comments ?? 0, shares: post.metrics?.shares ?? 0, impressions: post.metrics?.impressions ?? null },
+      })),
+    });
+  }
 
   if (!conn || !conn.accessToken) {
     return NextResponse.json({
@@ -213,6 +225,7 @@ export async function POST(req: Request) {
 
   const { mutate } = await import("@/lib/db");
   mutate((draft) => {
+    dropSampleAccount(draft, brandId, "linkedin");
     let conn = draft.connections.find(
       (c) => c.brandId === brandId && c.channel === "linkedin"
     );

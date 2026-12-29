@@ -1,3 +1,4 @@
+import { isSampleAccount } from "../sample";
 import { plainError } from "../plain-error";
 import { DRIVER } from "./types";
 import { channelMeta } from "./registry";
@@ -185,6 +186,8 @@ export async function checkChannel(c: Connection, now = Date.now()): Promise<Cha
     lastSyncedAt: c.lastSyncedAt,
     checkedAt: new Date(now).toISOString(),
   };
+
+  if (isSampleAccount(c)) return { ...base, state: "unchecked", detail: "Sample account for demos. Nothing is read from it or sent to it." };
 
   // In mock mode nothing is really connected; claiming otherwise is the exact
   // dishonesty the publisher was fixed for.

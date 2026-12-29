@@ -1,3 +1,4 @@
+import { isSampleAccount, sampleYouTube } from "@/lib/sample";
 import { ExternalLink, Youtube } from "lucide-react";
 import { fetchYouTubeSnapshotResult, youtubeChannelRef } from "@/lib/youtube/public";
 import { statsFor, type Range } from "@/lib/metrics/aggregate";
@@ -29,7 +30,9 @@ export async function YouTubeSection({
   const stats = statsFor(db, brandId);
   const rollup = youtubeRangeRollup(stats, range);
   const series = youtubeSeries(stats, range);
-  const result = await fetchYouTubeSnapshotResult(youtubeChannelRef(conn));
+  const result = isSampleAccount(conn)
+    ? { ok: true as const, snapshot: sampleYouTube(db, conn) }
+    : await fetchYouTubeSnapshotResult(youtubeChannelRef(conn));
   const snap = result.ok ? result.snapshot : null;
   const videos = snap?.videos ?? [];
   const totals = snapshotTotals(videos);
@@ -42,7 +45,7 @@ export async function YouTubeSection({
     <Card>
       <SectionTitle
         title="YouTube"
-        hint={snap ? `${snap.channel.title} · totals live, daily series from synced stats · updated ${updatedAgo(lastSyncedAt)}` : `Live figures unavailable (${result.ok ? "" : result.error}) · showing synced stats`}
+        hint={snap ? `${snap.channel.title} · ${isSampleAccount(conn) ? "sample data" : "totals live, daily series from synced stats"} · updated ${updatedAgo(lastSyncedAt)}` : `Live figures unavailable (${result.ok ? "" : result.error}) · showing synced stats`}
         action={
           <a
             href={`https://www.youtube.com/${conn.handle.startsWith("@") ? conn.handle : `channel/${snap?.channel.channelId ?? ""}`}`}

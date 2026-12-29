@@ -1,3 +1,4 @@
+import { isSampleAccount, sampleYouTube } from "@/lib/sample";
 import { NextResponse } from "next/server";
 import { read, resolveBrandId } from "@/lib/db";
 import { guard } from "@/lib/auth/guard";
@@ -49,6 +50,10 @@ export async function GET(req: Request) {
   const conn = db.connections.find((c) => c.brandId === brandId && c.channel === "youtube" && c.status !== "disconnected");
   if (!conn?.handle) {
     return NextResponse.json({ ok: false, code: "not_configured", error: "YouTube is not connected yet." });
+  }
+
+  if (isSampleAccount(conn)) {
+    return NextResponse.json({ ok: true, sample: true, handle: conn.handle, fresh: false, retryAfter: 0, ...sampleYouTube(db, conn) }, { headers: { "Cache-Control": "private, no-store" } });
   }
 
   const wantFresh = url.searchParams.get("fresh") === "1";

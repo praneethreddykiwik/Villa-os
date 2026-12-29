@@ -1,3 +1,4 @@
+import { isSampleAccount } from "@/lib/sample";
 import { badgeColor } from "@/lib/readable-color";
 import { dayMonthYear } from "@/lib/when";
 import Link from "next/link";
@@ -145,7 +146,7 @@ export default async function ChannelsIndexPage({
                     </span>
                     <span className="truncate text-[14px] font-medium text-mist-100">{meta.label}</span>
                     <Badge tone={live ? "good" : "neutral"} className="ml-auto">
-                      {s.connections.length === 0 ? "not connected" : live ? "connected" : "needs attention"}
+                      {s.connections.length === 0 ? "not connected" : live ? "connected" : s.connections.some(isSampleAccount) ? "sample" : "needs attention"}
                     </Badge>
                   </div>
                   <div className="mt-3 text-[13px] text-mist-400">

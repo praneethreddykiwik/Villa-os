@@ -127,7 +127,7 @@ export function SocialOverviewPanel({ brandId, channel }: { brandId: string; cha
           </div>
           <div className="flex items-center gap-2">
             <Badge tone={error ? "bad" : a?.ok ? "good" : "neutral"} pulse={!error && Boolean(a?.ok)}>
-              <span className="inline-flex items-center gap-1"><Activity size={10} /> Live</span>
+              <span className="inline-flex items-center gap-1"><Activity size={10} /> {data?.sample ? "Sample data" : "Live"}</span>
             </Badge>
             <span className="tnum text-[12px] text-mist-400">
               {lastUpdated ? `updated ${clock(lastUpdated)}` : "—"}

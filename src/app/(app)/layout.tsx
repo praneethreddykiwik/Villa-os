@@ -1,3 +1,5 @@
+import { read } from "@/lib/db";
+import { hasSampleData } from "@/lib/sample";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getSession, hasPermission } from "@/lib/auth/session";
@@ -40,6 +42,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     keepAlive(hydrate().then(async () => { if (hasDuePosts()) await runTick(); }));
   }
 
+  // Said once, above every page, for as long as any of it is in the store.
+  await hydrate();
+  const sample = hasSampleData(read());
+
   // The navigation only offers what this person can actually open, so nobody is
   // invited into a door that is locked.
   const permissions = [...session.permissions];
@@ -62,6 +68,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       {/* pt-16 below lg clears the fixed drawer opener, which would otherwise
           sit on top of the first heading on every page. */}
       <main className="min-w-0 flex-1 pb-24 pt-16 lg:pt-0">
+        {sample && (
+          <p className="border-b border-ink-700 bg-ink-850 px-4 py-2 text-center text-[13px] text-mist-200">
+            Sample data is showing. Names marked (Sample) and social, ad and review figures are examples, not real results.
+          </p>
+        )}
         {allowed ? children : <NoAccess pathname={pathname} required={required} roles={session.roles} />}
       </main>
       {/* Outside <main> and owned by the layout, so it is reachable on every

@@ -1,3 +1,4 @@
+import { isSampleAccount } from "../sample";
 import { read } from "../db";
 import { keepAlive } from "../background";
 import { STALE_AFTER_MS, isStale } from "../metrics/youtube";
@@ -36,11 +37,11 @@ export interface FreshnessInfo {
 
 /** What the freshness decision is made from — separated so it can be unit-tested. */
 export function youtubeFreshnessInput(
-  db: { connections: Array<{ brandId: string; channel: string; status: string; lastSyncedAt?: string }>; dailyStats: Array<{ brandId: string; channel: string; date: string }> },
+  db: { connections: Array<{ brandId: string; channel: string; status: string; lastSyncedAt?: string; externalId?: string }>; dailyStats: Array<{ brandId: string; channel: string; date: string }> },
   brandId: string,
   channels: string[] = ["youtube"],
 ): { lastSyncedAt: string | null; newestStatDate: string | null; connected: boolean } {
-  const conns = db.connections.filter((c) => c.brandId === brandId && channels.includes(c.channel) && c.status !== "disconnected");
+  const conns = db.connections.filter((c) => c.brandId === brandId && channels.includes(c.channel) && c.status !== "disconnected" && !isSampleAccount(c));
   const lastSyncedAt = conns.map((c) => c.lastSyncedAt ?? "").filter(Boolean).sort().pop() ?? null;
   const newestStatDate = db.dailyStats
     .filter((s) => s.brandId === brandId && channels.includes(s.channel))

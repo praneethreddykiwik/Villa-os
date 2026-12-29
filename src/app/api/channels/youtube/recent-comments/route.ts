@@ -1,3 +1,4 @@
+import { isSampleAccount, sampleRecentComments, sampleYouTube } from "@/lib/sample";
 import { NextResponse } from "next/server";
 import { read, resolveBrandId } from "@/lib/db";
 import { guard } from "@/lib/auth/guard";
@@ -28,6 +29,10 @@ export async function GET(req: Request) {
   const conn = db.connections.find((c) => c.brandId === brandId && c.channel === "youtube" && c.status !== "disconnected");
   if (!conn?.handle) {
     return NextResponse.json({ ok: false, code: "not_connected", error: "No YouTube account is connected for this brand." }, { status: 404 });
+  }
+
+  if (isSampleAccount(conn)) {
+    return NextResponse.json({ ok: true, comments: sampleRecentComments(sampleYouTube(db, conn)), fetchedAt: new Date().toISOString() });
   }
 
   // The uploads list is served from the snapshot cache the videos route already warmed.

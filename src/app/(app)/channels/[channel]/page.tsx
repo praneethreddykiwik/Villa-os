@@ -1,3 +1,4 @@
+import { isSampleAccount } from "@/lib/sample";
 import { fullStamp } from "@/lib/when";
 import { plainError } from "@/lib/plain-error";
 import Link from "next/link";
@@ -64,7 +65,7 @@ export default async function ChannelPage({
         brandId={brandId}
         title={meta.label}
         subtitle={`${brand.name} · last ${days} days`}
-        right={<Badge tone={live.length ? "good" : "neutral"}>{live.length ? "connected" : "not connected"}</Badge>}
+        right={<Badge tone={live.length ? "good" : "neutral"}>{live.length ? "connected" : snap.connections.some(isSampleAccount) ? "sample account" : "not connected"}</Badge>}
       />
 
       <div className="space-y-6 p-4 sm:p-6 lg:p-7">
@@ -111,7 +112,7 @@ export default async function ChannelPage({
                   <div className="flex items-center gap-2">
                     <Dot color={meta.color} />
                     <span className="truncate text-[14px] font-medium text-mist-100">{c.handle}</span>
-                    <Badge tone={c.status === "connected" ? "good" : "bad"} className="ml-auto">{c.status}</Badge>
+                    <Badge tone={c.status === "connected" ? "good" : "bad"} className="ml-auto">{isSampleAccount(c) ? "sample" : c.status}</Badge>
                   </div>
                   <div className="tnum mt-2 text-[19px] font-semibold tracking-tight text-mist-100">
                     {fmt.full(c.followers)}

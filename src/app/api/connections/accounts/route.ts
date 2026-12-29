@@ -1,3 +1,4 @@
+import { dropSampleAccount } from "@/lib/sample";
 import { readBody } from "@/lib/api-body";
 import { requirePermission } from "@/lib/auth/session";
 import { actorLabel } from "@/lib/auth/session";
@@ -63,6 +64,7 @@ export async function POST(req: Request) {
       status: "connected" as const, refreshToken: undefined, tokenExpiresAt: undefined, lastError: undefined, scopes: ["publish"], connectedAt: new Date().toISOString(),
     };
     mutate((d) => {
+      dropSampleAccount(d, brandId, channel);
       const existing = d.connections.find((c) => c.brandId === brandId && c.channel === channel);
       if (existing) Object.assign(existing, row);
       else d.connections.push({ id: uid("con"), brandId, channel, avatarColor: meta.color, ...row });

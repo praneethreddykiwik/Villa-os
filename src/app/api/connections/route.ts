@@ -1,3 +1,4 @@
+import { dropSampleAccount } from "@/lib/sample";
 import { plainError } from "@/lib/plain-error";
 import crypto from "node:crypto";
 import { operatorText } from "@/lib/whitelabel";
@@ -79,6 +80,7 @@ export async function POST(req: Request) {
         const externalId = uploadPostExternalId(body.channel);
         const now = new Date().toISOString();
         mutate((d) => {
+          dropSampleAccount(d, brandId, body.channel);
           const existing = d.connections.find((x) => x.brandId === brandId && x.channel === body.channel);
           if (existing) {
             Object.assign(existing, { status: "connected", externalId, handle, accessToken: undefined, refreshToken: undefined, tokenExpiresAt: undefined, lastError: undefined, connectedAt: now, scopes: ["upload-post"] });

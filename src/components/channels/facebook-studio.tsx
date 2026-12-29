@@ -14,6 +14,8 @@ import { isAbortError, useInterval, useUnmountSignal } from "@/hooks/use-interva
 import type { FacebookUploadItem } from "@/app/api/channels/facebook/posts/route";
 
 interface FacebookStudioResponse {
+  /** Invented figures added for a demo. */
+  sample?: boolean;
   ok: boolean;
   page?: {
     id: string;
@@ -139,7 +141,7 @@ export function FacebookStudio({ brandId }: { brandId: string }) {
             {/* Live Indicator */}
             <div className="flex items-center gap-2 rounded-lg border border-ink-800 bg-ink-900/70 px-3 py-1 text-[12px] backdrop-blur-md">
               <span className={data?.live ? "beacon-dot bg-good-400" : "h-1.5 w-1.5 rounded-full bg-mist-500"} />
-              <span className={data?.live ? "font-medium text-good-400" : "font-medium text-mist-400"}>{data?.live ? "Live" : "No live numbers"}</span>
+              <span className={data?.live ? "font-medium text-good-400" : "font-medium text-mist-400"}>{data?.sample ? "Sample data" : data?.live ? "Live" : "No live numbers"}</span>
               <span className="tnum text-[12px] text-mist-500">
                 {lastUpdated ? `updated ${clock(lastUpdated)}` : "connecting…"}
               </span>

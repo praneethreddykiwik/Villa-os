@@ -1,3 +1,5 @@
+import { read, resolveBrandId } from "@/lib/db";
+import { sampleAnalytics } from "@/lib/sample";
 import { NextRequest, NextResponse } from "next/server";
 import { guard } from "@/lib/auth/guard";
 import { uploadPostApiKey, uploadPostUser } from "@/lib/uploadpost/client";
@@ -38,6 +40,11 @@ export async function GET(req: NextRequest) {
   if (denied) return denied;
 
   try {
+    const asked = Number(new URL(req.url).searchParams.get("days"));
+    const store = read();
+    const sample = sampleAnalytics(store, resolveBrandId(store, null), [7, 30, 90].includes(asked) ? asked : 30);
+    if (sample) return NextResponse.json({ ok: true, cached: false, ...sample }, { headers: { "Cache-Control": "private, no-store" } });
+
     const key = uploadPostApiKey();
     if (!key) {
       return NextResponse.json(
