@@ -60,7 +60,7 @@ export default async function ContactsPage({
     <>
       <PageHeader
         title="Contacts"
-        sub="Every phone number the business has ever seen. A contact becomes a lead the moment there is something to sell them — until then it is just a person on record."
+        sub="Everyone who has messaged or called, once each, with a link to their lead."
       />
 
       {all.length === 0 ? (
@@ -141,7 +141,7 @@ function ContactRowView({ contact }: { contact: ContactRow }) {
       <td className="td">
         <span className="font-medium">{contact.name?.trim() || "Unnamed"}</span>
         <span className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-[var(--color-muted)]">
-          <span>+{contact.phone}</span>
+          <span>{contact.phone ? `+${contact.phone.replace(/^\+/, "")}` : "No phone number"}</span>
           {contact.email && <span className="truncate">{contact.email}</span>}
         </span>
         {contact.notes && (

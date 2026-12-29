@@ -1,6 +1,7 @@
 import { fromInput, stamp } from "../when";
 import type { BadgeTone } from "@/components/osf/ui";
 import { logActivity } from "./activities";
+import { mergeContacts, type ContactLead, type ContactRow } from "./contact-merge";
 import { db } from "./supabase";
 
 /**
@@ -647,47 +648,28 @@ export async function pipelineBoard(): Promise<PipelineColumn[]> {
 // Contacts
 // -----------------------------------------------------------------------------
 
-export interface ContactRow {
-  id: string;
-  name: string | null;
-  phone: string;
-  email: string | null;
-  contact_type: string;
-  company: string | null;
-  notes: string | null;
-  first_seen_at: string;
-  last_seen_at: string;
-  leadCount: number;
-  /** Set when exactly one lead links here, so the row can deep-link to it. */
-  leadId: string | null;
-}
+export type { ContactRow };
 
 export interface ContactDirectory {
   contacts: ContactRow[];
-  /** Every contact_type present in the table, with its count. */
+  /** Every contact_type present, with its count. */
   types: { type: string; count: number }[];
 }
 
 export async function contactDirectory(type?: string): Promise<ContactDirectory> {
-  // Linked-lead counts are tallied here rather than with an embedded aggregate
-  // because only leads carrying contact_id are genuinely linked — a lead
-  // created straight off a webhook may share a phone number without the FK.
-  const [contactRes, linkRes] = await Promise.all([
+  const [contactRes, leadRes] = await Promise.all([
     db().from("villa_contacts").select("*").order("last_seen_at", { ascending: false }).limit(500),
-    db().from("villa_leads").select("id, contact_id").not("contact_id", "is", null).limit(2000),
+    db()
+      .from("villa_leads")
+      .select("id, contact_id, phone, name, email, pipeline_stage, first_contact_at, last_contact_at")
+      .order("last_contact_at", { ascending: false })
+      .limit(1000),
   ]);
 
-  const links = new Map<string, string[]>();
-  for (const link of rows<{ id: string; contact_id: string }>(linkRes.data)) {
-    const list = links.get(link.contact_id);
-    if (list) list.push(link.id);
-    else links.set(link.contact_id, [link.id]);
-  }
-
-  const all = rows<Omit<ContactRow, "leadCount" | "leadId">>(contactRes.data).map((contact) => {
-    const leadIds = links.get(contact.id) ?? [];
-    return { ...contact, leadCount: leadIds.length, leadId: leadIds.length === 1 ? leadIds[0] : null };
-  });
+  const all = mergeContacts(
+    rows<Omit<ContactRow, "leadCount" | "leadId">>(contactRes.data),
+    rows<ContactLead>(leadRes.data),
+  );
 
   const counts = new Map<string, number>();
   for (const contact of all) {
